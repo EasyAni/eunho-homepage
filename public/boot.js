@@ -101,7 +101,7 @@ const published=site.data.settings||{}
 window.canEdit=wantsEdit&&(!url||admin)
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
-window.backend=url?{call,posts}:null
+window.backend=url?{call,posts,fileUrl}:null
 if(url&&!admin){
  const pick=name=>Object.fromEntries(Object.entries(site.data.files||{}).filter(([k])=>k.startsWith(name+'/')).map(([k,p])=>[k.slice(name.length+1),fileUrl(p)]))
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}

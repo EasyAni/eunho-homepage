@@ -62,5 +62,13 @@ dialog:has(.bookView) form{position:absolute;right:16px;top:10px}
 .publish button:first-child{background:var(--accent);color:var(--contrast)}
 .publish output{flex-basis:100%}
 #collection>.post{display:flex;justify-content:space-between;gap:12px}
-article .post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;text-align:left}
+.post.body,.post .body{overflow-wrap:anywhere;line-height:1.8;text-align:left;font-size:15px}
+.body p{margin:0 0 12px}
+.body h4{font-size:18px;margin:22px 0 8px}
+.body blockquote{margin:12px 0;padding-left:14px;border-left:3px solid var(--accent)}
+.body a{color:var(--accent);text-decoration:underline}
+.body img{width:auto;max-width:100%;height:auto;margin:12px 0}
+.post.body{min-height:220px;max-height:50dvh;overflow:auto;border:1px solid #ccc;border-radius:3px;padding:12px;background:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px}
+#guestForm .toolbar button,#guestForm [data-cancel]{padding:6px 11px;border:1px solid #bbb;border-radius:3px;background:none;color:inherit}
 .post time{font-size:11px;color:#777;flex:none}
