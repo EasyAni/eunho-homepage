@@ -10,15 +10,20 @@ function select(n){
 function display(n){
  const [name,first,total]=books[book]
  pg=Math.max(0,Math.min(total-1,n))
- panel('<div class="bookView"><div class="reader"><button id="leftBook" aria-label="이전 만화">←</button>'+name+'<button id="rightBook" aria-label="다음 만화">→</button></div><img alt="'+name+' '+(pg+1)+'쪽" src="'+file(first+pg)+'"><div class="reader"><button id="leftPage">‹</button>'+(pg+1)+' / '+total+'<button id="rightPage">›</button></div></div>')
+ panel('<div class="bookView"><div class="reader"><button id="leftBook" aria-label="이전 만화">←</button>'+name+'<button id="rightBook" aria-label="다음 만화">→</button></div><img alt="'+name+' '+(pg+1)+'쪽" src="'+file(first+pg)+'"><div class="reader"><button id="leftPage">‹</button>'+(pg+1)+' / '+total+'<button id="rightPage">›</button><button id="zoomPage" aria-label="확대" aria-pressed="false">＋</button></div></div>')
  modal.scrollTop=0
  $('#leftPage').disabled=pg===0;$('#rightPage').disabled=pg===total-1
  $('#leftPage').onclick=()=>display(pg-1);$('#rightPage').onclick=()=>display(pg+1)
  $('#leftBook').onclick=()=>{select(book-1);display(0)}
  $('#rightBook').onclick=()=>{select(book+1);display(0)}
- $('.bookView img').onclick=()=>$('.bookView').classList.toggle('zoom')
+ $('#zoomPage').onclick=e=>e.target.setAttribute('aria-pressed',$('.bookView').classList.toggle('zoom'))
+ $('.bookView').onclick=e=>{
+  if(e.target.closest('.reader'))return
+  const r=$('.bookView').getBoundingClientRect(),next=pg+(e.clientX<r.left+r.width/2?-1:1)
+  if(next>=0&&next<total)display(next)
+ }
 }
-modal.addEventListener('keydown',e=>{if(!$('.bookView'))return
+document.addEventListener('keydown',e=>{if(!$('.bookView'))return
  if(e.key==='ArrowRight'&&pg<books[book][2]-1)display(pg+1)
  if(e.key==='ArrowLeft'&&pg)display(pg-1)})
 $('#prevBook').onclick=()=>select(book-1);$('#nextBook').onclick=()=>select(book+1)

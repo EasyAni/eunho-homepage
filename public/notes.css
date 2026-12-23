@@ -18,8 +18,8 @@ dialog:has(.bookView) form{position:absolute;right:16px;top:10px}
 .bookView .reader{gap:12px;min-height:36px;font-size:14px}
 .bookView button{font:17px Arial;padding:4px}
 .bookView button:disabled{opacity:.25;cursor:default}
-.bookView img{height:calc(95dvh - 116px);object-fit:contain;cursor:zoom-in}
-.bookView.zoom img{height:auto;cursor:zoom-out}
+.bookView img{height:calc(95dvh - 116px);object-fit:contain;cursor:pointer}
+.bookView.zoom img{height:auto}
 .bookView .reader{position:sticky;bottom:0;background:var(--paper)}
 #addRight{position:absolute;right:13%;padding:10px;border:1px dashed #bbb;font-size:13px;color:#666}
 #space{overflow:visible;position:static}
