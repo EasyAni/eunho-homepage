@@ -20,9 +20,10 @@ create table if not exists public.guestbook(
   id bigint generated always as identity primary key,
   name text not null check (char_length(btrim(name)) between 1 and 25),
   text text not null check (char_length(btrim(text)) between 1 and 400),
-  img text check (char_length(img) <= 500000 and img ~ '^data:image/(webp|png);base64,[A-Za-z0-9+/=]+$'),
   created_at timestamptz not null default now()
 );
+-- 예전 버전의 방명록 사진 칸 제거
+alter table public.guestbook drop column if exists img;
 create table if not exists public.visits(
   day date primary key,
   count int not null default 0
@@ -35,8 +36,8 @@ alter table public.guestbook enable row level security;
 alter table public.visits enable row level security;
 
 revoke all on public.admins, public.site, public.posts, public.guestbook, public.visits from anon, authenticated;
-grant select on public.site, public.posts, public.guestbook to anon, authenticated;
-grant insert (name, text, img) on public.guestbook to anon, authenticated;
+grant select on public.site, public.posts, public.guestbook, public.visits to anon, authenticated;
+grant insert (name, text) on public.guestbook to anon, authenticated;
 grant delete on public.guestbook to authenticated;
 grant update (version, data) on public.site to authenticated;
 grant insert (title, body), update (title, body), delete on public.posts to authenticated;
@@ -61,6 +62,9 @@ drop policy if exists "admin delete" on public.guestbook;
 create policy "read" on public.guestbook for select using (true);
 create policy "sign" on public.guestbook for insert with check (true);
 create policy "admin delete" on public.guestbook for delete to authenticated using (public.is_admin());
+
+drop policy if exists "read" on public.visits;
+create policy "read" on public.visits for select using (true);
 
 -- shortcut: 전체 합산 분당 10개 제한, 스팸이 계속되면 CAPTCHA 를 추가
 create or replace function public.guestbook_limit() returns trigger

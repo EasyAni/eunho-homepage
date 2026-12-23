@@ -40,7 +40,6 @@ EasyAni 작업실 구경하기|Inside the EasyAni studio|EasyAniの制作室へ
 방명록 쓰기|Sign the guestbook|ゲストブックに書く
 닉네임|Nickname|ニックネーム
 메시지|Message|メッセージ
-사진 한 장 (선택)|One photo (optional)|写真1枚（任意）
 모든 방문자에게 공개됩니다.|Visible to every visitor.|すべての訪問者に公開されます。
 모든 방문자에게 공개된 방명록입니다.|Entries are visible to every visitor.|投稿はすべての訪問者に公開されます。
 등록하지 못했어요. 잠시 후 다시 시도해 주세요.|Could not save. Please try again in a moment.|投稿できませんでした。しばらくしてからもう一度お試しください。

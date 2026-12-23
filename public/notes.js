@@ -48,7 +48,6 @@ function row(data){
  const el=document.createElement('div');el.className='guestRow'
  el.innerHTML='<strong></strong><p></p><time></time>'
  el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
- if(data.img){const img=new Image();img.src=data.img;img.alt='방명록 첨부';el.prepend(img)}
  if(backend&&editing){
   const del=document.createElement('button')
   del.textContent='삭제'
@@ -79,7 +78,7 @@ function list(){
  fill($('article'));$('#guestNew').onclick=write;modal.scrollTop=0
 }
 function write(){
- panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" required maxlength="400" rows="4"></textarea></label><label>사진 한 장 (선택)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><button>등록하기</button><output></output></form>')
+ panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" required maxlength="400" rows="4"></textarea></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><button>등록하기</button><output></output></form>')
  const form=$('#guestForm')
  form.nick.value='Guest'+Math.floor(1000+Math.random()*9000)
  form.onsubmit=async e=>{
@@ -88,17 +87,11 @@ function write(){
   if(!data.name||!data.text)return
   form.querySelector('button').disabled=true
   try{
-   const f=form.photo.files[0]
-   if(f){
-    const img=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,300/Math.max(img.width,img.height))
-    c.width=Math.max(1,img.width*scale);c.height=Math.max(1,img.height*scale)
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();data.img=c.toDataURL('image/webp',.85)
-   }
    let saved=data
-   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text,img:data.img}})
+   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text}})
    else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
    entries.unshift(saved);latest();list()
-  }catch(e){console.warn(e);form.querySelector('output').textContent=e.status||e.name==='TypeError'||e.name==='TimeoutError'?'등록하지 못했어요. 잠시 후 다시 시도해 주세요.':'사진 형식이나 저장 공간을 확인해 주세요.';form.querySelector('button').disabled=false}
+  }catch(e){console.warn(e);form.querySelector('output').textContent='등록하지 못했어요. 잠시 후 다시 시도해 주세요.';form.querySelector('button').disabled=false}
  }
 }
 $('#writeGuest').onclick=write;$('#listGuest').onclick=list

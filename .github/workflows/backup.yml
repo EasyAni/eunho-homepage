@@ -1,0 +1,41 @@
+name: Back up Supabase
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 글이 크게 줄었어도 백업을 덮어쓰기
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v7
+      # 60일 동안 활동이 없으면 예약 실행이 꺼지는 것을 막는다
+      - run: gh workflow enable backup.yml
+      - run: |
+          if [ -n "$(git ls-remote --heads "$REMOTE" backup)" ]; then
+            git clone -q --depth 1 --branch backup "$REMOTE" ../backup
+          else
+            git init -q ../backup
+          fi
+      - run: node scripts/backup.mjs ../backup ${{ inputs.force && '--force' || '' }}
+      # 커밋을 항상 하나만 두어, 삭제한 글과 방명록이 기록에 남지 않게 한다
+      - working-directory: ../backup
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo 변경 없음; exit 0; fi
+          rm -rf .git
+          git init -q -b backup
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Supabase backup'
+          git push -q --force "$REMOTE" backup
