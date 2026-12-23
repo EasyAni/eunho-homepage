@@ -41,6 +41,10 @@ EasyAni 작업실 구경하기|Inside the EasyAni studio|EasyAniの制作室へ
 닉네임|Nickname|ニックネーム
 메시지|Message|メッセージ
 사진 한 장 (선택)|One photo (optional)|写真1枚（任意）
+모든 방문자에게 공개됩니다.|Visible to every visitor.|すべての訪問者に公開されます。
+모든 방문자에게 공개된 방명록입니다.|Entries are visible to every visitor.|投稿はすべての訪問者に公開されます。
+등록하지 못했어요. 잠시 후 다시 시도해 주세요.|Could not save. Please try again in a moment.|投稿できませんでした。しばらくしてからもう一度お試しください。
+방명록을 불러오지 못했어요.|Could not load the guestbook.|ゲストブックを読み込めませんでした。
 이 브라우저에만 저장됩니다.|Saved only in this browser.|このブラウザにのみ保存されます。
 현재 브라우저에 저장된 방명록입니다.|Entries saved in this browser.|このブラウザに保存された投稿です。
 등록하기|Save|投稿
@@ -88,7 +92,7 @@ function translate(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
  let n
  while(n=walker.nextNode()){
- if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow,textarea,option'))continue
+ if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow,.post,textarea,option'))continue
  const last=original.get(n),src=last&&last.output===n.data?last.src:n.data
  let output=src
  if(col){

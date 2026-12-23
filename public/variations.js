@@ -93,18 +93,13 @@ function route(){
  }else if(id==='doodles'){
  items.forEach((d,i)=>add(media(i,true)+'<span>'+d[1]+'</span>',()=>{show(i);$('#big').click()}))
  }else if(id==='note'){
- document.querySelectorAll('#note .entry').forEach((el,i)=>add(el.innerHTML,()=>i===0?jump('tool'):i===1?details(0):jump('comic')))
+ journal(list)
+ document.querySelectorAll('#note .entry:not(.post)').forEach((el,i)=>add(el.innerHTML,()=>i===0?jump('tool'):i===1?details(0):jump('comic')))
  }else if(id==='games'){
  document.querySelectorAll('#games a').forEach(a=>list.append(a.cloneNode(true)))
  }else if(id==='guest'){
  add('＋ 입력',()=>$('#writeGuest').click())
- let rows=[]
- try{rows=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
- if(!rows.length)list.insertAdjacentHTML('beforeend','<p>첫 인사를 남겨주세요.</p>')
- for(const data of rows){
- const row=document.createElement('div');row.className='guestRow'
- for(const key of ['name','text','date']){const el=document.createElement(key==='name'?'strong':key==='date'?'time':'p');el.textContent=data[key];row.append(el)}
- if(data.img){const im=new Image();im.src=data.img;row.prepend(im)}list.append(row)}
+ fillGuestbook(list)
  }else if(id==='about'){
  list.innerHTML=pages.about
  list.prepend($('.portrait').cloneNode())
@@ -186,7 +181,7 @@ $('#bannerFile').onchange=e=>{
 for(let i=0;i<4;i++)$('#banner'+i).oninput=banner
 $('#restore').onclick=()=>{for(const el of document.querySelectorAll('#looks input[type=range]'))el.value=el.defaultValue;$('#eraseBanner').click();style()}
 new ResizeObserver(cuts).observe(body)
-style();route()
+style();window.outsidePattern=pattern;render();route()
 })()
 ;(()=>{
  const pick=document.querySelector('#fruit')

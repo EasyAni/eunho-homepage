@@ -13,7 +13,7 @@ $('#cards').innerHTML=works.slice(0,expanded?works.length:(document.body.dataset
 $('#more').textContent=expanded?'접기 −':'전체 6편 ＋'}
 gallery();$('#more').onclick=()=>{expanded=!expanded;gallery()}
 let idx={desk:0,garden:1,pop:2,line:0,free:2,round:1}[theme],timer
-function media(n,thumb=false){let [src,alt]=items[n];return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img alt="'+alt+'" src="assets/'+src+'.png">'}
+function media(n,thumb=false){let [src,alt]=items[n];return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
 function tiles(arr){return arr.map(n=>'<button aria-label="'+items[n][1]+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
 function show(n){idx=(n+items.length)%items.length;$('#big').innerHTML=media(idx);$('#caption').textContent=items[idx][1];$('#num').textContent=String(idx+1).padStart(2,'0')+' / '+items.length;$('#rail').innerHTML=tiles(Array.from({length:8},(_,j)=>j+Math.min(items.length-8,Math.max(0,idx-5))))}
 show(idx)

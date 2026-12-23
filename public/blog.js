@@ -2,11 +2,11 @@ const greeting=$('#greeting')
 const defaultText='홈페이지에 온 걸 환영합니다..'
 function greet(text){greeting.textContent=text||defaultText}
 greet()
-try{greet(localStorage.getItem('eunho-welcome'))}catch{}
+try{greet(draft.getItem('eunho-welcome'))}catch{}
 $('#edit').onclick=()=>{
-panel('<h3>인사말 수정</h3><input maxlength="60" aria-label="인사말"><p>시안용으로 이 브라우저에만 저장됩니다.</p><button id="save">저장</button>')
+panel('<h3>인사말 수정</h3><input maxlength="60" aria-label="인사말"><p>'+draftNote+'</p><button id="save">저장</button>')
 const field=$('article input');field.value=greeting.textContent;field.select()
-$('#save').onclick=()=>{greet(field.value.trim());try{localStorage.setItem('eunho-welcome',greeting.textContent)}catch{alert('저장할 수 없어 이 화면에서만 변경됩니다.')}modal.close()}
+$('#save').onclick=()=>{greet(field.value.trim());try{draft.setItem('eunho-welcome',greeting.textContent)}catch{alert('저장할 수 없어 이 화면에서만 변경됩니다.')}modal.close()}
 field.onkeydown=e=>{if(e.key==='Enter')$('#save').click()}
 }
 const credits=[

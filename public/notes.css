@@ -57,3 +57,10 @@ dialog:has(.bookView) form{position:absolute;right:16px;top:10px}
 .free .bottom #games h2{font-size:16px;gap:4px}
 #guestForm,#guestForm label,#guestForm input,#guestForm textarea{min-width:0;max-width:100%}
 }
+.publish{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.publish button{padding:6px 10px;border:1px solid #bbb;border-radius:3px}
+.publish button:first-child{background:var(--accent);color:var(--contrast)}
+.publish output{flex-basis:100%}
+#collection>.post{display:flex;justify-content:space-between;gap:12px}
+article .post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;text-align:left}
+.post time{font-size:11px;color:#777;flex:none}

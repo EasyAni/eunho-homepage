@@ -5,9 +5,9 @@ function url(k){return links.get(k)||baked.images?.[k]}
 media=function(n,thumb=false){
  const src=url('d'+n)
  if(!src)return originalMedia(n,thumb)
- return srcType(n)?'<video muted playsinline loop '+(thumb?'preload="metadata"':'autoplay')+' src="'+src+'"></video>':'<img src="'+src+'" alt="'+items[n][1]+'">'
+ return srcType(n)?'<video muted playsinline loop '+(thumb?'preload="metadata"':'autoplay')+' src="'+src+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'src="'+src+'" alt="'+items[n][1]+'">'
 }
-function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url('d'+n)?.startsWith('data:video/')}
+function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url('d'+n)?.endsWith('.mp4')}
 const portraits=$('.portrait').style
 function redraw(){
  show(idx)
@@ -40,7 +40,7 @@ opening.onsuccess=()=>{
 }
 if(!editing)return
 const box=document.createElement('details')
-box.innerHTML='<summary>그림 교체</summary><div id="photoEditor"><select id="targetPhoto"></select><input id="newPhoto" type="file" accept="image/*,video/mp4"><button id="undoPhoto">선택한 그림 원본 복원</button><small id="notice">그림은 이 브라우저에 저장됩니다.</small></div>'
+box.innerHTML='<summary>그림 교체</summary><div id="photoEditor"><select id="targetPhoto"></select><input id="newPhoto" type="file" accept="image/*,video/mp4"><button id="undoPhoto">선택한 그림 원본 복원</button><small id="notice">'+draftNote+'</small></div>'
 palette.querySelector('.handle').after(box)
 const select=$('#targetPhoto')
 items.forEach((d,n)=>select.add(new Option('두들 · '+d[1],'d'+n)))
@@ -56,5 +56,5 @@ function storeFile(k,f){
 $('#newPhoto').onchange=e=>{if(e.target.files[0])storeFile(select.value,e.target.files[0]);e.target.value=''}
 $('#undoPhoto').onclick=()=>storeFile(select.value,null)
 for(const k of ['portrait','in','out'])$('#'+k+'File').onchange=e=>{if(e.target.files[0])storeFile(k,e.target.files[0])}
-$('#fields small').textContent='이미지는 이 브라우저에 저장됩니다.'
+$('#fields small').textContent=draftNote
 })();

@@ -1,0 +1,150 @@
+(async()=>{
+const {url,key}=window.SUPABASE
+const wantsEdit=location.search==='?edit',SESSION='eunho-session',BASE='eunho-draft-base',DRAFT='eunho-draft:'
+const SITE='/rest/v1/site?id=eq.1',POSTS='/rest/v1/posts?select=*&order=id.desc&limit=100'
+let session=null,refreshing,site={version:0,data:{}},problem=''
+
+async function call(path,{method='GET',body,headers,timeout=60000}={}){
+ const h={apikey:key,...headers}
+ if(session){
+  if(session.expires<Date.now()+60000)await (refreshing??=grant('refresh_token',{refresh_token:session.refresh_token}).finally(()=>refreshing=null))
+  h.Authorization='Bearer '+session.access_token
+ }
+ return send(path,{method,headers:h,body,signal:AbortSignal.timeout(timeout)})
+}
+async function send(path,{body,...options}){
+ if(body&&!(body instanceof Blob)){options.headers['Content-Type']='application/json';body=JSON.stringify(body)}
+ const r=await fetch(url+path,{...options,body}),text=await r.text()
+ if(!r.ok)throw Object.assign(new Error(text),{status:r.status})
+ return text?JSON.parse(text):null
+}
+async function grant(type,body){
+ try{
+  const s=await send('/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:key},body,signal:AbortSignal.timeout(15000)})
+  session={access_token:s.access_token,refresh_token:s.refresh_token,expires:Date.now()+s.expires_in*1000}
+  localStorage.setItem(SESSION,JSON.stringify(session))
+ }catch(e){if(type==='refresh_token'&&e.status>=400&&e.status<500)localStorage.removeItem(SESSION);throw e}
+}
+
+// 편집 초안의 이미지: 'DB이름/키' -> Blob
+const stores={'eunho-media':'files','eunho-stickers':'images'}
+const done=r=>new Promise((ok,no)=>{r.onsuccess=r.oncomplete=()=>ok(r.result);r.onerror=r.onabort=()=>no(r.error)})
+async function openStore(name){
+ const r=indexedDB.open(name,1)
+ r.onupgradeneeded=()=>r.result.createObjectStore(stores[name])
+ return done(r)
+}
+async function readFiles(){
+ const files={}
+ for(const name in stores){
+  const db=await openStore(name),s=db.transaction(stores[name]).objectStore(stores[name])
+  const [keys,blobs]=await Promise.all([done(s.getAllKeys()),done(s.getAll())])
+  keys.forEach((k,i)=>files[name+'/'+k]=blobs[i]);db.close()
+ }
+ return files
+}
+const fileUrl=path=>url+'/storage/v1/object/public/media/'+path
+async function loadPublished(){
+ const files=await Promise.all(Object.entries(site.data.files||{}).map(async([k,path])=>{
+  const r=await fetch(fileUrl(path));if(!r.ok)throw new Error('파일을 불러오지 못했습니다: '+path)
+  return [k,await r.blob()]
+ }))
+ for(const name in stores){
+  const db=await openStore(name),tx=db.transaction(stores[name],'readwrite'),s=tx.objectStore(stores[name])
+  s.clear()
+  for(const [k,blob] of files)if(k.startsWith(name+'/'))s.put(blob,k.slice(name.length+1))
+  await done(tx);db.close()
+ }
+ draftKeys().forEach(k=>localStorage.removeItem(k))
+ for(const [k,v] of Object.entries(site.data.settings||{}))localStorage.setItem(DRAFT+k,v)
+}
+const draftKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith(DRAFT))
+async function publish(){
+ const files={},old=site.data.files||{}
+ for(const [k,blob] of Object.entries(await readFiles())){
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))
+  const path=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')+'.'+blob.type.split('/')[1]
+  if(!Object.values(old).includes(path)&&!Object.values(files).includes(path))await call('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true'}})
+  files[k]=path
+ }
+ const settings=Object.fromEntries(draftKeys().map(k=>[k.slice(DRAFT.length),localStorage.getItem(k)]))
+ const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{settings,files}}})
+ if(!rows.length)throw new Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
+ site=rows[0];localStorage.setItem(BASE,site.version)
+ const unused=Object.values(old).filter(p=>!Object.values(files).includes(p))
+ if(unused.length)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused}}).catch(console.warn)
+}
+
+let admin=false,posts=[]
+if(url){
+ if(wantsEdit)try{
+  session=JSON.parse(localStorage.getItem(SESSION))
+  if(session&&!(admin=await call('/rest/v1/rpc/is_admin',{method:'POST',body:{},timeout:15000})))problem='이 계정에는 관리자 권한이 없습니다.'
+ }catch(e){console.warn(e);problem='로그인을 확인하지 못했습니다. 다시 시도해 주세요.'}
+ if(!admin)session=null
+ // 백엔드가 느리거나 멈춰 있어도 기본 화면은 떠야 한다
+ const timeout=admin?15000:4000
+ const [s,p]=await Promise.allSettled([call(SITE,{timeout}),call(POSTS,{timeout})])
+ if(p.status==='fulfilled')posts=p.value
+ if(s.value?.[0])site=s.value[0]
+ else if(admin){admin=false;session=null;problem='게시된 내용을 불러오지 못했습니다. 새로고침해 주세요.'}
+ if(admin)try{
+  const base=localStorage.getItem(BASE)
+  if(base!==String(site.version)){
+   const local=base!==null||Object.keys(await readFiles()).length
+   if(site.version&&(!local||confirm('다른 곳에서 게시한 새 버전이 있습니다. 불러올까요?\n확인: 이 브라우저의 초안을 새 버전으로 바꿉니다.\n취소: 초안을 유지합니다.')))await loadPublished()
+   localStorage.setItem(BASE,site.version)
+  }
+ }catch(e){console.warn(e);admin=false;session=null;problem='편집 초안을 준비하지 못했습니다. 새로고침해 주세요.'}
+}
+const published=site.data.settings||{}
+window.canEdit=wantsEdit&&(!url||admin)
+window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
+window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
+window.backend=url?{call,posts}:null
+if(url&&!admin){
+ const pick=name=>Object.fromEntries(Object.entries(site.data.files||{}).filter(([k])=>k.startsWith(name+'/')).map(([k,p])=>[k.slice(name.length+1),fileUrl(p)]))
+ window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
+}
+
+for(const name of ['studio','blog','orange','atelier','notes','content','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
+ const s=document.createElement('script')
+ s.src=name+'.js';s.onload=ok;s.onerror=no;document.body.append(s)
+})
+$('#motifTool').hidden=!editing
+const today=$('.today')
+if(!url){today.hidden=true;return}
+
+const day=new Date().toLocaleDateString('sv',{timeZone:'Asia/Seoul'})
+let isNew=false
+try{isNew=!admin&&localStorage.getItem('eunho-visit')!==day}catch{}
+call('/rest/v1/rpc/visit',{method:'POST',body:{is_new:isNew}}).then(n=>{
+ $('.today b').textContent=n
+ if(isNew)localStorage.setItem('eunho-visit',day)
+}).catch(e=>{console.warn(e);if(!$('.today b').textContent)today.hidden=true})
+
+if(admin){
+ const bar=document.createElement('div')
+ bar.className='publish'
+ bar.innerHTML='<button>게시하기</button><button>게시된 버전으로 되돌리기</button><button>로그아웃</button><output role="status"></output>'
+ $('#palette .handle').after(bar)
+ const [send,revert,out]=bar.querySelectorAll('button'),status=bar.querySelector('output')
+ const run=(button,start,work)=>button.onclick=async()=>{
+  button.disabled=true;status.textContent=start
+  try{status.textContent=await work()||''}catch(e){console.warn(e);status.textContent='실패했습니다: '+e.message}
+  button.disabled=false
+ }
+ run(send,'게시하는 중…',async()=>{await publish();return '게시했습니다. 모든 방문자에게 보입니다.'})
+ run(revert,'',async()=>{if(confirm('게시하지 않은 수정 내용을 모두 버릴까요?')){await loadPublished();location.reload()}})
+ run(out,'',async()=>{await call('/auth/v1/logout?scope=local',{method:'POST'}).catch(console.warn);localStorage.removeItem(SESSION);location.href=location.pathname})
+}else if(wantsEdit){
+ panel('<h3>관리자 로그인</h3><form id="guestForm"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label><button>로그인</button><output role="alert"></output></form>')
+ const form=$('#guestForm'),message=form.querySelector('output')
+ message.textContent=problem
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  try{await grant('password',{email:form.email.value,password:form.password.value});location.reload()}
+  catch(e){message.textContent=e.status===400?'이메일 또는 비밀번호가 맞지 않습니다.':'로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.'}
+ }
+}
+})()

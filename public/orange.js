@@ -17,12 +17,12 @@ ranges[0].style.background='linear-gradient(to right,red,yellow,lime,cyan,blue,m
 ranges[1].style.background='linear-gradient(to right,white,rgb('+rgb(100,100)+'))'
 ranges[2].style.background='linear-gradient(to right,black,rgb('+rgb(s,100)+'))'
 }
-const editing=location.search==='?edit',rose=location.search==='?rose'
+const editing=canEdit,rose=location.search==='?rose'
 const root=document.documentElement.style
-const init={accent:rose?'#FF5959':'#F75C40',size:rose?46:72,curve:0,in:'#fffdf8',out:'#f2f1ec',matte:'#909090',inPattern:'none',outPattern:'dots',col:false,bio:$('#copy').textContent}
+const init={accent:rose?'#FF5959':'#F75C40',size:rose?46:72,curve:0,in:'#fffdf8',out:'#e7eef3',matte:'#909090',inPattern:'none',outPattern:'snow',col:false,bio:$('#copy').textContent}
 let cfg={...init}
-try{if(!rose)Object.assign(cfg,JSON.parse(localStorage.getItem('studio-theme2')))}catch{}
-function save(){if(editing)try{localStorage.setItem('studio-theme2',JSON.stringify(cfg))}catch{}}
+try{if(!rose)Object.assign(cfg,JSON.parse(draft.getItem('studio-theme2')))}catch{}
+function save(){if(editing)try{draft.setItem('studio-theme2',JSON.stringify(cfg))}catch{}}
 function useHex(hex){
 const [r,g,b]=hex.slice(1).match(/../g).map(t=>parseInt(t,16)/255)
 const max=Math.max(r,g,b),d=max-Math.min(r,g,b)
@@ -34,7 +34,7 @@ $('#bg').parentElement.remove()
 palette.insertAdjacentHTML('beforeend','<div class="opts"><button class="preset" style="--c:#F75C40">#F75C40</button> <button class="preset" style="--c:#FF5959">#FF5959</button></div><div class="opts" id="fields"></div>')
 const fields=$('#fields')
 for(const [key,name] of Object.entries({accent:'포인트',matte:'두들 배경',size:'로고 크기',curve:'모서리',in:'내부색',inPattern:'내부 패턴',out:'외부색',outPattern:'외부 패턴'})){
-const ctrl=key.endsWith('Pattern')?'<select><option value="none">없음</option><option value="dots">망점</option><option value="grid">격자</option><option value="stripe">사선</option></select>':key==='size'?'<input type="range" min="36" max="100">':key==='curve'?'<input type="range" min="0" max="36">':'<input type="color">'
+const ctrl=key.endsWith('Pattern')?'<select><option value="none">없음</option><option value="dots">망점</option><option value="grid">격자</option><option value="stripe">사선</option>'+(key==='outPattern'?'<option value="snow">눈꽃</option>':'')+'</select>':key==='size'?'<input type="range" min="36" max="100">':key==='curve'?'<input type="range" min="0" max="36">':'<input type="color">'
 fields.insertAdjacentHTML('beforeend','<label>'+name+ctrl.replace('>',' data-key="'+key+'">')+'<output></output></label>')}
 for(const [id,name] of [['in','내부 이미지'],['out','외부 이미지'],['portrait','프로필']]){
 fields.insertAdjacentHTML('beforeend','<label>'+name+'<input type="file" accept="image/*" id="'+id+'File"></label>')
@@ -50,6 +50,7 @@ document.body.style.setProperty('--matte',cfg.matte)
 for(const id of ['in','out']){
 root.setProperty('--'+id,cfg[id])
 let pattern=cfg[id+'Pattern']
+if(pattern==='snow'){window.outsidePattern?.();continue}
 root.setProperty('--'+id+'Pattern',({dots:'radial-gradient(#5e47301f .8px,transparent 1px)',grid:'repeating-conic-gradient(#59482e15 0 25%,transparent 0 50%)',stripe:'repeating-linear-gradient(45deg,#5551 0 1px,transparent 1px 7px)'})[pattern]||'none')
 root.setProperty('--'+id+'Size',pattern==='dots'?'6px 6px':pattern==='grid'?'24px 24px':'auto')}
 for(const k of ['size','curve'])root.setProperty('--'+k,cfg[k]+'px')

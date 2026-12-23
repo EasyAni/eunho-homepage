@@ -58,14 +58,14 @@ word.className='wordmark'
 logo.firstChild.replaceWith(word)
 logo.setAttribute('aria-label','eunho')
 
-try{picker.value=localStorage.getItem('eunho-face-f110')||'17';size.value=localStorage.getItem('eunho-scale-f110')||110}catch{}
+try{picker.value=draft.getItem('eunho-face-f110')||'17';size.value=draft.getItem('eunho-scale-f110')||110}catch{}
 if(!picker.value)picker.value='17'
 function update(){
  if(picker.value==='0')word.textContent='eunho'
  else word.innerHTML=marks[picker.value]
  word.style.zoom=size.value/100
  document.querySelector('#logoPercent').value=size.value+'%'
- try{localStorage.setItem('eunho-face-f110',picker.value);localStorage.setItem('eunho-scale-f110',size.value)}catch{}
+ try{draft.setItem('eunho-face-f110',picker.value);draft.setItem('eunho-scale-f110',size.value)}catch{}
 }
 picker.onchange=size.oninput=update
 update()

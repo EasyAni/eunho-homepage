@@ -29,22 +29,52 @@ $('#comicList').onclick=()=>{
 }
 select(0)
 let entries=[]
-try{entries=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
+if(!backend)try{entries=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
+const API='/rest/v1/guestbook',PAGE=30
+let more=false
+async function load(){
+ const last=entries.at(-1)
+ const rows=await backend.call(API+'?select=*&order=id.desc&limit='+PAGE+(last?'&id=lt.'+last.id:''))
+ const fresh=rows.filter(r=>!entries.some(e=>e.id===r.id))
+ entries.push(...fresh);more=rows.length===PAGE
+ return fresh
+}
 function row(data){
  const el=document.createElement('div');el.className='guestRow'
  el.innerHTML='<strong></strong><p></p><time></time>'
- el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.date
+ el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
  if(data.img){const img=new Image();img.src=data.img;img.alt='방명록 첨부';el.prepend(img)}
+ if(backend&&editing){
+  const del=document.createElement('button')
+  del.textContent='삭제'
+  del.onclick=async()=>{
+   if(!confirm('이 방명록을 삭제할까요?'))return
+   try{await backend.call(API+'?id=eq.'+data.id,{method:'DELETE'});entries=entries.filter(e=>e!==data);el.remove();latest()}
+   catch(e){console.warn(e);alert('삭제하지 못했습니다. 다시 시도해 주세요.')}
+  }
+  el.append(del)
+ }
  return el
 }
-function latest(){if(entries.length)$('#latest').replaceChildren(row(entries[0]))}
+function latest(){$('#latest').replaceChildren(entries.length?row(entries[0]):'첫 인사를 남겨주세요.')}
 latest()
+function fill(list){
+ if(!entries.length)list.insertAdjacentHTML('beforeend','<p>첫 인사를 남겨주세요.</p>')
+ list.append(...entries.map(row))
+ if(!more)return
+ const b=document.createElement('button')
+ b.textContent='더 보기 ＋'
+ b.onclick=async()=>{b.disabled=true;try{b.before(...(await load()).map(row));if(!more)b.remove()}catch(e){console.warn(e)}b.disabled=false}
+ list.append(b)
+}
+window.fillGuestbook=fill
+if(backend)load().then(()=>{latest();if(location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
 function list(){
- panel('<h3>Guestbook</h3><button id="guestNew">＋ 입력</button><p>현재 브라우저에 저장된 방명록입니다.</p>')
- $('article').append(...entries.map(row));$('#guestNew').onclick=write;modal.scrollTop=0
+ panel('<h3>Guestbook</h3><button id="guestNew">＋ 입력</button><p>'+(backend?'모든 방문자에게 공개된 방명록입니다.':'현재 브라우저에 저장된 방명록입니다.')+'</p>')
+ fill($('article'));$('#guestNew').onclick=write;modal.scrollTop=0
 }
 function write(){
- panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" required maxlength="400" rows="4"></textarea></label><label>사진 한 장 (선택)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><small>이 브라우저에만 저장됩니다.</small><button>등록하기</button><output></output></form>')
+ panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" required maxlength="400" rows="4"></textarea></label><label>사진 한 장 (선택)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><button>등록하기</button><output></output></form>')
  const form=$('#guestForm')
  form.nick.value='Guest'+Math.floor(1000+Math.random()*9000)
  form.onsubmit=async e=>{
@@ -59,9 +89,11 @@ function write(){
     c.width=Math.max(1,img.width*scale);c.height=Math.max(1,img.height*scale)
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();data.img=c.toDataURL('image/webp',.85)
    }
-   localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
-   entries.unshift(data);latest();list()
-  }catch{form.querySelector('output').textContent='사진 형식이나 저장 공간을 확인해 주세요.';form.querySelector('button').disabled=false}
+   let saved=data
+   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text,img:data.img}})
+   else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
+   entries.unshift(saved);latest();list()
+  }catch(e){console.warn(e);form.querySelector('output').textContent=e.status||e.name==='TypeError'||e.name==='TimeoutError'?'등록하지 못했어요. 잠시 후 다시 시도해 주세요.':'사진 형식이나 저장 공간을 확인해 주세요.';form.querySelector('button').disabled=false}
  }
 }
 $('#writeGuest').onclick=write;$('#listGuest').onclick=list

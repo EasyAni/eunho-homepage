@@ -19,7 +19,7 @@ $('#comicList').onclick=()=>{
 $('#gamesList').onclick=()=>panel('<h3>Games</h3>'+Array.from(document.querySelectorAll('#games a'),a=>a.outerHTML).join(''))
 const initial={density:33,dots:false,face:'Arial',stroke:0,symbol:'✳',width:80,x:10,y:15,ink:'#F75C40',tint:false,print:false,step:6}
 let prefs={...initial}
-try{Object.assign(prefs,JSON.parse(localStorage.getItem('eunho-atelier')))}catch{}
+try{Object.assign(prefs,JSON.parse(draft.getItem('eunho-atelier')))}catch{}
 const layer=document.createElement('div');layer.className='artLayer';document.body.prepend(layer)
 const slots=[$('#sticker'),document.createElement('canvas')]
 const adds=[$('#addArt'),$('#addRight')]
@@ -27,7 +27,7 @@ const keys=['png','portfolio']
 const originals=[null,null]
 let current=0,db
 let positions=[{width:prefs.width/3,x:4+prefs.x/3,y:61+prefs.y/4},{width:24,x:71,y:40}]
-try{positions=JSON.parse(localStorage.getItem('art-positions'))||positions}catch{}
+try{positions=JSON.parse(draft.getItem('art-positions'))||positions}catch{}
 slots.forEach((c,i)=>{layer.append(c);c.hidden=true;adds[i].hidden=!editing})
 function place(){
  slots.forEach((c,i)=>{
@@ -36,7 +36,7 @@ function place(){
  c.style.left=Math.min(100-p.width,Math.max(0,p.x))+'%'
  c.style.top=Math.max(0,Math.min(p.y,100-100*c.offsetHeight/layer.offsetHeight))+'%'
  })
- if(editing)try{localStorage.setItem('art-positions',JSON.stringify(positions))}catch{}
+ if(editing)try{draft.setItem('art-positions',JSON.stringify(positions))}catch{}
 }
 function draw(i=current){
  const canvas=slots[i],source=originals[i],prefs=positions[i]
@@ -65,7 +65,7 @@ function apply(){
  css.setProperty('--face',prefs.face);css.setProperty('--weight',prefs.face==='Jua'?400:700)
  css.setProperty('--stroke',prefs.stroke+'px')
  css.setProperty('--symbol','"'+prefs.symbol+'"')
- if(editing)try{localStorage.setItem('eunho-atelier',JSON.stringify(prefs))}catch{}
+ if(editing)try{draft.setItem('eunho-atelier',JSON.stringify(prefs))}catch{}
  place()
 }
 const artDefaults={flip:false,hue:0,print:false,tint:false,ink:'#F75C40',step:6}
@@ -76,9 +76,10 @@ function loadArt(file,i){
  img.onload=()=>{const c=slots[i];originals[i]=img;URL.revokeObjectURL(url);c.width=Math.min(img.width,1200);c.height=Math.max(1,Math.round(c.width*img.height/img.width));c.hidden=false;adds[i].hidden=true;draw(i);place()}
  img.src=url
 }
-const req=indexedDB.open('eunho-stickers',1)
+if(window.snapshot){keys.forEach((key,i)=>{const src=snapshot.stickers[key];if(src)fetch(src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>loadArt(b,i)).catch(console.warn)})}
+else{const req=indexedDB.open('eunho-stickers',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('images')
-req.onsuccess=()=>{db=req.result;keys.forEach((key,i)=>{const r=db.transaction('images').objectStore('images').get(key);r.onsuccess=()=>loadArt(r.result,i)})}
+req.onsuccess=()=>{db=req.result;keys.forEach((key,i)=>{const r=db.transaction('images').objectStore('images').get(key);r.onsuccess=()=>loadArt(r.result,i)})}}
 apply()
 new ResizeObserver(place).observe(layer)
 if(!editing)return
@@ -115,7 +116,7 @@ tools.innerHTML=`<label>두들 망점<input type="checkbox" data-p="dots"></labe
 <label>망점화<input type="checkbox" data-p="print"></label>
 <label>점 간격<input type="range" min="2" max="18" data-p="step"></label>
 <button id="pick">스포이드</button><button id="clearArt">PNG 지우기</button>
-<p>선택한 그림을 드래그하세요. 편집을 접으면 본문 뒤에 놓입니다. PNG는 이 브라우저에 저장됩니다.</p></details>`
+<p>선택한 그림을 드래그하세요. 편집을 접으면 본문 뒤에 놓입니다. ${draftNote}</p></details>`
 fields.before(tools)
 function sync(){const merged={...prefs,...positions[current]};tools.querySelectorAll('[data-p]').forEach(el=>{const k=el.dataset.p;el[el.type==='checkbox'?'checked':'value']=merged[k]})}
 sync()
