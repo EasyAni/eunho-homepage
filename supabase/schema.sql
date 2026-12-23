@@ -66,12 +66,35 @@ create policy "admin delete" on public.guestbook for delete to authenticated usi
 drop policy if exists "read" on public.visits;
 create policy "read" on public.visits for select using (true);
 
--- shortcut: 전체 합산 분당 10개 제한, 스팸이 계속되면 CAPTCHA 를 추가
+-- 도배 방지용 IP. 아무도 읽을 수 없고, 1시간이 지난 기록은 다음 댓글 때 지운다
+create table if not exists public.guestbook_ips(
+  ip inet not null,
+  created_at timestamptz not null default now()
+);
+alter table public.guestbook_ips enable row level security;
+revoke all on public.guestbook_ips from anon, authenticated;
+
+-- 같은 IP 는 1시간에 4개, 전체 합산 1분에 10개까지
+-- shortcut: IP 를 바꿔 가며 쓰는 스팸은 전체 제한만 걸린다, 계속되면 CAPTCHA 를 추가
 create or replace function public.guestbook_limit() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  headers json := nullif(current_setting('request.headers', true), '')::json;
+  client inet := nullif(btrim(coalesce(headers->>'cf-connecting-ip', split_part(headers->>'x-forwarded-for', ',', 1))), '')::inet;
 begin
+  -- 동시에 여러 개를 보내 개수 확인을 피하지 못하게 한 줄로 세운다
+  perform pg_advisory_xact_lock(hashtext('guestbook'));
   if (select count(*) from public.guestbook where created_at > now() - interval '1 minute') >= 10 then
-    raise exception 'too many entries, try again later';
+    raise sqlstate 'PT429' using message = 'too many entries, try again later';
+  end if;
+  if client is not null then
+    -- IPv6 는 한 회선이 주소를 무수히 가지므로 /64 로 묶는다
+    if family(client) = 6 then client := network(set_masklen(client, 64)); end if;
+    delete from public.guestbook_ips where created_at <= now() - interval '1 hour';
+    if (select count(*) from public.guestbook_ips where ip = client) >= 4 then
+      raise sqlstate 'PT429' using message = 'too many entries from this address, try again later';
+    end if;
+    insert into public.guestbook_ips(ip) values (client);
   end if;
   return new;
 end $$;

@@ -91,7 +91,7 @@ function write(){
    if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text}})
    else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
    entries.unshift(saved);latest();list()
-  }catch(e){console.warn(e);form.querySelector('output').textContent='등록하지 못했어요. 잠시 후 다시 시도해 주세요.';form.querySelector('button').disabled=false}
+  }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';form.querySelector('button').disabled=false}
  }
 }
 $('#writeGuest').onclick=write;$('#listGuest').onclick=list
