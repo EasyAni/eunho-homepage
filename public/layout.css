@@ -1,0 +1,23 @@
+html{background-color:var(--out,#f2f1ec);background-image:var(--outPattern),var(--outImage);background-size:var(--outSize),cover;background-attachment:fixed}
+body.free{width:min(97%,1052px);max-width:none;box-sizing:border-box;padding:25px 40px 28px;margin:20px auto;background-color:var(--in,#fffdf8);background-image:var(--inPattern),var(--inImage);background-size:var(--inSize),cover;border-radius:var(--curve);color:var(--fg,#272422)}
+.free header{margin-bottom:34px;padding:0 0 20px}.free .logo{font-size:var(--size);letter-spacing:-.075em;line-height:1}.logo span{font-size:.4em}
+.free main{grid-template-columns:34% 39% 19%;gap:4%}.free section{margin-bottom:42px}.free #note .pad{height:calc(100% - 37px)}.welcome{min-height:42px;font-size:16px}.entry{padding:12px 0;font-size:13px;gap:9px}
+.free #note .ad{min-height:104px;display:grid;grid-template-columns:auto auto auto;gap:0 16px;align-content:center;justify-items:start}.ad .tool-icon{grid-row:1/3;width:48px;height:48px}.free .ad small{display:block;grid-column:2;grid-row:2;padding:0;font-size:11px}.free .ad strong{padding:0}.free .ad{border-radius:var(--curve)}
+#big,#big>*,#cards img,.portrait,.panel{border-radius:var(--curve)}#rail button>*{border-radius:calc(var(--curve)*.4)}
+.portrait{width:74%;aspect-ratio:414/508;background:url(assets/65e1cb58.png) 45.9% 98% / 305% auto no-repeat;filter:grayscale(1)}
+#copy{white-space:pre-line;line-height:1.8;word-break:keep-all;margin:14px 0 6px;font-size:14px}#write{color:var(--soft);font-size:12px}
+.free .bottom{grid-template-columns:1.6fr 1fr;gap:6%;width:82%;margin-left:auto}.bottom #read{height:auto;gap:16px}.bottom #read .panel{width:66%;height:auto;max-height:none;aspect-ratio:2.19;overflow:hidden;border:none}.bottom #read .panel img{position:absolute;width:128%;height:auto;top:-55%;left:-14%}.play{height:43px}
+#palette{max-height:82vh;overflow:auto;z-index:5}#palette .opts label{grid-template-columns:75px 1fr 40px;text-align:left;height:34px}#palette .opts input{min-width:0;width:100%}#palette .opts input[type=color]{padding:0;border:0;height:24px}#palette .opts select{grid-column:2/4}#palette .opts input[type=file]{font-size:11px;padding:0;grid-column:2/4}.opts{border-top:1px dotted #aaa;padding:8px 0}.opts button{padding:6px}#palette .preset{background:var(--c);padding:6px;color:#191919;text-decoration:none}textarea{width:100%;font:16px/1.6 Arial}
+@media(max-width:970px){body.free{padding:22px}.free nav{gap:13px}.free .logo{font-size:min(50px,var(--size))}.free main{grid-template-columns:35% 40% 19%;gap:3%}.entry{font-size:12px}.free .bottom{width:100%}#copy{font-size:13px}}
+@media(max-width:800px){.free main{display:grid;grid-template-columns:1fr 1fr;gap:0 5%}#bio{grid-column:1/-1}.portrait{width:78px;float:left;margin-right:18px}.free header{flex-wrap:wrap}.free nav{order:3;width:100%;justify-content:space-between}.free .bottom{grid-template-columns:1fr 1fr}.bottom #read{align-items:start;flex-direction:column}.bottom #read .panel{width:100%}.free .ad{gap:4px}.free .bottom section{min-width:0}.free section{margin-bottom:28px}}
+@media(max-width:650px){body.free{padding:16px;margin:8px auto}.free main,.free .bottom{display:block}.free nav{gap:4px;font-size:11px}.free .logo{font-size:min(var(--size),43px)}.free aside{gap:8px}.free #note .ad{min-height:90px}.free .bottom section{margin-bottom:26px}.bottom #read .panel{width:min(100%,360px)}.free header{margin-bottom:24px}.free #bio{display:flow-root}.free #cards{gap:14px}.free #cards a{min-width:0}}
+.free #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.free #cards img{aspect-ratio:16/9}
+:root{--inImage:none;--outImage:none}
+@media(max-width:650px){.free #cards{grid-template-columns:1fr 1fr;gap:14px}}
+.portrait{background-size:322% auto;background-position:45.8% 89%}
+#palette{top:112px;width:min(312px,94vw)}
+#palette .opts label{grid-template-columns:90px 1fr 38px;white-space:nowrap;text-align:left}
+#palette .opts input[type=range]{accent-color:var(--accent);background:#e4e1da}
+.bottom #read .panel img{top:-51%}
+.free .bottom section{margin-bottom:34px}
+@media(max-width:650px){#palette{top:74px}}

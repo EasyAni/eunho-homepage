@@ -1,0 +1,209 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>eunho ✳ 그림과 애니메이션</title><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="blog.css"><body data-look="club" class="free" data-limit="3">
+<link rel="stylesheet" href="orange.css"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="variations.css"><header><a class="logo" href="#">eunho<span>✳</span></a>
+<nav><a href="#works">Works</a><a href="#note">Journal</a><a href="#comic">Comics</a><a href="#guest">Guest</a><a href="#games">Games</a><a href="#about">About</a><a href="#tool">EasyAni</a></nav>
+<aside><button hidden id="swatch" popovertarget="palette" aria-label="포인트 색상 설정" title="포인트 색상 설정">시안 설정</button><div id="palette" popover><div class="bar"><strong>Color</strong><output id="hex"></output><button id="reset">초기화</button></div><label>H<input aria-label="색상" type="range" max="360"><output></output></label><label>S<input aria-label="채도" type="range" max="100"><output></output></label><label>B<input aria-label="밝기" type="range" max="100"><output></output></label><div class="bar">EasyAni <button id="mode">크림 / 포인트</button></div><div class="bar">두들 여백 <button id="bg">회색 / 흰색</button></div></div><button id="language" aria-label="Language" popovertarget="langs">Language</button><div popover id="langs"><button lang="ko">한국어</button><button lang="en">English</button><button lang="ja">日本語</button></div><a href="mailto:keh99428@naver.com" aria-label="Email">✉</a></aside></header>
+<main>
+<section id="doodle"><h2>Daily Doodle <i></i><button id="list">▦ 전체 보기</button></h2>
+<div class="pad"><button id="big" aria-label="낙서 크게 보기"></button>
+<div class="bar"><span id="caption"></span><button id="prev" aria-label="이전">←</button><small id="num"></small><button id="next" aria-label="다음">→</button><button id="auto" aria-label="자동 넘김">▷</button></div>
+<div id="rail"></div></div></section>
+<section id="note"><h2>What's new? <i></i> <small>JOURNAL</small></h2><div class="pad">
+<div class="welcome"><span id="greeting"></span><button id="edit" aria-label="인사말 수정" title="이 브라우저에 저장">✎</button></div>
+<button class="entry" data-open="tool"><small>DEVLOG</small> EasyAni 작업실 구경하기 <b>↗</b></button>
+<a class="entry" href="#works"><small>WORK</small> 나연 〈SHiVER〉 트랙 비디오 <b>↓</b></a>
+<a class="entry" href="#comic"><small>COMICS</small> 은호호하하 미리보기 <b>↓</b></a>
+<button class="ad" data-open="tool"><svg viewBox="0 0 80 52"><path d="M3 4h5v5h6v5h13V9h5V4h5v16h22v5h9V14h-5V8h10v6h4v15h-5v5H61v14H51v-9H32v9H22V34H8v-5H3Z"/><path fill="white" d="M10 19h6v6h-6zm15 0h6v6h-6z"/></svg><strong>EasyAni</strong><small>Drawing &amp; Animation Tool</small>↗</button>
+</div></section><section id="bio"><h2>Profile <i></i></h2><div class="portrait" role="img" aria-label="파란 밤 캐릭터"></div><p id="copy">김은호. 애니메이션이 좋아 최근엔 제작툴도 만들었다. 참 알 수 없는 세상이다.</p><div class="today" title="시안용 예시">Today <b>0</b></div><button hidden id="write">소개 수정</button></section></main>
+<section id="works"><h2>Works <i></i><button id="backWork" aria-label="이전 작품">←</button><small id="pair"></small><button id="nextWork" aria-label="다음 작품">→</button><button id="more">전체 보기 ＋</button></h2><div class="pad" id="cards"></div></section>
+<button hidden id="addRight">＋ PNG 배치</button><div class="bottom"><div id="space"><canvas hidden id="sticker"></canvas><button hidden id="addArt">＋ PNG 배치</button></div><section id="comic"><h2>Comics <i></i><button id="prevBook" aria-label="이전 만화">←</button><button id="nextBook" aria-label="다음 만화">→</button><button id="comicList">☰ 목록</button></h2><button id="read"><span class="panel"><img src="assets/page-04.png" alt="은호호하하 본문 미리보기"></span><span><strong>은호호하하</strong></span></button></section>
+<div class="rightSide"><section id="guest"><h2>Guestbook <i></i><button id="writeGuest">＋ 입력</button><button id="listGuest">☰ 목록</button></h2><div id="latest">첫 인사를 남겨주세요.</div></section><section id="games"><h2>Games <i></i><button id="gamesList">☰ 목록</button></h2><a class="play" href="https://eunho-snow-pixel-garden.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>눈 내리는 곳<small>PLAY ↗</small></a><a class="play" href="https://bapjwo-four-friends.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>밥 줘<small>PLAY ↗</small></a><a class="play" href="https://editor.p5js.org/keh99428/full/o13p4M_eQ" target="_blank" rel="noopener"><b>•</b>물속1<small>PLAY ↗</small></a></section></div></div>
+<div id="archive" hidden></div><footer>© eunho <a href="https://instagram.com/keh99_ho/">Instagram ↗</a><a href="https://x.com/keh99428">Twitter ↗</a><a href="mailto:keh99428@naver.com">keh99428@naver.com</a></footer>
+<dialog><form method="dialog"><button aria-label="닫기">×</button></form><article></article></dialog>
+<script src="studio.js"></script><script src="blog.js"></script><script src="orange.js"></script><script src="atelier.js"></script><script src="notes.js"></script><script src="content.js"></script><script src="language.js"></script><button popovertarget="looks" id="tune" aria-label="시안 변경">✳ 시안</button>
+ <div popover id="looks"><div>시안 비교 <button popovertarget="looks" popovertargetaction="hide">×</button></div>
+ <label>헤더<select id="design"><option value="club">01　오렌지 클럽</option><option value="paper">02　레몬 배너</option><option value="ticket">03　종이 티켓</option></select></label>
+ <label>오렌지 장식<select id="fruit"><option value="off">기본</option><option value="logo">로고 위 둥근 별</option><option value="right">오른쪽 아래</option><option value="left">왼쪽 아래</option></select></label>
+ <label>바깥 패턴<select id="pattern"><option value="dots">망점</option><option value="snow">눈꽃 마크</option><option value="star">별</option><option value="jitter">여러 색 별 · 지터</option><option value="none">없음</option></select></label>
+ <label>흩어짐<input type="range" id="scatter" min="0" max="100" value="75"></label>
+ <label>별 크기<input type="range" id="starSize" min="3" max="26" value="13"></label>
+ <label>별 뾰족함<input type="range" id="point" min="20" max="80" value="55"></label>
+ <label>각도 랜덤<input type="range" id="angle" min="0" max="36" value="14"></label>
+ <label>경계 깊이<input type="range" id="notch" min="0" max="28" value="0"></label>
+ <label>경계 뾰족함<input type="range" id="tip" min="0" max="100" value="65"></label>
+ <details><summary>배너 배경 PNG</summary>
+ <label>파일<input type="file" accept="image/png" id="bannerFile"></label>
+ <label>가로 위치<input type="range" id="banner0" min="0" max="100" value="50"></label><label>세로 위치<input type="range" id="banner1" min="0" max="100" value="50"></label><label>크기<input type="range" id="banner2" min="0" max="300" value="90"></label><label>불투명도<input type="range" id="banner3" min="0" max="100" value="100"></label>
+ <button id="eraseBanner">이미지 제거</button></details>
+ <button id="restore">시안 기본값</button></div><script src="profile-text.js"></script><script src="variations.js?v=personal"></script>
+<style>
+#tune{display:none}
+#bio .today{font:12px Arial;text-align:left;width:76%;margin:12px auto 0;letter-spacing:.4px}
+@media(max-width:800px){#bio .today{width:100%;max-width:140px}}
+body.free{position:relative}
+#cornerFruit{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.inside #cornerFruit{display:none}
+#cornerFruit svg,.extraFruit svg{position:absolute;transform:translate(-50%,50%)}.extraFruit{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}.inside .extraFruit{display:none}
+.today b{color:var(--accent);margin-left:3px}
+@media(min-width:801px){.free #works{width:min(100%,638px)}.free #cards{column-gap:18px}}
+@media(max-width:800px){.free #cards{column-gap:9px}}
+#motifTool:target{display:none}
+#motifTool{max-height:85dvh;overflow:auto}
+#motifTool input[type=checkbox]{width:auto}
+#motifs{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#motifs svg{position:absolute;transform:translate(-50%,-50%);max-width:none}
+.free header .logo > span:not(.wordmark){display:inline-block;font-size:0;width:22px;height:22px;vertical-align:top;margin:4px 0 0 5px}.free header .logo > span:not(.wordmark) svg{display:block;width:100%;height:100%}
+#motifTool{position:fixed;right:12px;bottom:16px;z-index:20;font:13px Arial;background:#fffdf7;border:1px solid #c9bfae;box-shadow:2px 3px 12px #3211;padding:12px}
+#motifTool summary{cursor:pointer;font-weight:bold}
+#motifTool label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+#motifTool input,#motifTool select{width:144px;accent-color:#fa5b36}
+#motifTool button{text-decoration:underline}
+
+.free header .logo .wordmark{display:inline-block;color:inherit;font:inherit;letter-spacing:inherit;vertical-align:middle;margin:0}
+.free header .logo .wordmark>svg{display:block;overflow:visible}
+.free header .logo .wordmark>span{display:block;color:inherit;line-height:1;margin:0}
+@media(max-width:750px){.wordmark>*{zoom:.67}}
+
+
+
+
+
+
+</style>
+<details open id="motifTool"><summary>배너 설정</summary><button id="saveCapture" style="margin-top:12px">캡처용 HTML 저장</button>
+<label>로고 글씨<select id="logoPick"><option value="23">04E+ (넓게)</option><option selected value="17">04F</option></select></label>
+<label>크기 <output id="logoPercent"></output><input id="logoZoom" type="range" min="60" max="140" value="110"></label>
+<label>그림<select id="part"><option>망점 오렌지</option><option>꽃잎</option><option>두 점</option></select></label>
+<label>가로<input type="range" min="-20" max="120" step=".1"></label>
+<label>세로<input type="range" min="-100" max="200"></label>
+<label>크기<input type="range" min="0" max="300"></label>
+<label>로고 오렌지<select id="orangeMode"><option value="line">윤곽만</option><option value="flesh">과육만</option><option value="both">기존 두 색</option></select></label><label>과육 개수 <output id="countValue">8</output><input id="countP" type="range" min="3" max="12" step="1" value="6"></label><div id="pulpSettings">
+<label>과육 간격<input id="gapP" type="range" min="0" max="22" value="9"></label>
+<label>알맹이 크기<input id="sizeP" type="range" min="50" max="100" value="92"></label>
+<label>둥글기<input id="roundP" type="range" min="0" max="100" value="45"></label></div><label>꽃 두께 <output id="petalValue"></output><input id="petalWidth" type="range" min="60" max="120" value="90"></label><label>두 점 불투명도<input type="range" id="dotAlpha" min="0" max="100" value="100"></label><label>두 점 망점화<input type="checkbox" id="dotScreen"></label><button>선택한 무늬 초기화</button>
+<details id="footSettings"><summary>왼쪽 아래 장식</summary>
+<label>무늬<select id="footMode"><option value="dots">망점 오렌지</option><option value="pulp">과육만</option><option value="none">없음</option></select></label>
+<label>가로<input id="footX" type="range" min="-10" max="90" value="8"></label>
+<label>아래에서<input id="footY" type="range" min="-100" max="400" value="12"></label>
+<label>크기<input id="footSize" type="range" min="30" max="450" value="220"></label>
+<label>불투명도<input id="footOpacity" type="range" min="0" max="100" value="55"></label>
+</details></details>
+<script>
+;(()=>{
+const layer=document.createElement('div')
+layer.id='motifs';layer.ariaHidden='true'
+document.querySelector('header').prepend(layer)
+function slice(small,count=8){
+const wedges=Array.from({length:count},(_,i)=>'<path transform="rotate('+i*360/count+')" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"/>').join('')
+if(small)return '<svg aria-hidden="true" viewBox="-160 -160 320 320"><circle r="157" fill="#fff7c1"/><g fill="#ff8627">'+wedges+'</g></svg>'
+return '<svg viewBox="-160 -160 320 320"><defs><pattern id="pulp" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.35" fill="#ffbd62"/></pattern></defs><circle r="151" fill="none" stroke="url(#pulp)" stroke-width="11"/><g fill="url(#pulp)">'+wedges+'</g></svg>'
+}
+const logoMark=document.querySelector('header .logo span')
+layer.innerHTML=slice(false)+
+'<svg viewBox="-56 -56 112 112" fill="#ffa039"><circle r="8"/>'+Array.from({length:5},(_,i)=>'<path transform="rotate('+(i*72+24)+')" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"/>').join('')+'</svg>'+
+'<svg viewBox="0 0 64 32" fill="#ffcb61"><circle cx="15" cy="19" r="12"/><circle cx="53" cy="8" r="4.6"/></svg>'
+const tool=document.querySelector('#motifTool'),sel=tool.querySelector('#part'),inputs=[...tool.querySelectorAll('input:not([id])')]
+const mode=tool.querySelector('#orangeMode'),width=tool.querySelector('#petalWidth')
+try{mode.value=localStorage.getItem('orange-style')||'flesh';width.value=localStorage.getItem('petal-width')||90}catch{}
+const alpha=tool.querySelector('#dotAlpha'),screenDots=tool.querySelector('#dotScreen'),dots=layer.children[2]
+dots.insertAdjacentHTML('afterbegin','<defs><pattern id="citrusDots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#ffcb61"/></pattern></defs>')
+try{alpha.value=localStorage.getItem('dotAlpha')??100;screenDots.checked=localStorage.getItem('dotScreen')==='true'}catch{}
+function paintDots(){
+ dots.style.opacity=alpha.value/100
+ dots.setAttribute('fill',screenDots.checked?'url(#citrusDots)':'#ffcb61')
+ try{localStorage.setItem('dotAlpha',alpha.value);localStorage.setItem('dotScreen',screenDots.checked)}catch{}
+}
+alpha.oninput=screenDots.onchange=paintDots
+paintDots()
+const controls=['gapP','sizeP','roundP','countP'].map(id=>tool.querySelector('#'+id))
+controls.forEach(c=>{try{c.value=localStorage.getItem('logo-'+c.id)??c.value}catch{}c.oninput=decorate})
+const corner=document.createElement('div')
+corner.id='cornerFruit';corner.ariaHidden='true';document.body.prepend(corner)
+const fields=[...tool.querySelectorAll('#footSettings select,#footSettings input')]
+function positionCorner(){
+ const [style,x,y,size,opacity]=fields.map(el=>el.value)
+ corner.hidden=style==='none'
+ if(corner.hidden)return
+ corner.innerHTML=style==='dots'?slice(false).replaceAll('pulp','cornerPulp').replaceAll('#ffbd62','#ff8942'):slice(true,6)
+ const svg=corner.firstChild
+ if(style==='pulp')svg.querySelector('circle').remove()
+ Object.assign(svg.style,{left:x+'%',bottom:y+'px',width:'min('+size+'px,45vw)',opacity:opacity/100})
+}
+for(const el of fields){
+ try{el.value=localStorage.getItem(el.id)??el.value}catch{}
+ el.oninput=()=>{positionCorner();try{localStorage.setItem(el.id,el.value)}catch{}}
+}
+positionCorner()
+function extraFruit(id,title,baseX,baseY,baseSize,svg){
+ const box=document.createElement('details')
+ box.innerHTML='<summary>'+title+'</summary><label>표시<input type="checkbox"></label>'
+ const art=document.createElement('div')
+ art.className='extraFruit';art.ariaHidden='true';art.innerHTML=svg
+ corner.after(art)
+ const add=(name,min,max,value)=>box.insertAdjacentHTML('beforeend','<label>'+name+'<input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>')
+ add('가로',-10,110,baseX);add('아래에서',-100,450,baseY);add('크기',20,450,baseSize);add('불투명도',0,100,75)
+ if(id==='dots')box.insertAdjacentHTML('beforeend','<label>망점화<input type="checkbox"></label>')
+ tool.append(box)
+ const all=[...box.querySelectorAll('input')]
+ const [on,x,y,size,alpha,screen]=all
+ const key='footer-extra-'+id
+ try{const saved=JSON.parse(localStorage.getItem(key));if(saved)all.forEach((el,i)=>el[el.type==='checkbox'?'checked':'value']=saved[i])}catch{}
+ function update(){
+ art.hidden=!on.checked
+ const shape=art.firstChild
+ Object.assign(shape.style,{left:x.value+'%',bottom:y.value+'px',width:'min('+size.value+'px,45vw)',opacity:alpha.value/100})
+ if(screen)shape.setAttribute('fill',screen.checked?'url(#footerDotPrint)':'#ffad39')
+ }
+ box.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(all.map(el=>el.type==='checkbox'?el.checked:el.value)))}catch{}}
+ update()
+ return art
+}
+const lowerPulp=extraFruit('pulp','하단 과육',20,54,64,layer.children[1].outerHTML)
+extraFruit('dots','하단 두 점',27,75,65,dots.outerHTML.replaceAll('citrusDots','footerDotPrint').replaceAll('#ffcb61','#ffad39'))
+function decorate(){
+const [gap,size,round,count]=controls.map(c=>+c.value)
+tool.querySelector("#countValue").value=count
+tool.querySelector('#pulpSettings').hidden=mode.value==='line'
+try{controls.forEach(c=>localStorage.setItem('logo-'+c.id,c.value))}catch{}
+ logoMark.innerHTML=slice(true,count)
+ const circle=logoMark.querySelector('circle'),g=logoMark.querySelector('g')
+ if(mode.value==='line'){
+ circle.setAttribute('fill','none');circle.setAttribute('r',150);circle.setAttribute('stroke','#fff7c1');circle.setAttribute('stroke-width',17)
+ g.innerHTML=Array.from({length:count},(_,i)=>'<path transform="rotate('+i*360/count+')" stroke="#fff7c1" stroke-width="13" d="M0 0V-150"/>').join('')
+ }else{
+ if(mode.value==='flesh')circle.remove()
+ const radius=size*1.48,half=(360-gap*8)*Math.PI/(360*count),r=Math.min(round*.30,radius*Math.sin(half)*.85)
+ const x=radius*Math.sin(half),y=-radius*Math.cos(half),k=1-r/radius
+ const d='M'+(-x*k)+' '+y*k+' Q'+(-x)+' '+y+' '+(-x+r)+' '+(y-r*.22)+' Q0 '+(-2*radius-y)+' '+(x-r)+' '+(y-r*.22)+' Q'+x+' '+y+' '+x*k+' '+y*k+' L'+(x*.15)+' '+y*.15+' Q0 '+(-r*.52)+' '+(-x*.15)+' '+y*.15+'Z'
+ g.querySelectorAll('path').forEach(p=>p.setAttribute('d',d))
+}
+ const factor=width.value/100,flower=layer.children[1]
+ flower.querySelectorAll('path').forEach((p,i)=>p.setAttribute('transform','rotate('+(i*72+24)+') scale('+factor+' 1)'))
+ flower.querySelector('circle').setAttribute('r',8*factor)
+ lowerPulp.firstChild.innerHTML=flower.innerHTML
+ tool.querySelector('#petalValue').value=width.value+'%'
+ try{localStorage.setItem('orange-style',mode.value);localStorage.setItem('petal-width',width.value)}catch{}
+}
+mode.onchange=width.oninput=decorate
+decorate()
+if(matchMedia("(max-width:650px)").matches)tool.open=false
+const init=[[2,132,100],[85.6,55,100],[96,77,100]]
+let state=init.map(a=>a.slice())
+try{state=JSON.parse(localStorage.getItem('club-motifs-1'))||state}catch{}
+function paint(){
+const ratio=Math.min(1,layer.clientWidth/710+.12)
+state.forEach(([x,y,z],i)=>Object.assign(layer.children[i].style,{left:x+'%',top:y+'%',width:[320,108,64][i]*ratio*z/100+'px'}))
+try{localStorage.setItem('club-motifs-1',JSON.stringify(state))}catch{}
+}
+function sync(){inputs.forEach((el,i)=>el.value=state[sel.selectedIndex][i]);paint()}
+sel.onchange=sync
+inputs.forEach((el,i)=>el.oninput=()=>{state[sel.selectedIndex][i]=+el.value;paint()})
+tool.querySelector('button:not(#saveCapture)').onclick=()=>{if(sel.selectedIndex===2){alpha.value=100;screenDots.checked=false;paintDots()}if(sel.selectedIndex===1){width.value=100;decorate()}state[sel.selectedIndex]=init[sel.selectedIndex].slice();sync()}
+new ResizeObserver(paint).observe(layer);sync()
+})()
+</script><script src="logo-picker.js?v=f110"></script><script src="capture-copy.js"></script><script>if(!editing)document.getElementById("motifTool").hidden=true</script></body></html>
+
+
+
+
+

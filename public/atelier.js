@@ -1,0 +1,145 @@
+(()=>{
+let page=0,all=false
+expanded=true;gallery()
+const controls=[$('#backWork'),$('#pair'),$('#nextWork')]
+function turn(dir=0){
+ page=(page+dir+3)%3
+ Array.from($('#cards').children).forEach((a,i)=>a.hidden=!all&&Math.floor(i/2)!==page)
+ controls.forEach(c=>c.hidden=all)
+ $('#pair').textContent=(page+1)+' / 3'
+ $('#more').textContent=all?'접기 −':($('nav a[href="#works"]')?.textContent==='Works'?'전체 보기 ＋':'전체 6편 ＋')
+}
+controls[0].onclick=()=>turn(-1);controls[2].onclick=()=>turn(1)
+$('#more').onclick=()=>{all=!all;turn()}
+turn()
+$('#comicList').onclick=()=>{
+ panel('<h3>Comics</h3><button class="entry" id="openComic">은호호하하 <b>→</b></button>')
+ $('#openComic').onclick=()=>read(0)
+}
+$('#gamesList').onclick=()=>panel('<h3>Games</h3>'+Array.from(document.querySelectorAll('#games a'),a=>a.outerHTML).join(''))
+const initial={density:33,dots:false,face:'Arial',stroke:0,symbol:'✳',width:80,x:10,y:15,ink:'#F75C40',tint:false,print:false,step:6}
+let prefs={...initial}
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('eunho-atelier')))}catch{}
+const layer=document.createElement('div');layer.className='artLayer';document.body.prepend(layer)
+const slots=[$('#sticker'),document.createElement('canvas')]
+const adds=[$('#addArt'),$('#addRight')]
+const keys=['png','portfolio']
+const originals=[null,null]
+let current=0,db
+let positions=[{width:prefs.width/3,x:4+prefs.x/3,y:61+prefs.y/4},{width:24,x:71,y:40}]
+try{positions=JSON.parse(localStorage.getItem('art-positions'))||positions}catch{}
+slots.forEach((c,i)=>{layer.append(c);c.hidden=true;adds[i].hidden=!editing})
+function place(){
+ slots.forEach((c,i)=>{
+ const p=positions[i]
+ c.style.width=p.width+'%'
+ c.style.left=Math.min(100-p.width,Math.max(0,p.x))+'%'
+ c.style.top=Math.max(0,Math.min(p.y,100-100*c.offsetHeight/layer.offsetHeight))+'%'
+ })
+ if(editing)try{localStorage.setItem('art-positions',JSON.stringify(positions))}catch{}
+}
+function draw(i=current){
+ const canvas=slots[i],source=originals[i],prefs=positions[i]
+ canvas.style.transform=prefs.flip?'scaleX(-1)':'none';canvas.style.filter='hue-rotate('+(prefs.hue||0)+'deg)'
+
+ if(!source)return
+ const w=canvas.width,h=canvas.height,c=canvas.getContext('2d',{willReadFrequently:true})
+ c.clearRect(0,0,w,h);c.drawImage(source,0,0,w,h)
+ if(prefs.print){
+ const data=c.getImageData(0,0,w,h).data
+ c.clearRect(0,0,w,h)
+ const step=Math.max(2,Math.round(prefs.step*w/300))
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+ const k=(y*w+x)*4,a=data[k+3]/255
+ if(!a)continue
+ const [r,g,b]=data.subarray(k,k+3)
+ c.fillStyle=prefs.tint?prefs.ink:'rgb('+r+','+g+','+b+')'
+ c.globalAlpha=a;c.beginPath();c.arc(x,y,step*.58*Math.sqrt(1-(.21*r+.72*g+.07*b)/255),0,7);c.fill()
+ }
+ c.globalAlpha=1
+ }else if(prefs.tint){c.globalCompositeOperation='source-in';c.fillStyle=prefs.ink;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}
+}
+function apply(){
+ const css=document.body.style
+ css.setProperty('--grain',prefs.dots?'radial-gradient(rgb(0 0 0 / '+prefs.density+'%) .8px,transparent 1px)':'none')
+ css.setProperty('--face',prefs.face);css.setProperty('--weight',prefs.face==='Jua'?400:700)
+ css.setProperty('--stroke',prefs.stroke+'px')
+ css.setProperty('--symbol','"'+prefs.symbol+'"')
+ if(editing)try{localStorage.setItem('eunho-atelier',JSON.stringify(prefs))}catch{}
+ place()
+}
+const artDefaults={flip:false,hue:0,print:false,tint:false,ink:'#F75C40',step:6}
+positions=positions.map((p,i)=>({...artDefaults,...(i?{}:{ink:prefs.ink,tint:prefs.tint,print:prefs.print,step:prefs.step}),...p}))
+function loadArt(file,i){
+ if(!file){originals[i]=null;slots[i].hidden=true;adds[i].hidden=!editing;return}
+ const img=new Image(),url=URL.createObjectURL(file)
+ img.onload=()=>{const c=slots[i];originals[i]=img;URL.revokeObjectURL(url);c.width=Math.min(img.width,1200);c.height=Math.max(1,Math.round(c.width*img.height/img.width));c.hidden=false;adds[i].hidden=true;draw(i);place()}
+ img.src=url
+}
+const req=indexedDB.open('eunho-stickers',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('images')
+req.onsuccess=()=>{db=req.result;keys.forEach((key,i)=>{const r=db.transaction('images').objectStore('images').get(key);r.onsuccess=()=>loadArt(r.result,i)})}
+apply()
+new ResizeObserver(place).observe(layer)
+if(!editing)return
+const form=palette
+form.hidePopover();form.popover='manual'
+form.insertAdjacentHTML('afterbegin','<div class="handle">⠿　시안 설정　·　드래그 이동<button aria-label="설정 닫기">×</button></div>')
+$('.handle button').onclick=()=>form.hidePopover()
+function drag(el,start,move){
+ el.onpointerdown=e=>{
+ if(e.target.closest('button'))return
+ el.setPointerCapture(e.pointerId);const info=start()
+ el.onpointermove=p=>move(info,p.clientX-e.clientX,p.clientY-e.clientY)
+ el.onlostpointercapture=()=>el.onpointermove=null
+ }}
+function panelAt(x,y){form.style.inset=Math.max(0,Math.min(y,innerHeight-form.offsetHeight))+'px auto auto '+Math.max(0,Math.min(x,innerWidth-form.offsetWidth))+'px'}
+drag($('.handle'),()=>form.getBoundingClientRect(),(r,x,y)=>panelAt(r.left+x,r.top+y))
+form.ontoggle=()=>{if(form.matches(':popover-open'))panelAt(form.offsetLeft,form.offsetTop)}
+window.addEventListener('resize',()=>{if(form.matches(':popover-open'))panelAt(form.offsetLeft,form.offsetTop)})
+slots.forEach((canvas,i)=>drag(canvas,()=>[canvas.offsetLeft,canvas.offsetTop],([l,t],dx,dy)=>{
+ const p=positions[i];p.x=(l+dx)*100/layer.offsetWidth;p.y=(t+dy)*100/layer.offsetHeight;place()
+}))
+const tools=document.createElement('div')
+tools.className='tools'
+tools.innerHTML=`<label>두들 망점<input type="checkbox" data-p="dots"></label>
+<label>망점 농도<input type="range" min="0" max="100" data-p="density"></label>
+<label>제목 기호<select data-p="symbol"><option>✳</option><option>•</option><option>✿</option><option>◇</option><option value="">없음</option></select></label>
+<label>로고 글꼴<select data-p="face"><option>Arial</option><option value="Jua">주아 · 둥근</option><option>Georgia</option></select></label>
+<label>로고 두께<input type="range" min="0" max="3" step=".1" data-p="stroke"></label>
+<details><summary>PNG 배치 · 색상</summary><select id="slot"><option>만화 왼쪽</option><option>포트폴리오 오른쪽</option></select>
+<input id="pngFile" type="file" accept="image/png">
+<label>크기<input type="range" min="3" max="100" data-p="width"></label>
+<label>좌우 반전<input type="checkbox" data-p="flip"></label><label>색상 회전<input type="range" min="-180" max="180" data-p="hue"></label><label>단색 입히기<input type="checkbox" data-p="tint"></label>
+<label>잉크색<input type="color" data-p="ink"></label>
+<label>망점화<input type="checkbox" data-p="print"></label>
+<label>점 간격<input type="range" min="2" max="18" data-p="step"></label>
+<button id="pick">스포이드</button><button id="clearArt">PNG 지우기</button>
+<p>선택한 그림을 드래그하세요. 편집을 접으면 본문 뒤에 놓입니다. PNG는 이 브라우저에 저장됩니다.</p></details>`
+fields.before(tools)
+function sync(){const merged={...prefs,...positions[current]};tools.querySelectorAll('[data-p]').forEach(el=>{const k=el.dataset.p;el[el.type==='checkbox'?'checked':'value']=merged[k]})}
+sync()
+tools.oninput=e=>{const el=e.target,k=el.dataset.p;if(!k)return;const dest=el.closest("details")?positions[current]:prefs;dest[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;apply();draw()}
+function put(file){
+ loadArt(file,current)
+ if(!db)return
+ const tx=db.transaction('images','readwrite'),store=tx.objectStore('images')
+ if(file)store.put(file,keys[current]);else store.delete(keys[current])
+ tx.onabort=()=>alert('브라우저 저장 공간을 확인해 주세요.')
+}
+$('#pngFile').onchange=e=>{const f=e.target.files[0];if(f&&f.type==='image/png'){put(f);tools.querySelector('details').open=true;slots[current].classList.add('selected')}}
+const options=tools.querySelector('details')
+function choose(i){current=i;$('#slot').selectedIndex=i;slots.forEach((c,j)=>c.classList.toggle('selected',i===j));sync()}
+function toggle(){layer.classList.toggle('editing',options.open&&form.matches(':popover-open'))}
+form.addEventListener('toggle',toggle);options.ontoggle=toggle
+$('#slot').onchange=e=>choose(e.target.selectedIndex)
+choose(0)
+adds.forEach((add,i)=>add.onclick=()=>{form.showPopover();options.open=true;choose(i);$('#pngFile').click()})
+$('#clearArt').onclick=()=>{put(null);$('#pngFile').value=''}
+$('#pick').onclick=async()=>{
+ if(!window.EyeDropper){$('[data-p=ink]').click();return}
+ try{positions[current].ink=(await new EyeDropper().open()).sRGBHex;positions[current].tint=true;sync();apply();draw()}catch{}
+}
+$('#reset').addEventListener('click',()=>{prefs={...initial};apply();draw();sync()})
+form.showPopover()
+})()

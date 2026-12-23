@@ -1,0 +1,59 @@
+#language,#language:hover{color:var(--accent);font:600 14px Arial;letter-spacing:0}
+.free nav{gap:18px}body.free{position:relative;isolation:isolate}
+.free #works{width:min(100%,650px)}
+.free .bottom #read strong{font:inherit}
+#guest h2,#comic h2{gap:9px}#guest h2 button,#comic h2 button{white-space:nowrap}
+#latest{padding:14px 0;min-height:116px;color:#59554e;font-size:13px}
+#guestForm{display:grid;gap:14px;text-align:left}
+#guestForm label{display:grid;gap:7px}
+#guestForm input,#guestForm textarea{border:1px solid #ccc;padding:9px;border-radius:3px}
+#guestForm button,#guestNew{padding:10px 16px;background:var(--accent);color:#fff}
+.guestRow{border-bottom:1px dotted #bbb;padding:12px 0;overflow-wrap:anywhere;display:flow-root}
+.guestRow img{width:78px;height:78px;object-fit:contain;float:right;margin-left:10px}
+.guestRow p{white-space:pre-wrap;line-height:1.55;margin:8px 0}
+.guestRow time{font-size:11px;color:#777}
+#latest p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+dialog:has(.bookView){width:min(96vw,940px);padding:12px;max-height:97dvh}
+dialog:has(.bookView) form{position:absolute;right:16px;top:10px}
+.bookView .reader{gap:12px;min-height:36px;font-size:14px}
+.bookView button{font:17px Arial;padding:4px}
+.bookView button:disabled{opacity:.25;cursor:default}
+.bookView img{height:calc(95dvh - 116px);object-fit:contain;cursor:zoom-in}
+.bookView.zoom img{height:auto;cursor:zoom-out}
+.bookView .reader{position:sticky;bottom:0;background:var(--paper)}
+#addRight{position:absolute;right:13%;padding:10px;border:1px dashed #bbb;font-size:13px;color:#666}
+#space{overflow:visible;position:static}
+.artLayer{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.artLayer canvas{position:absolute;touch-action:none}
+.artLayer.editing{z-index:3}
+.artLayer.editing canvas.selected{pointer-events:auto;cursor:move;outline:1px dashed #888}
+#palette .tools input[type=file]{height:32px}
+@media(max-width:970px){.free header{flex-wrap:wrap}.free nav{order:3;width:100%;justify-content:space-between;gap:6px;flex-wrap:wrap}}
+@media(max-width:800px){#space{position:relative}#addRight{position:static;margin-bottom:22px}#guest h2,#comic h2{flex-wrap:wrap;height:auto}#guest h2 i,#comic h2 i{display:none}.bookView .reader{font-size:12px;gap:5px}}
+#space{position:relative}
+#addRight{top:46%;right:11%}
+@media(max-width:800px){#addRight{position:static}}
+.free #comic #read strong{font:400 14px Arial,"Malgun Gothic",sans-serif}
+@media(max-width:750px){.free #comic #read strong{font-size:12px}}
+@media(max-width:650px){.free .bottom{display:grid;grid-template-columns:1fr}#comic #read{margin-inline:auto}}
+@media(min-width:801px){#note{margin-left:22px}.free #note .ad{gap:0 11px}}
+.free #comic h2{width:min(100%,210px);margin-left:auto}
+@media(max-width:650px){.free #comic h2{margin-inline:auto}.free header{gap:12px}.free nav{gap:8px;justify-content:flex-start;line-height:1.8}.free nav>*{flex:auto;text-align:center}.free #cards{gap:10px}.free #bio{display:grid;grid-template-columns:38% 1fr;gap:12px}.free #bio .portrait,.free #bio #copy{width:100%}.free #bio #copy{margin:0}.free #bio h2{margin:0}.free #guest h2,.free #comic h2{flex-wrap:nowrap}.free #guest h2 i,.free #comic h2 i{display:block}.free .bottom #read{margin-inline:auto}.free #note .ad{gap:8px}.free #note .ad small{font-size:10px}.free #note .ad strong{font-size:21px}.free #works h2{gap:7px}.free #works h2:before{margin-right:0}#swatch{font-size:10px}footer{line-height:1.8}}
+#palette .mediaFields{display:grid;gap:7px;margin:10px 0;padding-bottom:8px;border-bottom:1px dotted #aaa}#palette .mediaFields input{padding:0;max-width:100%}#palette .mediaFields button{padding:6px;background:#eee}#palette .mediaFields select{width:100%}
+@media(max-width:650px){.free #note .pad{height:auto}.free .welcome{padding-block:10px}.free #note .ad{margin-top:18px}.free #guest h2{height:auto}.free .bottom #comic h2{gap:6px}.free #works h2{flex-wrap:wrap;height:auto}}
+#photoEditor{display:grid;gap:8px;padding:8px 0}#photoEditor input{padding:0;max-width:100%}#photoEditor button{background:#eee;padding:7px}
+@media(max-width:800px){#space:has(#addArt[hidden]){display:none}.free #games h2:before,.free #comic h2:before{margin-right:0}}
+@media(max-width:650px){
+.free .bottom{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.free .bottom #comic,.free .bottom .rightSide{min-width:0;width:100%;grid-row:1}
+.free .bottom #comic{grid-column:1}
+.free .bottom .rightSide{grid-column:2}
+.free .bottom #read{width:100%;max-width:210px}
+.free .bottom #read .panel{width:100%;height:auto;aspect-ratio:125/176}
+.free .bottom #comic h2,.free .bottom #guest h2{font-size:16px;gap:5px;display:flex;flex-wrap:wrap;margin-bottom:8px}
+.free .bottom #comic h2 i,.free .bottom #guest h2 i{display:block;flex:0 0 100%;height:0}
+.free .bottom h2 button{font-size:11px;min-height:24px}
+.free .bottom #latest{min-height:72px;overflow-wrap:anywhere;padding:5px 0}
+.free .bottom #games h2{font-size:16px;gap:4px}
+#guestForm,#guestForm label,#guestForm input,#guestForm textarea{min-width:0;max-width:100%}
+}

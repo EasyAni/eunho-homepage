@@ -1,0 +1,33 @@
+const $=s=>document.querySelector(s),theme=document.body.className
+const items=[['849a0f90','논 위에 구름 한 점'],['3a9ab9b1','분홍색 선으로'],['dd226339','헤드폰과 기타'],['bc1032ec','파란 목도리'],['e46b87f5','커튼 틈'],['c804f733','HEAD LOCK'],['d85681e6','색연필 낙서'],['doodle','움직임 연습'],['81678005','Blue Bird'],['539215f7','달력'],['65e1cb58','파란 밤'],['6438882d','붉은 여우'],['dcb2e73e','산책'],['3833612f','Book']]
+const works=[
+[0,'2026.11','나연 (TWICE)','SHiVER','FoJ-CYXPuZ0'],
+[1,'2026.04','아지카진 매직월드','Soyongdori','3XcLGvRGudg'],
+[2,'2025.09','토도로키 하지메','CHACHAMONYA','erTbmrY9nUs'],
+[3,'2026.08','코르티스 (CORTIS)','1주년 기념 영상','DcZpmBrhVLf'],
+[4,'2025.11','SOUSOU × 아윤채','홍보 영상','DReqK66km1k'],
+[5,'2026.02','소피의 마법일기','도플갱어 편','DVRMyJ_jyiK']].sort((a,b)=>b[1].localeCompare(a[1]))
+let expanded=false
+function gallery(){
+$('#cards').innerHTML=works.slice(0,expanded?works.length:(document.body.dataset.limit||4)).map(([id,date,name,title,key])=>'<a target="_blank" rel="noopener" href="'+(id<3?'https://www.youtube.com/watch?v='+key:'https://www.instagram.com/reel/'+key+'/')+'"><img src="assets/p'+id+'.png" alt="'+title+'"><small>'+date+'　↗</small><strong>'+name+'</strong><span>'+title+'</span></a>').join('')
+$('#more').textContent=expanded?'접기 −':'전체 6편 ＋'}
+gallery();$('#more').onclick=()=>{expanded=!expanded;gallery()}
+let idx={desk:0,garden:1,pop:2,line:0,free:2,round:1}[theme],timer
+function media(n,thumb=false){let [src,alt]=items[n];return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img alt="'+alt+'" src="assets/'+src+'.png">'}
+function tiles(arr){return arr.map(n=>'<button aria-label="'+items[n][1]+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
+function show(n){idx=(n+items.length)%items.length;$('#big').innerHTML=media(idx);$('#caption').textContent=items[idx][1];$('#num').textContent=String(idx+1).padStart(2,'0')+' / '+items.length;$('#rail').innerHTML=tiles(Array.from({length:8},(_,j)=>j+Math.min(items.length-8,Math.max(0,idx-5))))}
+show(idx)
+const modal=$('dialog')
+function panel(html){$('article').innerHTML=html;if(!modal.open)modal.showModal()}
+modal.onclose=()=>$('article').replaceChildren()
+$('#list').onclick=()=>panel('<h3>Doodle Index</h3><div class="tiles">'+tiles(items.map((_,i)=>i))+'</div>')
+document.addEventListener('click',e=>{let button=e.target.closest('[data-n]');if(button){show(+button.dataset.n);modal.close()}})
+$('#big').onclick=()=>panel(media(idx))
+$('#prev').onclick=()=>show(idx-1);$('#next').onclick=()=>show(idx+1)
+$('#auto').onclick=()=>{if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>{if(!modal.open&&!document.hidden)show(idx+1)},8000);$('#auto').textContent=timer?'Ⅱ':'▷'}
+function read(n){panel('<div class="reader"><button id="before">←</button> 은호호하하　'+(n+1)+' / 4 <button id="after">→</button></div><img src="assets/page-0'+[1,3,4,5][n]+'.png" alt="은호호하하 미리보기">');$('#before').onclick=()=>read((n+3)%4);$('#after').onclick=()=>read((n+1)%4)}
+$('#read').onclick=()=>read(0)
+const pages={tool:'<h3>EasyAni</h3><p>그림과 애니메이션을 만드는 툴을 개발하고 있어요.</p><img src="assets/7b59cc34.png" alt="이지애니 작업 화면">',games:'<h3>Games</h3>준비 중입니다.',about:'<h3>김은호 / eunho</h3><p>그림과 애니메이션을 만듭니다.</p><a href="mailto:keh99428@naver.com">keh99428@naver.com</a>'}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panel(pages[b.dataset.open]))
+
+
