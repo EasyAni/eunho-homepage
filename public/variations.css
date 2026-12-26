@@ -117,3 +117,9 @@ body.free:is([data-fruit=left],[data-fruit=right]){position:relative}
 .page-works>.workFilters{grid-column:1/-1;margin:-12px 0 -8px}
 .page-works>.expandWorks{grid-column:1/-1;justify-self:center;font-size:14px;padding:8px 18px;color:var(--accent)}
 @media(max-width:750px){.page-works>.workFilters{margin:0}}
+.free header aside>a[href^="mailto:"]{display:grid;place-items:center;flex:none;line-height:0}
+@media(max-width:750px){
+ .free header aside>a[href^="mailto:"]{width:32px;height:36px}
+ .free header #motifs>svg:nth-child(2){top:0!important;max-width:56px}
+}
+@media(max-width:355px){.free header .logo .wordmark>*{zoom:.53}}
