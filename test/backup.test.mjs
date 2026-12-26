@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -20,7 +21,7 @@ test('백업은 삭제를 따라가고, 갑자기 비워진 DB 로는 덮어쓰�
  t.after(()=>{server.close();fs.rmSync(tmp,{recursive:true})})
  const config=path.join(tmp,'config.js')
  fs.writeFileSync(config,`window.SUPABASE={url:'http://localhost:${server.address().port}',key:'k'}`)
- const run=(...args)=>promisify(execFile)(process.execPath,[new URL('../scripts/backup.mjs',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),out,...args],{env:{...process.env,CONFIG:config}})
+ const run=(...args)=>promisify(execFile)(process.execPath,[fileURLToPath(new URL('../scripts/backup.mjs',import.meta.url)),out,...args],{env:{...process.env,CONFIG:config}})
  const read=n=>JSON.parse(fs.readFileSync(path.join(out,n+'.json'),'utf8'))
 
  await run()

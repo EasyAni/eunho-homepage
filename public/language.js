@@ -8,6 +8,10 @@ All|All|すべて
 Video|Video|映像
 Art|Art|イラスト
 Portfolio|Portfolio|作品
+들러주셔서 고마워요. 공개된 공간이니 연락처 등 개인정보는 적지 말아 주세요.|Thanks for visiting! Please keep personal details out of this public guestbook.|ご訪問ありがとうございます。公開されるので、連絡先などの個人情報は書かないでください。
+로그인|Log in|ログイン
+▶ 자동 넘김|▶ Auto|▶ 自動送り
+Ⅱ 멈춤|Ⅱ Pause|Ⅱ 停止
 Journal|Journal|日記
 Guest|Guest|掲示板
 Games|Games|ゲーム

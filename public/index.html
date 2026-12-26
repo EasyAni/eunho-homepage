@@ -1,4 +1,11 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="애니메이터 김은호의 그림, 애니메이션, 만화"><title>eunho ✳ 그림과 애니메이션</title><link rel="stylesheet" href="studio.css">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="애니메이터 김은호의 그림, 애니메이션, 만화"><meta property="og:type" content="website">
+<meta property="og:title" content="eunho ✳ 그림과 애니메이션">
+<meta property="og:description" content="김은호의 그림, 애니메이션, 만화와 작업 일지">
+<meta property="og:url" content="https://eunhoho.com/">
+<meta property="og:image" content="https://eunhoho.com/assets/profile-share.png">
+<meta property="og:image:alt" content="은호의 흑백 캐릭터 프로필">
+<meta name="twitter:card" content="summary">
+<title>eunho ✳ 그림과 애니메이션</title><link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="blog.css"><body data-look="club" class="free" data-limit="3">
 <link rel="stylesheet" href="orange.css"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="variations.css"><header><a class="logo" href="#">eunho<span>✳</span></a>
 <nav><a href="#works">Works</a><a href="#note">Journal</a><a href="#comic">Comics</a><a href="#guest">Guest</a><a href="#games">Games</a><a href="#about">About</a><a href="#tool">EasyAni</a></nav>
@@ -6,19 +13,16 @@
 <main>
 <section id="doodle"><h2>Daily Doodle <i></i><button id="list">▦ 전체 보기</button></h2>
 <div class="pad"><button id="big" aria-label="낙서 크게 보기"></button>
-<div class="bar"><span id="caption"></span><button id="prev" aria-label="이전">←</button><small id="num"></small><button id="next" aria-label="다음">→</button><button id="auto" aria-label="자동 넘김">▷</button></div>
+<div class="bar"><span id="caption"></span><button id="prev" aria-label="이전">←</button><small id="num"></small><button id="next" aria-label="다음">→</button><button id="auto" aria-pressed="false" title="8초마다 다음 그림 보기">▶ 자동 넘김</button></div>
 <div id="rail"></div></div></section>
 <section id="note"><h2>What's new? <i></i> <small>JOURNAL</small></h2><div class="pad">
-<div class="welcome"><span id="greeting"></span><button id="edit" aria-label="인사말 수정" title="이 브라우저에 저장">✎</button></div>
-<button class="entry" data-open="tool"><small>DEVLOG</small> EasyAni 작업실 구경하기 <b>↗</b></button>
-<a class="entry" href="#works"><small>WORK</small> 나연 〈SHiVER〉 트랙 비디오 <b>↓</b></a>
-<a class="entry" href="#comic"><small>COMICS</small> 은호호하하 미리보기 <b>↓</b></a>
+<div class="welcome"><span id="greeting"></span><button hidden id="edit" aria-label="인사말 수정" title="이 브라우저에 저장">✎</button></div>
 <button class="ad" data-open="tool"><svg viewBox="0 0 80 52"><path d="M3 4h5v5h6v5h13V9h5V4h5v16h22v5h9V14h-5V8h10v6h4v15h-5v5H61v14H51v-9H32v9H22V34H8v-5H3Z"/><path fill="white" d="M10 19h6v6h-6zm15 0h6v6h-6z"/></svg><strong>EasyAni</strong><small>Drawing &amp; Animation Tool</small>↗</button>
-</div></section><section id="bio"><h2>Profile <i></i></h2><div class="portrait" role="img" aria-label="파란 밤 캐릭터"></div><p id="copy">김은호. 애니메이션이 좋아 최근엔 제작툴도 만들었다. 참 알 수 없는 세상이다.</p><div class="today">Today <b></b></div><button hidden id="write">소개 수정</button></section></main>
+</div></section><section id="bio"><h2>Profile <i></i></h2><div class="portrait" role="img" aria-label="파란 밤 캐릭터"></div><p id="copy">김은호. 애니메이션이 좋아 최근엔 제작툴도 만들었다. 참 알 수 없는 세상이다.</p><div class="today">Today <b></b></div><button hidden hidden id="write">소개 수정</button></section></main>
 <section id="works"><h2>Works <i></i><button id="backWork" aria-label="이전 작품">←</button><small id="pair"></small><button id="nextWork" aria-label="다음 작품">→</button><button id="more">전체 보기 ＋</button></h2><div class="pad" id="cards"></div></section>
 <button hidden id="addRight">＋ PNG 배치</button><div class="bottom"><div id="space"><canvas hidden id="sticker"></canvas><button hidden id="addArt">＋ PNG 배치</button></div><section id="comic"><h2>Comics <i></i><button id="prevBook" aria-label="이전 만화">←</button><button id="nextBook" aria-label="다음 만화">→</button><button id="comicList">☰ 목록</button></h2><button id="read"><span class="panel"><img src="assets/page-04.png" alt="은호호하하 본문 미리보기"></span><span><strong>은호호하하</strong></span></button></section>
 <div class="rightSide"><section id="guest"><h2>Guestbook <i></i><button id="writeGuest">＋ 입력</button><button id="listGuest">☰ 목록</button></h2><div id="latest">첫 인사를 남겨주세요.</div></section><section id="games"><h2>Games <i></i><button id="gamesList">☰ 목록</button></h2><a class="play" href="https://eunho-snow-pixel-garden.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>눈 내리는 곳<small>PLAY ↗</small></a><a class="play" href="https://bapjwo-four-friends.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>밥 줘<small>PLAY ↗</small></a><a class="play" href="https://editor.p5js.org/keh99428/full/o13p4M_eQ" target="_blank" rel="noopener"><b>•</b>물속1<small>PLAY ↗</small></a></section></div></div>
-<div id="archive" hidden></div><footer>© eunho <a href="https://instagram.com/keh99_ho/">Instagram ↗</a><a href="https://x.com/keh99428">Twitter ↗</a><a href="mailto:keh99428@naver.com">keh99428@naver.com</a></footer>
+<div id="archive" hidden></div><footer>© eunho <a href="https://instagram.com/keh99_ho/">Instagram ↗</a><a href="https://x.com/keh99428">Twitter ↗</a><a href="mailto:keh99428@naver.com">keh99428@naver.com</a><button id="login" hidden>로그인</button><button id="editUI" hidden popovertarget="palette">에딧</button><button id="logout" hidden>로그아웃</button></footer>
 <dialog><form method="dialog"><button aria-label="닫기">×</button></form><article></article></dialog>
 <button popovertarget="looks" id="tune" aria-label="시안 변경">✳ 시안</button>
  <div popover id="looks"><div>시안 비교 <button popovertarget="looks" popovertargetaction="hide">×</button></div>
@@ -70,7 +74,7 @@ body.free{position:relative}
 
 
 </style>
-<details open id="motifTool"><summary>배너 설정</summary><button id="saveCapture" style="margin-top:12px">캡처용 HTML 저장</button>
+<details hidden id="motifTool"><summary>배너 설정</summary><button id="saveCapture" style="margin-top:12px">캡처용 HTML 저장</button>
 <label>로고 글씨<select id="logoPick"><option value="23">04E+ (넓게)</option><option selected value="17">04F</option></select></label>
 <label>크기 <output id="logoPercent"></output><input id="logoZoom" type="range" min="60" max="140" value="110"></label>
 <label>그림<select id="part"><option>망점 오렌지</option><option>꽃잎</option><option>두 점</option></select></label>
@@ -88,4 +92,5 @@ body.free{position:relative}
 <label>크기<input id="footSize" type="range" min="30" max="450" value="220"></label>
 <label>불투명도<input id="footOpacity" type="range" min="0" max="100" value="55"></label>
 </details></details>
+<link rel="stylesheet" href="manage.css">
 <script src="config.js"></script><script src="boot.js"></script></body></html>

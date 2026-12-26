@@ -4,6 +4,15 @@ const API='/rest/v1/posts'
 const PHOTOS=backend?.fileUrl('journal/')
 const TAGS=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H4','UL','OL','LI','BLOCKQUOTE','A','IMG'])
 let posts=backend?.posts||[]
+const sampleKey='journal-intro'
+let intro=JSON.parse(draft.getItem(sampleKey)??'{"id":"intro","title":"EasyAni 작업실 구경하기","body":"<p>그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.</p>"}')
+const visible=()=>intro?[...posts,intro]:posts
+function saveIntro(value){
+ draft.setItem(sampleKey,JSON.stringify(value))
+ intro=value
+ home();modal.close()
+ window.dispatchEvent(new Event('hashchange'))
+}
 const photos=new Map(),drafts=new Map()
 // 허용한 태그와 주소만 새로 만들어 담는다. 붙여넣기, 저장, 표시가 모두 이 함수를 거친다
 function clean(html){
@@ -40,21 +49,24 @@ async function shrink(file){
 }
 // 어느 글에서도 쓰지 않게 된 사진을 지운다
 async function sweep(body){
- const unused=[...clean(body).querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(src=>!posts.some(p=>p.body.includes(src)))
+ const unused=[...clean(body).querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(src=>!visible().some(p=>p.body.includes(src)))
  if(unused.length)await backend.call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused.map(src=>'journal/'+src.slice(PHOTOS.length))}}).catch(console.warn)
+}
+function dateLabel(post){
+ return post===intro?'DEVLOG':new Date(post.created_at).toLocaleDateString('ko-KR')
 }
 function entry(post){
  const b=document.createElement('button')
  b.className='entry post'
  b.innerHTML='<span></span><time></time>'
  b.firstChild.textContent=post.title
- b.lastChild.textContent=new Date(post.created_at).toLocaleDateString('ko-KR')
+ b.lastChild.textContent=dateLabel(post)
  b.onclick=()=>open(post)
  return b
 }
 function home(){
- document.querySelector('#note .post')?.remove()
- if(posts.length)$('#note .welcome').after(entry(posts[0]))
+ document.querySelectorAll('#note .post').forEach(el=>el.remove())
+ $('#note .welcome').after(...visible().slice(0,3).map(entry))
 }
 async function reload(){
  posts=await backend.call(API+'?select=*&order=id.desc&limit=100')
@@ -65,16 +77,26 @@ function open(post){
  panel('<div class="post"><h3></h3><time></time><div class="body"></div></div>')
  const [title,time,body]=$('article .post').children
  title.textContent=post.title;body.replaceChildren(...clean(post.body).childNodes)
- time.textContent=new Date(post.created_at).toLocaleDateString('ko-KR')
+ time.textContent=dateLabel(post)
+ if(post===intro){
+  const link=document.createElement('a')
+  link.href='#tool';link.textContent='EasyAni →'
+  body.append(link)
+ }
  if(!editing)return
+ controls(post,$('article'))
+}
+function controls(post,parent){
  const tools=document.createElement('div')
+ tools.className='manage'
  tools.innerHTML='<button>수정</button>　<button>삭제</button> <output role="alert"></output>'
- $('article').append(tools)
+ parent.append(tools)
  const [edit,remove]=tools.querySelectorAll('button')
  edit.onclick=()=>write(post)
  remove.onclick=async()=>{
-  if(!confirm('이 글을 삭제할까요?'))return
-  try{await backend.call(API+'?id=eq.'+post.id,{method:'DELETE'});drafts.delete(post.id);await reload();await sweep(post.body)}
+  if(!confirm(post===intro?'예시 글을 삭제할까요? 하단 에딧에서 게시하면 반영됩니다.':'이 글을 삭제할까요?'))return
+  if(post===intro){drafts.delete(post.id);saveIntro(null);return}
+  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload();await sweep(post.body)}
   catch(e){console.warn(e);tools.querySelector('output').textContent='삭제하지 못했습니다. 다시 시도해 주세요.'}
  }
 }
@@ -94,6 +116,7 @@ function editor(post){
 <div class="post body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
 <small>사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
+ if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
  form.oninput=()=>form.dataset.dirty=true
@@ -158,6 +181,10 @@ function editor(post){
    }
    const body=clean(area.innerHTML).innerHTML
    if(body.length>20000){status.textContent='글이 너무 깁니다. 둘로 나눠 주세요.';return}
+   if(post&&post===intro){
+    saveIntro({...post,title:form.heading.value.trim(),body})
+    drafts.delete(post.id);return
+   }
    await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',body:{title:form.heading.value.trim(),body}})
    drafts.delete(post?.id)
    await reload()
@@ -170,6 +197,9 @@ function editor(post){
 home()
 return list=>{
  if(backend&&editing){const b=document.createElement('button');b.textContent='＋ 글쓰기';b.onclick=()=>write();list.append(b)}
- list.append(...posts.map(entry))
+ for(const post of visible()){
+  list.append(entry(post))
+  if(backend&&editing)controls(post,list)
+ }
 }
 })()

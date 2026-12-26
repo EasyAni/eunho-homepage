@@ -14,7 +14,7 @@ btn.onclick=async()=>{
   img.style.position='absolute'
   clone.replaceWith(img)
  })
- find('script,#motifTool,#palette,#looks,#tune,#swatch,#edit,#write,#addRight,#addArt,dialog,#langs,[hidden],input,textarea').forEach(n=>n.remove())
+ find('script,#login,#logout,#editUI,#motifTool,#palette,#looks,#tune,#swatch,#edit,#write,#addRight,#addArt,dialog,#langs,[hidden],input,textarea').forEach(n=>n.remove())
  find('.artLayer').forEach(n=>n.classList.remove('editing'))
  find('link[href],img[src],video[src],source[src]').forEach(n=>{
   const k=n.hasAttribute('href')?'href':'src'

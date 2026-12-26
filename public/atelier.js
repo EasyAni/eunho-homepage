@@ -142,5 +142,5 @@ $('#pick').onclick=async()=>{
  try{positions[current].ink=(await new EyeDropper().open()).sRGBHex;positions[current].tint=true;sync();apply();draw()}catch{}
 }
 $('#reset').addEventListener('click',()=>{prefs={...initial};apply();draw();sync()})
-form.showPopover()
+
 })()

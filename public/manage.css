@@ -1,0 +1,35 @@
+footer button,.manage button,.removeGuest{font:inherit;text-decoration:underline;text-underline-offset:3px}
+footer button{padding:6px 2px}
+footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
+#palette #motifTool{position:static;max-height:none;overflow:visible;box-shadow:none;border:0;border-top:1px dotted #bbb;padding:12px 0;margin:0;width:100%}
+#doodle .bar{gap:7px}
+#doodle #caption{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#doodle #auto{flex:none;font:600 11px/1.4 Arial,sans-serif;padding:5px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 11%,transparent)}
+#doodle #auto[aria-pressed=true]{background:var(--accent);color:var(--contrast)}
+#doodle .bar small{white-space:nowrap}
+#doodle .bar button:disabled{opacity:.42}
+#note .post{justify-content:space-between;min-width:0;text-align:left}
+#note .post span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#collection .post span{overflow-wrap:anywhere}
+#collection .manage,.manage{display:flex;align-items:center;gap:10px;font-size:12px;justify-content:flex-end}
+#collection .manage button,.manage button,.removeGuest{width:auto;border:0;padding:8px 2px;font-size:12px}
+.removeGuest{margin-left:10px}
+.drawingHelp{grid-column:1/-1;line-height:1.6}
+.drawing{min-width:0}
+.drawing>button{width:100%}
+.drawing.removed>button{opacity:.35}
+#collection .drawing .manage{justify-content:flex-start}
+#note .post time{margin-left:auto}
+#guestForm output{overflow-wrap:anywhere}
+@media(max-width:480px){footer{gap:6px 12px}#doodle .bar{gap:6px}}
+
+dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19px/1.4 Arial,sans-serif;margin:0 0 16px;letter-spacing:-.4px}
+#guestForm label,#guestForm button,#guestNew,#collection.page-guest>button{font:13px/1.4 Arial,sans-serif}
+#guestForm input,#guestForm textarea{font:16px/1.5 Arial,sans-serif}
+#guestForm small,#guestForm .toolbar button,article #guestNew+p,.page-guest .guestRow,#guestForm output{font:12px/1.6 Arial,sans-serif}
+#guestForm small,article #guestNew+p{color:#68645f;word-break:keep-all}
+#collection.page-guest .removeGuest{background:none;color:inherit;padding:5px}
+#guestForm .toolbar button{padding:5px 9px}
+#archive:has(.page-guest) h1{font-size:clamp(24px,4vw,32px);letter-spacing:-1px}
+
+#collection .guestHint{font:12px/1.65 Arial,sans-serif;color:#68645f;word-break:keep-all;margin:0 0 16px}

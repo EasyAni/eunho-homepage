@@ -11,6 +11,7 @@ function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url(
 const portraits=$('.portrait').style
 function redraw(){
  show(idx)
+ if(location.hash==='#doodles')document.querySelectorAll('.drawing>button:first-child').forEach((b,j)=>{const i=editing?j:drawings()[j];b.firstElementChild.outerHTML=media(i,true)})
  works.forEach(([id],i)=>{
  const src=url('p'+id)||'assets/p'+id+'.png'
  $('#cards').children[i].querySelector('img').src=src

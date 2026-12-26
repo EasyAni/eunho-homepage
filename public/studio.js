@@ -15,16 +15,43 @@ gallery();$('#more').onclick=()=>{expanded=!expanded;gallery()}
 let idx={desk:0,garden:1,pop:2,line:0,free:2,round:1}[theme],timer
 function media(n,thumb=false){let [src,alt]=items[n];return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
 function tiles(arr){return arr.map(n=>'<button aria-label="'+items[n][1]+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
-function show(n){idx=(n+items.length)%items.length;$('#big').innerHTML=media(idx);$('#caption').textContent=items[idx][1];$('#num').textContent=String(idx+1).padStart(2,'0')+' / '+items.length;$('#rail').innerHTML=tiles(Array.from({length:8},(_,j)=>j+Math.min(items.length-8,Math.max(0,idx-5))))}
+// Keep original media slot numbers stable when a drawing is removed.
+const removedDrawings=new Set(JSON.parse(draft.getItem('removedDrawings')||'[]'))
+const drawings=()=>items.map((_,i)=>i).filter(i=>!removedDrawings.has(i))
+function show(n){
+ const ids=drawings(),count=ids.length
+ idx=ids.includes(n)?n:ids[0]
+ const pos=ids.indexOf(idx)
+ $('#big').innerHTML=count?media(idx):'등록된 낙서가 없습니다.'
+ $('#big').disabled=!count
+ $('#caption').textContent=count?items[idx][1]:''
+ $('#num').textContent=String(pos+1).padStart(2,'0')+' / '+count
+ const start=Math.max(0,Math.min(count-8,pos-5))
+ $('#rail').innerHTML=tiles(ids.slice(start,start+8))
+ for(const key of ['prev','next','auto'])$('#'+key).disabled=count<2
+ if(count<2&&timer)auto(false)
+}
+function step(by){
+ const ids=drawings()
+ show(ids[(ids.indexOf(idx)+by+ids.length)%ids.length])
+}
 show(idx)
 const modal=$('dialog')
 function panel(html){$('article').innerHTML=html;if(!modal.open)modal.showModal()}
 modal.onclose=()=>$('article').replaceChildren()
-$('#list').onclick=()=>panel('<h3>Doodle Index</h3><div class="tiles">'+tiles(items.map((_,i)=>i))+'</div>')
+$('#list').onclick=()=>panel('<h3>Doodle Index</h3><div class="tiles">'+tiles(drawings())+'</div>')
 document.addEventListener('click',e=>{let button=e.target.closest('[data-n]');if(button){show(+button.dataset.n);modal.close()}})
 $('#big').onclick=()=>panel(media(idx))
-$('#prev').onclick=()=>show(idx-1);$('#next').onclick=()=>show(idx+1)
-$('#auto').onclick=()=>{if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>{if(!modal.open&&!document.hidden)show(idx+1)},8000);$('#auto').textContent=timer?'Ⅱ':'▷'}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
+function auto(on){
+ clearInterval(timer)
+ timer=on?setInterval(()=>{if(!modal.open&&!document.hidden&&!document.body.classList.contains('inside'))step(1)},8000):null
+ const button=$('#auto')
+ button.textContent=on?'Ⅱ 멈춤':'▶ 자동 넘김'
+ button.setAttribute('aria-pressed',String(on))
+ button.title=on?'자동 넘김 멈추기':'8초마다 다음 그림 보기'
+}
+$('#auto').onclick=()=>auto(!timer)
 function read(n){panel('<div class="reader"><button id="before">←</button> 은호호하하　'+(n+1)+' / 4 <button id="after">→</button></div><img src="assets/page-0'+[1,3,4,5][n]+'.png" alt="은호호하하 미리보기">');$('#before').onclick=()=>read((n+3)%4);$('#after').onclick=()=>read((n+1)%4)}
 $('#read').onclick=()=>read(0)
 const pages={tool:'<h3>EasyAni</h3><p>그림과 애니메이션을 만드는 툴을 개발하고 있어요.</p><img src="assets/7b59cc34.png" alt="이지애니 작업 화면">',games:'<h3>Games</h3>준비 중입니다.',about:'<h3>김은호 / eunho</h3><p>그림과 애니메이션을 만듭니다.</p><a href="mailto:keh99428@naver.com">keh99428@naver.com</a>'}

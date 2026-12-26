@@ -62,7 +62,7 @@ ranges.forEach((r,i)=>r.oninput=()=>{settings[i]=+r.value;paint();cfg.accent=$('
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{cfg.accent=b.textContent;render()})
 $('#mode').onclick=()=>{cfg.col=!cfg.col;render()}
 $('#reset').onclick=()=>{cfg={...init};for(const k of ['in','out'])root.removeProperty('--'+k+'Image');$('.portrait').style.background='';fields.querySelectorAll('input[type=file]').forEach(f=>f.value='');render()}
-$('#swatch').hidden=$('#write').hidden=$('#edit').hidden=!editing
+$('#write').hidden=$('#edit').hidden=!editing
 $('#write').onclick=()=>{panel('<h3>소개 수정</h3><textarea rows="5"></textarea><button id="apply">저장</button>');$('textarea').value=cfg.bio;$('#apply').onclick=()=>{cfg.bio=$('textarea').value;render();modal.close()}}
 items.unshift(...items.splice(7,1));render();show(0)
-if(editing)palette.showPopover()
+

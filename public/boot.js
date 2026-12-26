@@ -77,7 +77,7 @@ async function publish(){
 
 let admin=false,posts=[]
 if(url){
- if(wantsEdit)try{
+ try{
   session=JSON.parse(localStorage.getItem(SESSION))
   if(session&&!(admin=await call('/rest/v1/rpc/is_admin',{method:'POST',body:{},timeout:15000})))problem='이 계정에는 관리자 권한이 없습니다.'
  }catch(e){console.warn(e);problem='로그인을 확인하지 못했습니다. 다시 시도해 주세요.'}
@@ -98,7 +98,7 @@ if(url){
  }catch(e){console.warn(e);admin=false;session=null;problem='편집 초안을 준비하지 못했습니다. 새로고침해 주세요.'}
 }
 const published=site.data.settings||{}
-window.canEdit=wantsEdit&&(!url||admin)
+window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
 window.backend=url?{call,posts,fileUrl}:null
@@ -111,7 +111,11 @@ for(const name of ['studio','blog','orange','atelier','notes','content','languag
  const s=document.createElement('script')
  s.src=name+'.js';s.onload=ok;s.onerror=no;document.body.append(s)
 })
-$('#motifTool').hidden=!editing
+if(editing){
+ $('#editUI').hidden=false
+ $('#motifTool').hidden=false
+ $('#palette').append($('#motifTool'))
+}
 const today=$('.today')
 if(!url){today.hidden=true;return}
 
@@ -126,9 +130,10 @@ call('/rest/v1/rpc/visit',{method:'POST',body:{is_new:isNew}}).then(n=>{
 if(admin){
  const bar=document.createElement('div')
  bar.className='publish'
- bar.innerHTML='<button>게시하기</button><button>게시된 버전으로 되돌리기</button><button>로그아웃</button><output role="status"></output>'
+ bar.innerHTML='<button>게시하기</button><button>게시된 버전으로 되돌리기</button><output role="status"></output>'
  $('#palette .handle').after(bar)
- const [send,revert,out]=bar.querySelectorAll('button'),status=bar.querySelector('output')
+ const out=$("#logout");out.hidden=false
+ const [send,revert]=bar.querySelectorAll('button'),status=bar.querySelector('output')
  const run=(button,start,work)=>button.onclick=async()=>{
   button.disabled=true;status.textContent=start
   try{status.textContent=await work()||''}catch(e){console.warn(e);status.textContent='실패했습니다: '+e.message}
@@ -137,14 +142,26 @@ if(admin){
  run(send,'게시하는 중…',async()=>{await publish();return '게시했습니다. 모든 방문자에게 보입니다.'})
  run(revert,'',async()=>{if(confirm('게시하지 않은 수정 내용을 모두 버릴까요?')){await loadPublished();location.reload()}})
  run(out,'',async()=>{await call('/auth/v1/logout?scope=local',{method:'POST'}).catch(console.warn);localStorage.removeItem(SESSION);location.href=location.pathname})
-}else if(wantsEdit){
+}else{
+ const login=$('#login')
+ login.hidden=false
+ login.onclick=()=>{
+  if(location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+   location.protocol='https:'
+   return
+  }
  panel('<h3>관리자 로그인</h3><form id="guestForm"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label><button>로그인</button><output role="alert"></output></form>')
  const form=$('#guestForm'),message=form.querySelector('output')
  message.textContent=problem
  form.onsubmit=async e=>{
   e.preventDefault()
-  try{await grant('password',{email:form.email.value,password:form.password.value});location.reload()}
+  try{await grant('password',{email:form.email.value,password:form.password.value})
+   if(!await call('/rest/v1/rpc/is_admin',{method:'POST',body:{}})){
+    localStorage.removeItem(SESSION);session=null;message.textContent='관리자 계정으로 로그인해 주세요.';return
+   }
+   location.reload()}
   catch(e){message.textContent=e.status===400?'이메일 또는 비밀번호가 맞지 않습니다.':'로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.'}
+ }
  }
 }
 })()

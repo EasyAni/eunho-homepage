@@ -49,7 +49,7 @@ function renderWorks(list){
  const cards=[]
  for(const key of ['doodle','849a0f90','bc1032ec','81678005','e46b87f5','dcb2e73e','3833612f']){
   const i=items.findIndex(row=>row[0]===key)
-  if(i<0)continue
+  if(i<0||removedDrawings.has(i))continue
   const card=document.createElement('button')
   const thumb=media(i,true)
   card.dataset.type=thumb.includes('<video')?'Video':'Art'
@@ -91,13 +91,50 @@ function route(){
  $('#read').click()})
  }
  }else if(id==='doodles'){
- items.forEach((d,i)=>add(media(i,true)+'<span>'+d[1]+'</span>',()=>{show(i);$('#big').click()}))
+ if(editing){
+  const help=document.createElement('small')
+  help.className='drawingHelp'
+  help.textContent='변경 후 하단 에딧에서 게시해 주세요. 삭제한 그림은 여기서 복원할 수 있어요.'
+  list.append(help)
+ }
+ for(const i of (editing?items.map((_,i)=>i):drawings())){
+  const tile=document.createElement('div'),preview=document.createElement('button')
+  tile.className='drawing'
+  const deleted=removedDrawings.has(i)
+  preview.innerHTML=media(i,true)+'<span>'+items[i][1]+'</span>'
+  preview.onclick=()=>panel(media(i))
+  tile.append(preview)
+  list.append(tile)
+  if(!editing)continue
+  tile.classList.toggle('removed',deleted)
+  const actions=document.createElement('div')
+  actions.className='manage'
+  const replace=document.createElement('button')
+  replace.textContent='교체'
+  replace.onclick=()=>{$('#targetPhoto').value='d'+i;$('#newPhoto').click()}
+  const toggle=document.createElement('button')
+  toggle.textContent=deleted?'복원':'삭제'
+  toggle.onclick=()=>{
+   if(!deleted&&!confirm('「'+items[i][1]+'」을 낙서와 개인 작업 목록에서 삭제할까요? 원본은 보관됩니다.'))return
+   const next=new Set(removedDrawings)
+   if(deleted)next.delete(i);else next.add(i)
+   try{draft.setItem('removedDrawings',JSON.stringify([...next]))}catch{return alert('저장 공간을 확인해 주세요.')}
+   if(deleted)removedDrawings.delete(i);else removedDrawings.add(i)
+   show(idx)
+   const y=scrollY
+   route();window.scrollTo(0,y)
+  }
+  if(!deleted)actions.append(replace)
+  actions.append(toggle)
+  tile.append(actions)
+ }
  }else if(id==='note'){
  journal(list)
- document.querySelectorAll('#note .entry:not(.post)').forEach((el,i)=>add(el.innerHTML,()=>i===0?jump('tool'):i===1?details(0):jump('comic')))
+
  }else if(id==='games'){
  document.querySelectorAll('#games a').forEach(a=>list.append(a.cloneNode(true)))
  }else if(id==='guest'){
+ list.innerHTML='<p class="guestHint">들러주셔서 고마워요. 공개된 공간이니 연락처 등 개인정보는 적지 말아 주세요.</p>'
  add('＋ 입력',()=>$('#writeGuest').click())
  fillGuestbook(list)
  }else if(id==='about'){

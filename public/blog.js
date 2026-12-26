@@ -27,7 +27,6 @@ const a=e.target.closest('a')
 if(!a)return
 e.preventDefault()
 details([...$('#cards').children].indexOf(a))})
-$('.entry[href="#works"]').onclick=e=>{e.preventDefault();details(0)}
 if(location.hash==='#preview')details(0)
 const icon='<img class="tool-icon" src="assets/easyani.png" alt="">'
 $('.ad svg').outerHTML=icon

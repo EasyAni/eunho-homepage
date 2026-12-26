@@ -50,10 +50,10 @@ function row(data){
  el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
  if(backend&&editing){
   const del=document.createElement('button')
-  del.textContent='삭제'
+  del.className='removeGuest';del.textContent='삭제'
   del.onclick=async()=>{
    if(!confirm('이 방명록을 삭제할까요?'))return
-   try{await backend.call(API+'?id=eq.'+data.id,{method:'DELETE'});entries=entries.filter(e=>e!==data);el.remove();latest()}
+   try{const rows=await backend.call(API+'?id=eq.'+data.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');entries=entries.filter(e=>e!==data);el.remove();latest()}
    catch(e){console.warn(e);alert('삭제하지 못했습니다. 다시 시도해 주세요.')}
   }
   el.append(del)
