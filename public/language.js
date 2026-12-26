@@ -87,12 +87,15 @@ const rows=lines.split('\n').map(x=>x.split('|'))
 const desc=[['An animated track video for NAYEON’s album NA-sty.','ナヨンのアルバム『NA-sty』収録曲のアニメーション映像です。'],['An animated music video for a track from Memory Overdrive.','『Memory Overdrive』収録曲のアニメーションMVです。'],['A lyric video for hololive’s Todoroki Hajime.','ホロライブの轟はじめのリリックビデオです。'],['I animated 2D scenes for the CORTIS anniversary film with Azikazin Magic World.','アジカジン・マジックワールドと制作したCORTISの1周年記念映像で2Dアニメーションを担当しました。'],['I designed and animated the characters for this SOUSOU × AYUNCHE promo.','SOUSOUとアユンチェの映像でキャラクターデザインとアニメーションを担当しました。'],['I created the art and animation for the multiverse scenes in Doppelgänger.','ドッペルゲンガー編のマルチバースシーンの美術とアニメーションを担当しました。']]
 credits.forEach((c,i)=>rows.push([c[1],...desc[i]]))
 const langs=['ko','en','ja'],original=new WeakMap()
-let lang='ko'
-try{lang=localStorage.getItem('eunho-lang')||lang}catch{}
+const preferred=navigator.languages?.length?navigator.languages:[navigator.language||'ko']
+let lang=preferred.map(tag=>tag.toLowerCase().split('-')[0]).find(code=>langs.includes(code))||'en'
+try{
+ const saved=localStorage.getItem('eunho-lang')
+ if(langs.includes(saved))lang=saved
+}catch{}
 function translate(){
  const col=Math.max(0,langs.indexOf(lang))
  document.documentElement.lang=langs[col]
- document.title=['eunho ✳ 그림과 애니메이션','eunho ✳ Art and Animation','eunho ✳ 絵とアニメ'][col]
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
  let n
  while(n=walker.nextNode()){
