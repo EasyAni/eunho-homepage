@@ -102,7 +102,7 @@ function route(){
   tile.className='drawing'
   const deleted=removedDrawings.has(i)
   preview.innerHTML=media(i,true)+'<span>'+items[i][1]+'</span>'
-  preview.onclick=()=>panel(media(i))
+  preview.onclick=()=>expandDrawing(i)
   tile.append(preview)
   list.append(tile)
   if(!editing)continue

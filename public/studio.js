@@ -41,13 +41,53 @@ function panel(html){$('article').innerHTML=html;if(!modal.open)modal.showModal(
 modal.onclose=()=>$('article').replaceChildren()
 $('#list').onclick=()=>panel('<h3>Doodle Index</h3><div class="tiles">'+tiles(drawings())+'</div>')
 document.addEventListener('click',e=>{let button=e.target.closest('[data-n]');if(button){show(+button.dataset.n);modal.close()}})
-$('#big').onclick=()=>panel(media(idx))
+function expandDrawing(i){
+ panel(media(i))
+ const video=$('article>video')
+ if(!video)return
+ const player=document.createElement('div')
+ player.className='film'
+ player.innerHTML='<button class="screen" tabindex="-1"></button><div class="transport"><button class="playPause"></button><input type="range" min="0" max="1000" value="0" aria-label="재생 위치" disabled></div>'
+ video.replaceWith(player)
+ const screen=player.querySelector('.screen'),button=player.querySelector('.playPause'),seek=player.querySelector('input')
+ screen.append(video)
+ const sync=()=>{
+  const label=video.paused?'재생':'일시정지'
+  button.setAttribute('aria-label',label)
+  screen.setAttribute('aria-label',items[i][1]+' '+label)
+  player.classList.toggle('paused',video.paused)
+ }
+ const toggle=()=>{
+  if(video.paused)video.play().catch(sync)
+  else video.pause()
+ }
+ screen.onclick=button.onclick=toggle
+ video.onplay=video.onpause=sync
+ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+ function progress(){
+  if(!Number.isFinite(video.duration)||!video.duration)return
+  seek.disabled=false
+  seek.value=Math.round(1000*video.currentTime/video.duration)
+  seek.style.setProperty('--progress',seek.value/10+'%')
+  seek.setAttribute('aria-valuetext',clock(video.currentTime)+' / '+clock(video.duration))
+ }
+ seek.oninput=()=>{
+  video.currentTime=video.duration*seek.value/1000
+  progress()
+ }
+ video.ontimeupdate=video.ondurationchange=progress
+ player.onkeydown=e=>{
+  if(e.code==='Space'&&e.target===seek){e.preventDefault();toggle()}
+ }
+ sync();progress()
+}
+$('#big').onclick=()=>expandDrawing(idx)
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
 function auto(on){
  clearInterval(timer)
  timer=on?setInterval(()=>{if(!modal.open&&!document.hidden&&!document.body.classList.contains('inside'))step(1)},8000):null
  const button=$('#auto')
- button.textContent=on?'Ⅱ 멈춤':'▶ 자동 넘김'
+ button.textContent=on?'Ⅱ 멈춤':'▶ 자동'
  button.setAttribute('aria-pressed',String(on))
  button.title=on?'자동 넘김 멈추기':'8초마다 다음 그림 보기'
 }

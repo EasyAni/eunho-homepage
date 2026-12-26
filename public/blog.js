@@ -28,6 +28,5 @@ if(!a)return
 e.preventDefault()
 details([...$('#cards').children].indexOf(a))})
 if(location.hash==='#preview')details(0)
-const icon='<img class="tool-icon" src="assets/easyani.png" alt="">'
-$('.ad svg').outerHTML=icon
+const icon=$('.ad .tool-icon').outerHTML
 pages.tool=pages.tool.replace('<h3>','<h3>'+icon)
