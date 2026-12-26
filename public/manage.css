@@ -35,13 +35,13 @@ dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19p
 
 #motifs{container-type:inline-size}
 
-.film{position:relative;overflow:hidden;background:#111}
+.film{position:relative;overflow:hidden;background:transparent}
 .film .screen,.film video{display:block;width:100%}
 .film video{max-height:72dvh;object-fit:contain}
-.transport{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:6px;padding:30px 16px 6px 6px;background:linear-gradient(transparent,#0007);opacity:0;transition:opacity .16s;pointer-events:none}
+.transport{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:6px;padding:0 16px 6px 6px;background:transparent;opacity:0;transition:opacity .16s;pointer-events:none}
 .film:hover .transport,.film:has(:focus-visible) .transport,.film:active .transport{opacity:1}
-.transport>*{pointer-events:auto;filter:drop-shadow(0 1px 2px #0007)}
-.film .playPause{display:grid;place-items:center;width:40px;height:40px}
+.transport>*{pointer-events:auto;filter:drop-shadow(0 1px 2px #0008)}
+.film .playPause{background:transparent;display:grid;place-items:center;width:40px;height:40px}
 .playPause::before{content:"";width:12px;height:14px;background:linear-gradient(90deg,white 33%,transparent 33% 67%,white 67%)}
 .paused .playPause::before{background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
 .transport input{appearance:none;flex:1;min-width:0;height:36px;margin:0;cursor:pointer;touch-action:none;background:linear-gradient(to right,#fff var(--progress,0%),#ffffff65 var(--progress,0%)) center/100% 3px no-repeat}
@@ -49,3 +49,6 @@ dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19p
 .transport input::-moz-range-thumb{background:white;width:10px;height:10px;border:0;border-radius:50%}
 @media(hover:none){.transport{opacity:1}}
 @media(prefers-reduced-motion:reduce){.transport{transition:none}}
+
+#bio .today{display:flex;flex-wrap:wrap;gap:5px 14px;font-variant-numeric:tabular-nums}
+#bio .today span{white-space:nowrap}

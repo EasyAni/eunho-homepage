@@ -111,6 +111,13 @@ $$;
 revoke all on function public.is_admin(), public.visit(boolean), public.guestbook_limit() from public, anon, authenticated;
 grant execute on function public.is_admin(), public.visit(boolean) to anon, authenticated;
 
+create or replace function public.visit_total() returns bigint
+language sql stable security definer set search_path = '' as $
+  select coalesce(sum(v.count), 0) from public.visits v
+$;
+revoke all on function public.visit_total() from public;
+grant execute on function public.visit_total() to anon, authenticated;
+
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
 values ('media', 'media', true, 20971520, array['image/png','image/jpeg','image/webp','image/gif','video/mp4'])
 on conflict (id) do nothing;

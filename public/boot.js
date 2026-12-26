@@ -122,10 +122,19 @@ if(!url){today.hidden=true;return}
 const day=new Date().toLocaleDateString('sv',{timeZone:'Asia/Seoul'})
 let isNew=false
 try{isNew=!admin&&localStorage.getItem('eunho-visit')!==day}catch{}
-call('/rest/v1/rpc/visit',{method:'POST',body:{is_new:isNew}}).then(n=>{
- $('.today b').textContent=n
- if(isNew)localStorage.setItem('eunho-visit',day)
-}).catch(e=>{console.warn(e);if(!$('.today b').textContent)today.hidden=true})
+async function countVisits(){
+ const n=await call('/rest/v1/rpc/visit',{method:'POST',body:{is_new:isNew}})
+ $('.today b').textContent=n.toLocaleString('en-US')
+ today.hidden=false
+ if(isNew)try{localStorage.setItem('eunho-visit',day)}catch{}
+ // Read the total after today's increment commits. Don't retry a visit on failure.
+ const total=await call('/rest/v1/rpc/visit_total',{method:'POST',body:{}})
+ if(Number.isSafeInteger(total)&&total>=n){
+  $('#total b').textContent=total.toLocaleString('en-US')
+  $('#total').hidden=false
+ }
+}
+countVisits().catch(console.warn)
 
 if(admin){
  const bar=document.createElement('div')

@@ -39,3 +39,26 @@ test('방문자는 게시된 설정과 그림을 본다',async()=>{
  assert.equal(window.draft.getItem('a'),'1')
  assert.equal(window.snapshot.images.d0,'https://x.test/storage/v1/object/public/media/x.png')
 })
+
+test('오늘 방문을 기록한 다음 누적 합계를 표시한다',async()=>{
+ const calls=[]
+ const {elements}=await boot({url:'https://x.test',fetch:async u=>{
+  const name=u.split('/').pop()
+  calls.push(name)
+  return new Response(JSON.stringify(({visit:7,visit_total:1024})[name]??[]))
+ }})
+ assert.deepEqual(calls.slice(-2),['visit','visit_total'])
+ assert.equal(elements['.today b'].textContent,'7')
+ assert.equal(elements['#total b'].textContent,'1,024')
+})
+test('누적 집계가 실패해도 오늘 방문을 다시 세지 않는다',async()=>{
+ let visits=0
+ const {elements}=await boot({url:'https://x.test',fetch:async u=>{
+  if(u.endsWith('/visit_total'))return down()
+  if(u.endsWith('/visit')){visits++;return new Response('3')}
+  return new Response('[]')
+ }})
+ assert.equal(visits,1)
+ assert.equal(elements['.today b'].textContent,'3')
+ assert.equal(elements['#total b'],undefined)
+})
