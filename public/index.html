@@ -5,41 +5,15 @@
 <meta property="og:image" content="https://eunhoho.com/assets/profile-share.png">
 <meta property="og:image:alt" content="은호의 흑백 캐릭터 프로필">
 <meta name="twitter:card" content="summary">
-<title>eunho ✳ 그림과 애니메이션</title><link rel="stylesheet" href="studio.css">
-<link rel="stylesheet" href="blog.css"><body data-look="club" class="free" data-limit="3">
-<link rel="stylesheet" href="orange.css"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="variations.css"><header><a class="logo" href="#">eunho<span>✳</span></a>
-<nav><a href="#works">Works</a><a href="#note">Journal</a><a href="#comic">Comics</a><a href="#guest">Guest</a><a href="#games">Games</a><a href="#about">About</a><a href="#tool">EasyAni</a></nav>
-<aside><button hidden id="swatch" popovertarget="palette" aria-label="포인트 색상 설정" title="포인트 색상 설정">시안 설정</button><div id="palette" popover><div class="bar"><strong>Color</strong><output id="hex"></output><button id="reset">초기화</button></div><label>H<input aria-label="색상" type="range" max="360"><output></output></label><label>S<input aria-label="채도" type="range" max="100"><output></output></label><label>B<input aria-label="밝기" type="range" max="100"><output></output></label><div class="bar">EasyAni <button id="mode">크림 / 포인트</button></div><div class="bar">두들 여백 <button id="bg">회색 / 흰색</button></div></div><button id="language" aria-label="Language" popovertarget="langs">Language</button><div popover id="langs"><button lang="ko">한국어</button><button lang="en">English</button><button lang="ja">日本語</button></div><a href="mailto:keh99428@naver.com" aria-label="Email">✉</a></aside></header>
-<main>
-<section id="doodle"><h2>Daily Doodle <i></i><button id="list">▦ 전체 보기</button></h2>
-<div class="pad"><button id="big" aria-label="낙서 크게 보기"></button>
-<div class="bar"><span id="caption"></span><button id="prev" aria-label="이전">←</button><small id="num"></small><button id="next" aria-label="다음">→</button><button id="auto" aria-pressed="false" title="8초마다 다음 그림 보기">▶ 자동 넘김</button></div>
-<div id="rail"></div></div></section>
-<section id="note"><h2>What's new? <i></i> <small>JOURNAL</small></h2><div class="pad">
-<div class="welcome"><span id="greeting"></span><button hidden id="edit" aria-label="인사말 수정" title="이 브라우저에 저장">✎</button></div>
-<button class="ad" data-open="tool"><svg viewBox="0 0 80 52"><path d="M3 4h5v5h6v5h13V9h5V4h5v16h22v5h9V14h-5V8h10v6h4v15h-5v5H61v14H51v-9H32v9H22V34H8v-5H3Z"/><path fill="white" d="M10 19h6v6h-6zm15 0h6v6h-6z"/></svg><strong>EasyAni</strong><small>Drawing &amp; Animation Tool</small>↗</button>
-</div></section><section id="bio"><h2>Profile <i></i></h2><div class="portrait" role="img" aria-label="파란 밤 캐릭터"></div><p id="copy">김은호. 애니메이션이 좋아 최근엔 제작툴도 만들었다. 참 알 수 없는 세상이다.</p><div class="today">Today <b></b></div><button hidden hidden id="write">소개 수정</button></section></main>
-<section id="works"><h2>Works <i></i><button id="backWork" aria-label="이전 작품">←</button><small id="pair"></small><button id="nextWork" aria-label="다음 작품">→</button><button id="more">전체 보기 ＋</button></h2><div class="pad" id="cards"></div></section>
-<button hidden id="addRight">＋ PNG 배치</button><div class="bottom"><div id="space"><canvas hidden id="sticker"></canvas><button hidden id="addArt">＋ PNG 배치</button></div><section id="comic"><h2>Comics <i></i><button id="prevBook" aria-label="이전 만화">←</button><button id="nextBook" aria-label="다음 만화">→</button><button id="comicList">☰ 목록</button></h2><button id="read"><span class="panel"><img src="assets/page-04.png" alt="은호호하하 본문 미리보기"></span><span><strong>은호호하하</strong></span></button></section>
-<div class="rightSide"><section id="guest"><h2>Guestbook <i></i><button id="writeGuest">＋ 입력</button><button id="listGuest">☰ 목록</button></h2><div id="latest">첫 인사를 남겨주세요.</div></section><section id="games"><h2>Games <i></i><button id="gamesList">☰ 목록</button></h2><a class="play" href="https://eunho-snow-pixel-garden.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>눈 내리는 곳<small>PLAY ↗</small></a><a class="play" href="https://bapjwo-four-friends.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>밥 줘<small>PLAY ↗</small></a><a class="play" href="https://editor.p5js.org/keh99428/full/o13p4M_eQ" target="_blank" rel="noopener"><b>•</b>물속1<small>PLAY ↗</small></a></section></div></div>
-<div id="archive" hidden></div><footer>© eunho <a href="https://instagram.com/keh99_ho/">Instagram ↗</a><a href="https://x.com/keh99428">Twitter ↗</a><a href="mailto:keh99428@naver.com">keh99428@naver.com</a><button id="login" hidden>로그인</button><button id="editUI" hidden popovertarget="palette">에딧</button><button id="logout" hidden>로그아웃</button></footer>
-<dialog><form method="dialog"><button aria-label="닫기">×</button></form><article></article></dialog>
-<button popovertarget="looks" id="tune" aria-label="시안 변경">✳ 시안</button>
- <div popover id="looks"><div>시안 비교 <button popovertarget="looks" popovertargetaction="hide">×</button></div>
- <label>헤더<select id="design"><option value="club">01　오렌지 클럽</option><option value="paper">02　레몬 배너</option><option value="ticket">03　종이 티켓</option></select></label>
- <label>오렌지 장식<select id="fruit"><option value="off">기본</option><option value="logo">로고 위 둥근 별</option><option value="right">오른쪽 아래</option><option value="left">왼쪽 아래</option></select></label>
- <label>바깥 패턴<select id="pattern"><option value="dots">망점</option><option value="snow">눈꽃 마크</option><option value="star">별</option><option value="jitter">여러 색 별 · 지터</option><option value="none">없음</option></select></label>
- <label>흩어짐<input type="range" id="scatter" min="0" max="100" value="75"></label>
- <label>별 크기<input type="range" id="starSize" min="3" max="26" value="13"></label>
- <label>별 뾰족함<input type="range" id="point" min="20" max="80" value="55"></label>
- <label>각도 랜덤<input type="range" id="angle" min="0" max="36" value="14"></label>
- <label>경계 깊이<input type="range" id="notch" min="0" max="28" value="0"></label>
- <label>경계 뾰족함<input type="range" id="tip" min="0" max="100" value="65"></label>
- <details><summary>배너 배경 PNG</summary>
- <label>파일<input type="file" accept="image/png" id="bannerFile"></label>
- <label>가로 위치<input type="range" id="banner0" min="0" max="100" value="50"></label><label>세로 위치<input type="range" id="banner1" min="0" max="100" value="50"></label><label>크기<input type="range" id="banner2" min="0" max="300" value="90"></label><label>불투명도<input type="range" id="banner3" min="0" max="100" value="100"></label>
- <button id="eraseBanner">이미지 제거</button></details>
- <button id="restore">시안 기본값</button></div>
+<title>eunho ✳ 그림과 애니메이션</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="blog.css">
+<link rel="stylesheet" href="orange.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="variations.css">
+<link rel="stylesheet" href="manage.css">
 <style>
 #tune{display:none}
 #bio .today{font:12px Arial;text-align:left;width:76%;margin:12px auto 0;letter-spacing:.4px}
@@ -74,6 +48,54 @@ body.free{position:relative}
 
 
 </style>
+<link rel="preload" as="script" href="studio.js">
+<link rel="preload" as="script" href="blog.js">
+<link rel="preload" as="script" href="orange.js">
+<link rel="preload" as="script" href="atelier.js">
+<link rel="preload" as="script" href="notes.js">
+<link rel="preload" as="script" href="content.js">
+<link rel="preload" as="script" href="language.js">
+<link rel="preload" as="script" href="profile-text.js">
+<link rel="preload" as="script" href="journal.js">
+<link rel="preload" as="script" href="variations.js">
+<link rel="preload" as="script" href="banner.js">
+<link rel="preload" as="script" href="logo-picker.js">
+<link rel="preload" as="script" href="capture-copy.js">
+<body data-look="club" class="free" data-limit="3">
+<header><div id="motifs" aria-hidden="true"><svg viewBox="-160 -160 320 320" style="left: 2%; top: 132%; width:min(320px, calc(38.4px + 45.07042253521127cqw));"><defs><pattern id="pulp" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.35" fill="#ffbd62"></circle></pattern></defs><circle r="151" fill="none" stroke="url(#pulp)" stroke-width="11"></circle><g fill="url(#pulp)"><path transform="rotate(0)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(45)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(90)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(135)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(180)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(225)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(270)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path><path transform="rotate(315)" d="M-3 -14 Q0 -22 3 -14 L46 -119 Q49 -128 39 -131 Q0 -142 -39 -131 Q-49 -128 -46 -119Z"></path></g></svg><svg viewBox="-56 -56 112 112" fill="#ffa039" style="left: 85.6%; top: 55%; width:min(108px, calc(12.959999999999999px + 15.211267605633804cqw));"><circle r="7.2"></circle><path transform="rotate(24) scale(0.9 1)" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"></path><path transform="rotate(96) scale(0.9 1)" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"></path><path transform="rotate(168) scale(0.9 1)" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"></path><path transform="rotate(240) scale(0.9 1)" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"></path><path transform="rotate(312) scale(0.9 1)" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"></path></svg><svg viewBox="0 0 64 32" fill="#ffcb61" style="opacity: 1; left: 96%; top: 77%; width:min(64px, calc(7.68px + 9.014084507042254cqw));"><defs><pattern id="citrusDots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#ffcb61"></circle></pattern></defs><circle cx="15" cy="19" r="12"></circle><circle cx="53" cy="8" r="4.6"></circle></svg></div><a class="logo" href="#home" aria-label="eunho"><span class="wordmark" style="zoom: 1.1;"><svg aria-label="eunho" style="width:195px" viewBox="0 -5 216 74"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="skewX(0)"><path transform="translate(0 0)" d="M6 38H35V34C35 16 5 16 5 34V42Q5 55 20 55Q29 55 33 50"></path><path transform="translate(44 0)" d="M5 22V42Q5 55 19 55T34 42V22"></path><path transform="translate(88 0)" d="M5 54V34Q5 21 19 21T34 34V54"></path><path transform="translate(132 0)" d="M5 4V54M5 36C5 17 34 16 34 36V54"></path><path transform="translate(176 0)" d="M20 21Q5 21 5 34V42Q5 55 20 55T35 42V34Q35 21 20 21Z"></path></g></svg></span><span><svg aria-hidden="true" viewBox="-160 -160 320 320"><g fill="#ff8627"><path transform="rotate(0)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path><path transform="rotate(60)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path><path transform="rotate(120)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path><path transform="rotate(180)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path><path transform="rotate(240)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path><path transform="rotate(300)" d="M-49.89031663967764 -112.05548583444141 Q-55.381261321200945 -124.38834951261653 -41.881261321200945 -127.35834951261653 Q0 -147.93165048738348 41.881261321200945 -127.35834951261653 Q55.381261321200945 -124.38834951261653 49.89031663967764 -112.05548583444141 L8.307189198180142 -18.658252426892478 Q0 -7.0200000000000005 -8.307189198180142 -18.658252426892478Z"></path></g></svg></span></a>
+<nav><a href="#works">Works</a><a href="#note">Journal</a><a href="#comic">Comics</a><a href="#guest">Guest</a><a href="#games">Games</a><a href="#about">About</a><a href="#tool">EasyAni</a></nav>
+<aside><button hidden id="swatch" popovertarget="palette" aria-label="포인트 색상 설정" title="포인트 색상 설정">시안 설정</button><div id="palette" popover><div class="bar"><strong>Color</strong><output id="hex"></output><button id="reset">초기화</button></div><label>H<input aria-label="색상" type="range" max="360"><output></output></label><label>S<input aria-label="채도" type="range" max="100"><output></output></label><label>B<input aria-label="밝기" type="range" max="100"><output></output></label><div class="bar">EasyAni <button id="mode">크림 / 포인트</button></div><div class="bar">두들 여백 <button id="bg">회색 / 흰색</button></div></div><button id="language" aria-label="Language" popovertarget="langs">Language</button><div popover id="langs"><button lang="ko">한국어</button><button lang="en">English</button><button lang="ja">日本語</button></div><a href="mailto:keh99428@naver.com" aria-label="Email">✉</a></aside></header>
+<main>
+<section id="doodle"><h2>Daily Doodle <i></i><button id="list">▦ 전체 보기</button></h2>
+<div class="pad"><button id="big" aria-label="낙서 크게 보기"></button>
+<div class="bar"><span id="caption"></span><button id="prev" aria-label="이전">←</button><small id="num"></small><button id="next" aria-label="다음">→</button><button id="auto" aria-pressed="false" title="8초마다 다음 그림 보기">▶ 자동 넘김</button></div>
+<div id="rail"></div></div></section>
+<section id="note"><h2>What's new? <i></i> <small>JOURNAL</small></h2><div class="pad">
+<div class="welcome"><span id="greeting"></span><button hidden id="edit" aria-label="인사말 수정" title="이 브라우저에 저장">✎</button></div>
+<button class="ad" data-open="tool"><svg viewBox="0 0 80 52"><path d="M3 4h5v5h6v5h13V9h5V4h5v16h22v5h9V14h-5V8h10v6h4v15h-5v5H61v14H51v-9H32v9H22V34H8v-5H3Z"/><path fill="white" d="M10 19h6v6h-6zm15 0h6v6h-6z"/></svg><strong>EasyAni</strong><small>Drawing &amp; Animation Tool</small>↗</button>
+</div></section><section id="bio"><h2>Profile <i></i></h2><div class="portrait" role="img" aria-label="파란 밤 캐릭터"></div><p id="copy">김은호. 애니메이션이 좋아 최근엔 제작툴도 만들었다. 참 알 수 없는 세상이다.</p><div class="today">Today <b></b></div><button hidden hidden id="write">소개 수정</button></section></main>
+<section id="works"><h2>Works <i></i><button id="backWork" aria-label="이전 작품">←</button><small id="pair"></small><button id="nextWork" aria-label="다음 작품">→</button><button id="more">전체 보기 ＋</button></h2><div class="pad" id="cards"></div></section>
+<button hidden id="addRight">＋ PNG 배치</button><div class="bottom"><div id="space"><canvas hidden id="sticker"></canvas><button hidden id="addArt">＋ PNG 배치</button></div><section id="comic"><h2>Comics <i></i><button id="prevBook" aria-label="이전 만화">←</button><button id="nextBook" aria-label="다음 만화">→</button><button id="comicList">☰ 목록</button></h2><button id="read"><span class="panel"><img src="assets/page-04.png" alt="은호호하하 본문 미리보기"></span><span><strong>은호호하하</strong></span></button></section>
+<div class="rightSide"><section id="guest"><h2>Guestbook <i></i><button id="writeGuest">＋ 입력</button><button id="listGuest">☰ 목록</button></h2><div id="latest">첫 인사를 남겨주세요.</div></section><section id="games"><h2>Games <i></i><button id="gamesList">☰ 목록</button></h2><a class="play" href="https://eunho-snow-pixel-garden.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>눈 내리는 곳<small>PLAY ↗</small></a><a class="play" href="https://bapjwo-four-friends.firmlorikeet33.chatgpt.site/" target="_blank" rel="noopener"><b>•</b>밥 줘<small>PLAY ↗</small></a><a class="play" href="https://editor.p5js.org/keh99428/full/o13p4M_eQ" target="_blank" rel="noopener"><b>•</b>물속1<small>PLAY ↗</small></a></section></div></div>
+<div id="archive" hidden></div><footer>© eunho <a href="https://instagram.com/keh99_ho/">Instagram ↗</a><a href="https://x.com/keh99428">Twitter ↗</a><a href="mailto:keh99428@naver.com">keh99428@naver.com</a><button id="login" hidden>로그인</button><button id="editUI" hidden popovertarget="palette">에딧</button><button id="logout" hidden>로그아웃</button></footer>
+<dialog><form method="dialog"><button aria-label="닫기">×</button></form><article></article></dialog>
+<button popovertarget="looks" id="tune" aria-label="시안 변경">✳ 시안</button>
+ <div popover id="looks"><div>시안 비교 <button popovertarget="looks" popovertargetaction="hide">×</button></div>
+ <label>헤더<select id="design"><option value="club">01　오렌지 클럽</option><option value="paper">02　레몬 배너</option><option value="ticket">03　종이 티켓</option></select></label>
+ <label>오렌지 장식<select id="fruit"><option value="off">기본</option><option value="logo">로고 위 둥근 별</option><option value="right">오른쪽 아래</option><option value="left">왼쪽 아래</option></select></label>
+ <label>바깥 패턴<select id="pattern"><option value="dots">망점</option><option value="snow">눈꽃 마크</option><option value="star">별</option><option value="jitter">여러 색 별 · 지터</option><option value="none">없음</option></select></label>
+ <label>흩어짐<input type="range" id="scatter" min="0" max="100" value="75"></label>
+ <label>별 크기<input type="range" id="starSize" min="3" max="26" value="13"></label>
+ <label>별 뾰족함<input type="range" id="point" min="20" max="80" value="55"></label>
+ <label>각도 랜덤<input type="range" id="angle" min="0" max="36" value="14"></label>
+ <label>경계 깊이<input type="range" id="notch" min="0" max="28" value="0"></label>
+ <label>경계 뾰족함<input type="range" id="tip" min="0" max="100" value="65"></label>
+ <details><summary>배너 배경 PNG</summary>
+ <label>파일<input type="file" accept="image/png" id="bannerFile"></label>
+ <label>가로 위치<input type="range" id="banner0" min="0" max="100" value="50"></label><label>세로 위치<input type="range" id="banner1" min="0" max="100" value="50"></label><label>크기<input type="range" id="banner2" min="0" max="300" value="90"></label><label>불투명도<input type="range" id="banner3" min="0" max="100" value="100"></label>
+ <button id="eraseBanner">이미지 제거</button></details>
+ <button id="restore">시안 기본값</button></div>
+
 <details hidden id="motifTool"><summary>배너 설정</summary><button id="saveCapture" style="margin-top:12px">캡처용 HTML 저장</button>
 <label>로고 글씨<select id="logoPick"><option value="23">04E+ (넓게)</option><option selected value="17">04F</option></select></label>
 <label>크기 <output id="logoPercent"></output><input id="logoZoom" type="range" min="60" max="140" value="110"></label>
@@ -92,5 +114,5 @@ body.free{position:relative}
 <label>크기<input id="footSize" type="range" min="30" max="450" value="220"></label>
 <label>불투명도<input id="footOpacity" type="range" min="0" max="100" value="55"></label>
 </details></details>
-<link rel="stylesheet" href="manage.css">
+
 <script src="config.js"></script><script src="boot.js"></script></body></html>

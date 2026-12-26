@@ -65,4 +65,3 @@ $('#reset').onclick=()=>{cfg={...init};for(const k of ['in','out'])root.removePr
 $('#write').hidden=$('#edit').hidden=!editing
 $('#write').onclick=()=>{panel('<h3>소개 수정</h3><textarea rows="5"></textarea><button id="apply">저장</button>');$('textarea').value=cfg.bio;$('#apply').onclick=()=>{cfg.bio=$('textarea').value;render();modal.close()}}
 items.unshift(...items.splice(7,1));render();show(0)
-

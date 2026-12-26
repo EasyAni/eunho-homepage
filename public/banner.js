@@ -1,5 +1,5 @@
 ;(()=>{
-const layer=document.createElement('div')
+const layer=document.querySelector('#motifs')||document.createElement('div')
 layer.id='motifs';layer.ariaHidden='true'
 document.querySelector('header').prepend(layer)
 function slice(small,count=8){
@@ -7,7 +7,7 @@ const wedges=Array.from({length:count},(_,i)=>'<path transform="rotate('+i*360/c
 if(small)return '<svg aria-hidden="true" viewBox="-160 -160 320 320"><circle r="157" fill="#fff7c1"/><g fill="#ff8627">'+wedges+'</g></svg>'
 return '<svg viewBox="-160 -160 320 320"><defs><pattern id="pulp" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.35" fill="#ffbd62"/></pattern></defs><circle r="151" fill="none" stroke="url(#pulp)" stroke-width="11"/><g fill="url(#pulp)">'+wedges+'</g></svg>'
 }
-const logoMark=document.querySelector('header .logo span')
+const logoMark=document.querySelector('header .logo > span:not(.wordmark)')
 layer.innerHTML=slice(false)+
 '<svg viewBox="-56 -56 112 112" fill="#ffa039"><circle r="8"/>'+Array.from({length:5},(_,i)=>'<path transform="rotate('+(i*72+24)+')" d="M-6 -3 C-3 -16 -16 -23 -15 -37 C-14 -56 14 -56 15 -37 C16 -23 3 -16 6 -3Z"/>').join('')+'</svg>'+
 '<svg viewBox="0 0 64 32" fill="#ffcb61"><circle cx="15" cy="19" r="12"/><circle cx="53" cy="8" r="4.6"/></svg>'
@@ -100,13 +100,15 @@ const init=[[2,132,100],[85.6,55,100],[96,77,100]]
 let state=init.map(a=>a.slice())
 try{state=JSON.parse(draft.getItem('club-motifs-1'))||state}catch{}
 function paint(){
-const ratio=Math.min(1,layer.clientWidth/710+.12)
-state.forEach(([x,y,z],i)=>Object.assign(layer.children[i].style,{left:x+'%',top:y+'%',width:[320,108,64][i]*ratio*z/100+'px'}))
+state.forEach(([x,y,z],i)=>{
+ const w=[320,108,64][i]*z/100
+ Object.assign(layer.children[i].style,{left:x+'%',top:y+'%',width:'min('+w+'px, calc('+w*.12+'px + '+w/7.1+'cqw))'})
+})
 try{draft.setItem('club-motifs-1',JSON.stringify(state))}catch{}
 }
 function sync(){inputs.forEach((el,i)=>el.value=state[sel.selectedIndex][i]);paint()}
 sel.onchange=sync
 inputs.forEach((el,i)=>el.oninput=()=>{state[sel.selectedIndex][i]=+el.value;paint()})
 tool.querySelector('button:not(#saveCapture)').onclick=()=>{if(sel.selectedIndex===2){alpha.value=100;screenDots.checked=false;paintDots()}if(sel.selectedIndex===1){width.value=100;decorate()}state[sel.selectedIndex]=init[sel.selectedIndex].slice();sync()}
-new ResizeObserver(paint).observe(layer);sync()
+sync()
 })()
