@@ -52,15 +52,17 @@ async function sweep(body){
  const unused=[...clean(body).querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(src=>!visible().some(p=>p.body.includes(src)))
  if(unused.length)await backend.call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused.map(src=>'journal/'+src.slice(PHOTOS.length))}}).catch(console.warn)
 }
-function dateLabel(post){
- return post===intro?'DEVLOG':new Date(post.created_at).toLocaleDateString('ko-KR')
+function dateLabel(el,post){
+ if(post===intro){el.textContent='DEVLOG';return}
+ el.dateTime=post.created_at
+ el.textContent=new Date(post.created_at).toLocaleDateString('ko-KR')
 }
 function entry(post){
  const b=document.createElement('button')
  b.className='entry post'
  b.innerHTML='<span></span><time></time>'
  b.firstChild.textContent=post.title
- b.lastChild.textContent=dateLabel(post)
+ dateLabel(b.lastChild,post)
  b.onclick=()=>open(post)
  return b
 }
@@ -77,7 +79,7 @@ function open(post){
  panel('<div class="post"><h3></h3><time></time><div class="body"></div></div>')
  const [title,time,body]=$('article .post').children
  title.textContent=post.title;body.replaceChildren(...clean(post.body).childNodes)
- time.textContent=dateLabel(post)
+ dateLabel(time,post)
  if(post===intro){
   const link=document.createElement('a')
   link.href='#tool';link.textContent='EasyAni →'

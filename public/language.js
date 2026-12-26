@@ -13,6 +13,16 @@ Portfolio|Portfolio|作品
 ▶ 자동|▶ Auto|▶ 自動
 Ⅱ 멈춤|Ⅱ Pause|Ⅱ 停止
 Journal|Journal|日記
+그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.|Meet EasyAni, a tool for drawing and animation.|絵とアニメを作るためのツール、EasyAniを紹介します。
+이력|Experience|経歴
+작업 이야기|My background|これまでの活動
+현재　프리랜서|Present　Freelance animator|現在　フリーランス
+뮤직비디오 등 애니메이션 외주 작업|Animation for music videos and other commissions|ミュージックビデオなどのアニメーション制作
+2022–2026　오븐게임즈 · 2D 애니메이터|2022–2026　Oven Games · 2D Animator|2022–2026　Oven Games · 2Dアニメーター
+〈쿠키런: 오븐브레이크〉|Cookie Run: OvenBreak|『クッキーラン：オーブンブレイク』
+2019–2022　SAMG · 3D 애니메이터|2019–2022　SAMG · 3D Animator|2019–2022　SAMG · 3Dアニメーター
+〈캐치! 티니핑〉 시즌 1·2, 〈미라큘러스: 레이디버그〉|Catch! Teenieping (Seasons 1–2), Miraculous Ladybug|『キャッチ！ティニピン』シーズン1・2、『ミラキュラス レディバグ＆シャノワール』
+애니메이션과 게임 회사에서 3D와 2D 애니메이션을 만들었습니다. 요즘은 프리랜서로 뮤직비디오 작업을 하고 있어요.|I worked in 3D and 2D animation at animation studios and game companies. These days I make music videos as a freelance animator.|アニメ制作会社やゲーム会社で3Dと2Dのアニメーションを作っていました。今はフリーランスでミュージックビデオを制作しています。
 Guest|Guest|掲示板
 Games|Games|ゲーム
 About|About|紹介
@@ -84,6 +94,23 @@ SOUSOU × 아윤채|SOUSOU × AYUNCHE|SOUSOU × アユンチェ
 YouTube에서 영상 보기 ↗|Watch on YouTube ↗|YouTubeで見る ↗
 Instagram에서 영상 보기 ↗|Watch on Instagram ↗|Instagramで見る ↗`
 const rows=lines.split('\n').map(x=>x.split('|'))
+const editorLabels=`제목|Title|タイトル
+＋ 글쓰기|＋ New post|＋ 記事を書く
+수정|Edit|編集
+삭제|Delete|削除
+저장|Save|保存
+취소|Cancel|キャンセル
+이력 수정|Edit experience|経歴を編集
+본문 수정|Edit text|本文を編集
+소제목|Heading|見出し
+인용|Quote|引用
+목록|List|リスト
+링크|Link|リンク
+사진|Photo|写真
+본문을 써 주세요.|Please enter the post text.|本文を入力してください。
+저장하는 중…|Saving…|保存中…
+사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.|Paste or drag in photos. Saving publishes the post immediately.|写真は貼り付けやドラッグで追加できます。保存するとすぐに公開されます。
+예시 글은 하단 에딧에서 게시하면 반영됩니다.|Publish from Edit in the footer to update the sample post.|サンプル記事はページ下部の編集画面から公開すると反映されます。`.split('\n').map(x=>x.split('|'))
 const desc=[['An animated track video for NAYEON’s album NA-sty.','ナヨンのアルバム『NA-sty』収録曲のアニメーション映像です。'],['An animated music video for a track from Memory Overdrive.','『Memory Overdrive』収録曲のアニメーションMVです。'],['A lyric video for hololive’s Todoroki Hajime.','ホロライブの轟はじめのリリックビデオです。'],['I animated 2D scenes for the CORTIS anniversary film with Azikazin Magic World.','アジカジン・マジックワールドと制作したCORTISの1周年記念映像で2Dアニメーションを担当しました。'],['I designed and animated the characters for this SOUSOU × AYUNCHE promo.','SOUSOUとアユンチェの映像でキャラクターデザインとアニメーションを担当しました。'],['I created the art and animation for the multiverse scenes in Doppelgänger.','ドッペルゲンガー編のマルチバースシーンの美術とアニメーションを担当しました。']]
 credits.forEach((c,i)=>rows.push([c[1],...desc[i]]))
 const langs=['ko','en','ja'],original=new WeakMap()
@@ -93,23 +120,53 @@ try{
  const saved=localStorage.getItem('eunho-lang')
  if(langs.includes(saved))lang=saved
 }catch{}
+// Only use language packs already available on the visitor's device.
+const engines=new Map(),translations=new Map()
+async function localText(src,target){
+ const options={sourceLanguage:'ko',targetLanguage:target}
+ if(!engines.has(target))engines.set(target,(async()=>{
+  if(await Translator.availability(options)==='available')return Translator.create(options)
+ })())
+ const engine=await engines.get(target)
+ if(engine)return engine.translate(src)
+}
+function translateWriting(node,record){
+ if(!window.Translator)return
+ const key=lang+'\n'+record.src
+ if(!translations.has(key))translations.set(key,localText(record.src,lang).catch(()=>null))
+ translations.get(key).then(text=>{
+  if(text&&node.isConnected&&original.get(node)===record&&node.data===record.src){
+   record.output=text
+   node.data=text
+  }
+ })
+}
 function translate(){
  const col=Math.max(0,langs.indexOf(lang))
  document.documentElement.lang=langs[col]
+ for(const el of document.querySelectorAll('.post time[datetime],.guestRow time[datetime]')){
+  const date=new Date(el.dateTime)
+  const label=el.closest('.guestRow')?date.toLocaleString(lang):date.toLocaleDateString(lang)
+  if(el.textContent!==label)el.textContent=label
+ }
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
  let n
  while(n=walker.nextNode()){
- if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow,.post,textarea,option'))continue
+ if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow strong,.guestRow p,[contenteditable],textarea,option'))continue
  const last=original.get(n),src=last&&last.output===n.data?last.src:n.data
+ if(last?.lang===lang&&last.output===n.data)continue
+ const writing=n.parentElement.closest('.post,.longCopy p,#copy,.page-about p,.welcome')
  let output=src
  if(col){
- const exact=rows.find(r=>r[0]===src.trim())
+ const exact=rows.find(r=>r[0]===src.trim())||(!writing&&editorLabels.find(r=>r[0]===src.trim()))
  if(exact)output=src.replace(exact[0],exact[col])
- else if(/[가-힣]/.test(src)){
+ else if(!writing&&/[가-힣]/.test(src)){
  for(const r of rows)if(/[가-힣]/.test(r[0]))output=output.replace(r[0],r[col])
  output=output.replace(/(\d+)쪽/g,col===1?'$1 pages':'$1ページ')
  }}
- original.set(n,{src,output});if(n.data!==output)n.data=output
+ const record={src,output,lang}
+ original.set(n,record);if(n.data!==output)n.data=output
+ if(col&&writing&&src===output&&/[가-힣]/.test(src))translateWriting(n,record)
  }
  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('selected',b.lang===lang))
 }

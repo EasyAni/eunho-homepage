@@ -47,6 +47,7 @@ async function load(){
 function row(data){
  const el=document.createElement('div');el.className='guestRow'
  el.innerHTML='<strong></strong><p></p><time></time>'
+ if(data.created_at)el.children[2].dateTime=data.created_at
  el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
  if(backend&&editing){
   const del=document.createElement('button')
