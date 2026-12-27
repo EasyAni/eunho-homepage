@@ -3,9 +3,9 @@ let entries=[]
 if(!backend)try{entries=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
 const API='/rest/v1/guestbook',PAGE=20
 let page=0,total=entries.length,latestRow=entries[0],generation=0
-async function load(n=0){
+async function load(n=0,limit=PAGE){
  const request=++generation
- const rows=await backend.call(API+'?select=*&order=id.desc&limit='+PAGE+'&offset='+n*PAGE,{headers:{Prefer:'count=exact'}})
+ const rows=await backend.call(API+'?select=*&order=id.desc&limit='+limit+'&offset='+n*PAGE,{headers:{Prefer:'count=exact'}})
  if(request!==generation)return false
  total=rows.total??rows.length
  if(n&&!rows.length)return load(Math.max(0,Math.ceil(total/PAGE)-1))
@@ -18,6 +18,19 @@ function row(data){
  el.innerHTML='<strong></strong><p></p><time></time>'
  if(data.created_at)el.children[2].dateTime=data.created_at
  el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
+ if(data.drawing?.startsWith('iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQ')){
+  const image=element('img');image.src='data:image/png;base64,'+data.drawing;image.alt='방명록 그림';image.loading='lazy'
+  const preview=action('',()=>{
+   const box=element('dialog',null,'guestPicture')
+   const full=image.cloneNode();full.loading='eager'
+   box.append(action('×',()=>box.close()),full)
+   box.onclick=e=>{if(e.target===box)box.close()}
+   box.onclose=()=>box.remove()
+   document.body.append(box);box.showModal()
+  })
+  preview.className='guestThumb';preview.append(image);el.prepend(preview)
+  if(data.text==='✎')el.querySelector('p').hidden=true
+ }
  if(backend&&editing){
   const del=document.createElement('button')
   del.className='removeGuest';del.textContent='삭제'
@@ -37,7 +50,7 @@ function latest(){$('#latest').replaceChildren(latestRow?row(latestRow):'첫 인
 latest()
 let activeList
 function fill(list){
- if(activeList!==list&&page){activeList=list;go(0);return}
+ if((backend&&entries.length<Math.min(total,PAGE))||(activeList!==list&&page)){activeList=list;go(0);return}
  activeList=list
  function paint(){
   list.querySelectorAll('.guestRow,.pagination,.emptyGuest').forEach(el=>el.remove())
@@ -55,30 +68,54 @@ function fill(list){
  paint()
 }
 window.fillGuestbook=fill
-if(backend)load().then(()=>{latest();if(location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
+if(backend)load(0,1).then(()=>{latest();if(location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
 function list(){
  panel('<h3>Guestbook</h3><button id="guestNew">＋ 입력</button><p>'+(backend?'모든 방문자에게 공개된 방명록입니다.':'현재 브라우저에 저장된 방명록입니다.')+'</p>')
  fill($('article'));$('#guestNew').onclick=write;modal.scrollTop=0
 }
 function write(){
- panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" required maxlength="400" rows="4"></textarea></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><button>등록하기</button><output></output></form>')
+ panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" maxlength="400" rows="4"></textarea></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><div class="attachLine"><button type="button" id="drawGuest"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 11 11 1 15 5 5 15H1Z"/></svg>그리기</button><img hidden alt="첨부한 그림"><button type="button" id="removeDrawing" hidden>첨부 삭제</button></div><button type="submit">등록하기</button><output role="status"></output></form>')
  const form=$('#guestForm')
+ const draw=$('#drawGuest'),remove=$('#removeDrawing'),thumb=form.querySelector('.attachLine img'),submit=form.querySelector('[type=submit]')
+ let drawing=null,frame
+ function attach(png){
+  drawing=png
+  thumb.hidden=remove.hidden=!png
+  if(png)thumb.src='data:image/png;base64,'+png
+  else thumb.removeAttribute('src')
+  form.querySelector('output').textContent=''
+ }
+ remove.onclick=()=>attach(null)
+ draw.onclick=()=>{
+  if(!frame){
+   frame=element('iframe',null,'guestPad')
+   frame.title='방명록 그리기';frame.src='drawing.html?v=1'
+   frame.addEventListener('drawDone',e=>{
+    if(e.detail)attach(e.detail)
+    frame.hidden=true;draw.focus()
+   })
+   $('article').append(frame)
+  }
+  frame.hidden=false;modal.scrollTop=0;frame.focus()
+ }
  form.nick.value='Guest'+Math.floor(1000+Math.random()*9000)
  form.onsubmit=async e=>{
   e.preventDefault()
+  if(submit.disabled)return
   const data={name:form.nick.value.trim(),text:form.msg.value.trim(),date:new Date().toLocaleString('ko-KR')}
-  if(!data.name||!data.text)return
-  form.querySelector('button').disabled=true
+  if(!data.name||(!data.text&&!drawing)){form.querySelector('output').textContent='닉네임과 메시지 또는 그림을 입력하세요.';return}
+  if(drawing){data.drawing=drawing;data.text||='✎'}
+  submit.disabled=true
   try{
    let saved=data
-   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text}})
+   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text,drawing:data.drawing}})
    else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
    if(backend){
     try{await load(0)}catch{entries=[saved];page=0;latestRow=saved;latest()}
    }
    else{entries.unshift(saved);total=entries.length;page=0;latestRow=saved;latest()}
    list()
-  }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';form.querySelector('button').disabled=false}
+  }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';submit.disabled=false}
  }
 }
 $('#writeGuest').onclick=write;$('#listGuest').onclick=list

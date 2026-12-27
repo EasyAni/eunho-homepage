@@ -22,8 +22,12 @@ create table if not exists public.guestbook(
   text text not null check (char_length(btrim(text)) between 1 and 400),
   created_at timestamptz not null default now()
 );
--- 예전 버전의 방명록 사진 칸 제거
-alter table public.guestbook drop column if exists img;
+alter table public.guestbook add column if not exists drawing text
+ check (drawing is null or (
+  length(drawing) between 64 and 174764
+  and drawing like 'iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQ%'
+  and octet_length(decode(drawing, 'base64')) <= 131072
+ ));
 create table if not exists public.visits(
   day date primary key,
   count int not null default 0
@@ -37,7 +41,7 @@ alter table public.visits enable row level security;
 
 revoke all on public.admins, public.site, public.posts, public.guestbook, public.visits from anon, authenticated;
 grant select on public.site, public.posts, public.guestbook, public.visits to anon, authenticated;
-grant insert (name, text) on public.guestbook to anon, authenticated;
+grant insert (name, text, drawing) on public.guestbook to anon, authenticated;
 grant delete on public.guestbook to authenticated;
 grant update (version, data) on public.site to authenticated;
 grant insert (title, body), update (title, body), delete on public.posts to authenticated;

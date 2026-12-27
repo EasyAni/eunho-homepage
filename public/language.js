@@ -118,6 +118,7 @@ rows.push(['비밀번호 변경','Change password','パスワード変更','Modi
 rows.push(['작업기','Process','制作記録','Atelier'],['다이어리','Diary','日記','Carnet'],['콘텐츠','Content','コンテンツ','Contenu'],['영상 보기 ↗','Watch ↗','視聴 ↗','Voir ↗'])
 window.bioText=(code,src=cfg.bio,custom=cfg.translatedBio)=>code==='ko'?src:custom?.[code]||rows.find(r=>r[0]===src)?.[langs.indexOf(code)]||src
 rows.push(['언젠가 공개할지도..?','Maybe someday…?','いつか公開するかも…？','Peut-être un jour… ?'],['출시해 ✓','Release it ✓','公開して ✓','Publie-le ✓'],['출시해','Release it','公開して','Publie-le'],['잠시 후 다시 눌러 주세요.','Please try again shortly.','少し待ってからもう一度お試しください。','Réessayez dans un instant.'])
+rows.push(['그리기','Draw','お絵描き','Dessiner'],['첨부 삭제','Remove drawing','添付削除','Retirer le dessin'],['닉네임과 메시지 또는 그림을 입력하세요.','Enter a nickname and a message or drawing.','名前とメッセージまたは絵を入力してください。','Ajoutez un pseudo et un message ou un dessin.'])
 const langs=['ko','en','ja','fr'],original=new WeakMap()
 const preferred=navigator.languages?.length?navigator.languages:[navigator.language||'ko']
 let lang=preferred.map(tag=>tag.toLowerCase().split('-')[0]).find(code=>langs.includes(code))||'en'

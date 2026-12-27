@@ -119,7 +119,7 @@ function open(post){
 function controls(post,parent){
  const tools=document.createElement('div')
  tools.className='manage'
- tools.innerHTML='<button>수정</button>　<button>삭제</button> <output role="alert"></output>'
+ tools.innerHTML='<button>수정</button><button>삭제</button> <output role="alert"></output>'
  parent.append(tools)
  const [edit,remove]=tools.querySelectorAll('button')
  edit.onclick=()=>write(post)
@@ -281,7 +281,7 @@ async function loadPage(n,tag,first=false){
    content.append(tagLine(post,true),title);card.append(content)
    if(post!==intro){const date=element('time');dateLabel(date,post);card.append(date)}
    list.append(card)
-   if(backend&&editing)controls(post,list)
+   if(backend&&editing)controls(post,card)
   }
   pager(list,total,SIZE,current,i=>loadPage(i,filter))
   if(!first)list.scrollIntoView({block:'start'})

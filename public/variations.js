@@ -87,7 +87,11 @@ modal.addEventListener('close',()=>{if(location.hash==='#guest')route()})
 modal.addEventListener('click',e=>{
  if(e.target!==modal)return
  const r=modal.getBoundingClientRect()
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
+  const pad=$('.guestPad:not([hidden])')
+  if(pad){pad.hidden=true;$('#drawGuest').focus();return}
+  modal.close()
+ }
 })
 window.addEventListener('hashchange',route)
 function cuts(){
