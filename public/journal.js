@@ -24,14 +24,14 @@ remember(visible())
 if(editing)try{for(const t of JSON.parse(localStorage.getItem('journal-tags')||'[]'))known.add(t)}catch{}
 function tagLine(post,clickable){
  const tags=element('div',null,'postTags')
- for(const tag of meta(post).tags)tags.append(clickable?action(tag,()=>loadPage(0,tag)):element('span',tag))
+ for(const tag of meta(post).tags)tags.append(clickable?action(tag,()=>goList(0,tag)):element('span',tag))
  return tags
 }
 function saveIntro(value){
  draft.setItem(sampleKey,JSON.stringify(value))
  intro=value
  home();modal.close()
- window.dispatchEvent(new Event('hashchange'))
+ refreshRoute(!value)
 }
 const photos=new Map(),drafts=new Map()
 // 허용한 태그와 주소만 새로 만들어 담는다. 붙여넣기, 저장, 표시가 모두 이 함수를 거친다
@@ -94,29 +94,62 @@ function entry(post){
 }
 function home(){
  document.querySelectorAll('#note .post').forEach(el=>el.remove())
- $('#note .welcome').after(...visible().slice(0,3).map(entry))
+ $('#note .welcome').after(...visible().slice(0,4).map(entry))
 }
-async function reload(){
+async function reload(deleted=false){
  posts=await fetchRows(0,'')
  remember(posts)
  try{localStorage.setItem('journal-tags',JSON.stringify([...known]))}catch{}
  home();modal.close()
+ refreshRoute(deleted)
+}
+function listHash(n,tag){
+ const q=new URLSearchParams()
+ if(n)q.set('page',n+1)
+ if(tag)q.set('tag',tag)
+ return '#note'+(q.size?'?'+q:'')
+}
+function goList(n,tag){location.hash=listHash(n,tag)}
+function refreshRoute(deleted){
+ if(deleted&&location.hash.startsWith('#note/'))history.replaceState(null,'',listHash(current,filter))
  window.dispatchEvent(new Event('hashchange'))
 }
 function open(post){
- panel('<div class="post"><h3></h3><time></time><div class="body"></div></div>')
- const [title,time,body]=$('article .post').children
- authorText.bind(body.parentElement,post)
+ const suffix=location.hash.startsWith('#note')?listHash(current,filter).slice(5):''
+ location.hash='#note/'+post.id+suffix
+}
+async function detail(list,id){
+ const ticket=++serial
+ const back=$('#archive .back')
+ back.href=listHash(current,filter);back.textContent='← Journal'
+ $('#archive h1').hidden=true
+ list.textContent='…'
+ let post=visible().find(p=>String(p.id)===id)
+ try{
+  if(!post&&backend&&/^\d+$/.test(id))post=(await backend.call(API+'?id=eq.'+id+'&limit=1'))[0]
+ }catch{
+  if(list.isConnected&&ticket===serial)list.textContent='글을 불러오지 못했어요.'
+  return
+ }
+ if(!list.isConnected||ticket!==serial)return
+ if(!post){list.textContent='글을 찾을 수 없어요.';return}
+ const page=element('section',null,'post journalDetail')
+ const title=element('h1'),time=element('time'),body=element('div',null,'body')
+ page.append(title,time,body)
+ authorText.bind(page,post)
+ list.replaceChildren(page)
  title.textContent=post.title;body.replaceChildren(...clean(post.body).childNodes)
  dateLabel(time,post)
- if(post!==intro)time.before(tagLine(post,false))
+ if(post!==intro)time.before(tagLine(post,true))
  if(post===intro){
   const link=document.createElement('a')
   link.href='#tool';link.textContent='EasyAni →'
   body.append(link)
  }
- if(!editing)return
- controls(post,$('article'))
+ if(editing)controls(post,page)
+ const bottom=back.cloneNode(true)
+ bottom.classList.add('journalReturn')
+ list.append(bottom)
 }
 function controls(post,parent){
  const tools=document.createElement('div')
@@ -128,7 +161,7 @@ function controls(post,parent){
  remove.onclick=async()=>{
   if(!confirmDelete(post.title))return
   if(post===intro){drafts.delete(post.id);saveIntro(null);return}
-  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload();await sweep(post.body).catch(console.warn)}
+  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload(true);await sweep(post.body).catch(console.warn)}
   catch(e){console.warn(e);tools.querySelector('output').textContent='삭제하지 못했습니다. 다시 시도해 주세요.'}
  }
 }
@@ -279,12 +312,16 @@ async function loadPage(n,tag,first=false){
   if(ticket!==serial||!list.isConnected)return
   const count=rows.total??rows.length,extra=intro&&(!tag||meta(intro).tags.includes(tag))
   const total=count+(extra?1:0)
-  if(n&&n*SIZE>=total)return loadPage(n-1,tag)
+  if(n&&n*SIZE>=total){
+   const last=Math.max(0,Math.ceil(total/SIZE)-1)
+   history.replaceState(null,'',listHash(last,tag))
+   return loadPage(last,tag)
+  }
   remember(rows)
   current=n;filter=tag
   list.replaceChildren()
   if(backend&&editing)list.append(action('＋ 글쓰기',()=>write()))
-  if(filter)list.append(action(filter+' ×',()=>loadPage(0,'')))
+  if(filter)list.append(action(filter+' ×',()=>goList(0,'')))
   const batch=[...rows]
   if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
   for(const post of batch){
@@ -300,10 +337,16 @@ async function loadPage(n,tag,first=false){
    list.append(card)
    if(backend&&editing)controls(post,card)
   }
-  pager(list,total,SIZE,current,i=>loadPage(i,filter))
+  pager(list,total,SIZE,current,i=>goList(i,filter))
   if(!first)list.scrollIntoView({block:'start'})
  }catch(e){console.warn(e);alert('목록을 불러오지 못했어요.')}
 }
 home()
-return ()=>loadPage(0,'',true)
+return list=>{
+ const [path,query]=location.hash.split('?'),params=new URLSearchParams(query)
+ current=Math.min(100000,Math.max(0,(parseInt(params.get('page'),10)||1)-1))
+ filter=(params.get('tag')||'').slice(0,18)
+ const id=path.split('/')[1]
+ return id?detail(list,id):loadPage(current,filter,true)
+}
 })()

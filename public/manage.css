@@ -8,6 +8,18 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 #doodle .bar small{white-space:nowrap}
 #doodle .bar button:disabled{opacity:.42}
 #note .post{justify-content:space-between;min-width:0;text-align:left}
+.free #note .pad{justify-content:flex-start;height:auto}
+.free #note .welcome{min-height:0;line-height:1.5;padding:2px 0 11px}
+#greeting{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.free #note .entry.post{padding:11px 0;min-height:40px;gap:10px}
+.free #note .entry.post>span{min-width:0}
+.free #note .entry.post time{flex:none}
+.free #note .pad .ad{margin-top:10px}
+@media(max-width:800px){
+ .free #note .welcome{padding:0 0 7px}
+ .free #note .entry.post{padding:8px 0;gap:5px;min-height:33px}
+ .free #note .pad .ad{margin-top:6px}
+}
 #note .post span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #collection .post span{overflow-wrap:anywhere}
 #collection .manage,.manage{display:flex;align-items:center;gap:10px;font-size:12px;justify-content:flex-end}
@@ -99,6 +111,13 @@ body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#ad
 #collection.page-note .pagination button{padding:7px 4px}
 .journalRow{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px dotted #bbb;min-height:64px}
 .journalText{flex:1;min-width:0;overflow-wrap:anywhere}
+#collection.page-note>.journalDetail{display:block;overflow-wrap:anywhere}
+#archive .journalDetail h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;line-height:1.35;margin:22px 0 12px}
+.journalDetail .body{border-block:1px dotted #cfc6ba;margin:20px 0 10px;padding:24px 0}
+#collection .journalDetail .body img{display:block;max-width:100%;height:auto;margin:16px 0}
+.journalReturn{display:inline-block;margin-top:16px}
+#collection .personal .archiveItem>button span{display:block;text-align:left;line-height:1.55}
+#collection .personal .archiveItem:has(.manage)>button span{align-self:start;padding-top:4px}
 .journalRow time{font-size:12px;color:#766f68}
 #collection .journalThumb img{width:64px;height:64px;margin:0;object-fit:cover;border-radius:var(--radius,5px)}
 .postTags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/1.5 Arial;color:var(--soft);overflow-wrap:anywhere}

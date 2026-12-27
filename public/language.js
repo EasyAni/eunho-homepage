@@ -28,7 +28,7 @@ Games|Games|ゲーム|Jeux
 About|About|紹介|À propos
 Comics|Comics|マンガ|BD
 Language|Language|言語|Langue
-Daily Doodle|Daily Doodle|今日の落書き|Croquis du jour
+Doodle|Doodle|落書き|Croquis
 What's new?|What's new?|新着情報|Quoi de neuf ?
 Profile|Profile|プロフィール|Profil
 Guestbook|Guestbook|ゲストブック|Livre d’or
@@ -120,6 +120,7 @@ window.bioText=(code,src=cfg.bio,custom=cfg.translatedBio)=>code==='ko'?src:cust
 rows.push(['언젠가 공개할지도..?','Maybe someday…?','いつか公開するかも…？','Peut-être un jour… ?'],['출시해 ✓','Release it ✓','公開して ✓','Publie-le ✓'],['출시해','Release it','公開して','Publie-le'],['잠시 후 다시 눌러 주세요.','Please try again shortly.','少し待ってからもう一度お試しください。','Réessayez dans un instant.'])
 rows.push(['그리기','Draw','お絵描き','Dessiner'],['첨부 삭제','Remove drawing','添付削除','Retirer le dessin'],['닉네임과 메시지 또는 그림을 입력하세요.','Enter a nickname and a message or drawing.','名前とメッセージまたは絵を入力してください。','Ajoutez un pseudo et un message ou un dessin.'])
 const langs=['ko','en','ja','fr'],original=new WeakMap()
+rows.push(['글을 찾을 수 없어요.','Post not found.','記事が見つかりません。','Article introuvable.'],['글을 불러오지 못했어요.','Could not load this post.','記事を読み込めませんでした。','Impossible de charger cet article.'])
 const preferred=navigator.languages?.length?navigator.languages:[navigator.language||'ko']
 let lang=preferred.map(tag=>tag.toLowerCase().split('-')[0]).find(code=>langs.includes(code))||'en'
 try{

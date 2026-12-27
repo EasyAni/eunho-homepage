@@ -1,7 +1,7 @@
 ;(()=>{
 const body=document.body,archive=$('#archive')
 const useWorks=$('nav a[href="#works"]')?.textContent==='Works'||!!$('#logoPick')
-const title={works:useWorks?'Works':'Portfolio',note:'Journal',guest:'Guestbook',games:'Games',comic:'Comics',about:'About',tool:'EasyAni',doodles:'Daily Doodle'}
+const title={works:useWorks?'Works':'Portfolio',note:'Journal',guest:'Guestbook',games:'Games',comic:'Comics',about:'About',tool:'EasyAni',doodles:'Doodle'}
 const jump=id=>{location.hash=id}
 $('.logo').href='#home'
 for(const [id,route] of Object.entries({more:'works',comicList:'comic',gamesList:'games',listGuest:'guest',list:'doodles'})){
@@ -12,11 +12,11 @@ document.querySelectorAll('#note [data-open=tool]').forEach(b=>b.onclick=()=>jum
 const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
 function route(){
- const id=location.hash.slice(1),inside=Object.hasOwn(title,id)
+ const id=/^#note[/?]/.test(location.hash)?'note':location.hash.slice(1),inside=Object.hasOwn(title,id)
  if(modal.open)modal.close()
  body.classList.toggle('inside',inside)
  homeNodes.forEach(n=>{if(n.id!=='addRight')n.hidden=inside})
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('here',a.hash===location.hash))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('here',a.hash==='#'+id))
  archive.hidden=!inside
  archive.replaceChildren()
  if(inside){
