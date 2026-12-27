@@ -41,12 +41,41 @@ function route(){
   tile.className='drawing'
   const deleted=removedDrawings.has(i)
   preview.dataset.slot=i
-  preview.innerHTML=media(i,true)+'<span>'+items[i][1]+'</span>'
+  preview.innerHTML=media(i,true)
+  const caption=element('span',items[i][1])
+  preview.setAttribute('aria-label',items[i][1])
+  if(!editing||deleted)preview.append(caption)
   preview.onclick=()=>expandDrawing(i)
   tile.append(preview)
   if(deleted)bin.append(tile)
   else list.append(tile)
   if(!editing)continue
+  if(!deleted){
+   const row=element('div',null,'doodleTitle')
+   const pen=action('',()=>{
+    panel('<form class="renameDoodle"><label>제목 수정<input required maxlength="100"></label><small></small><button>저장</button> <button type="button">취소</button></form>')
+    const form=$('.renameDoodle'),input=form.querySelector('input')
+    form.querySelector('small').textContent=draftNote
+    form.querySelector('[type=button]').onclick=()=>modal.close()
+    input.value=items[i][1];input.select()
+    form.onsubmit=e=>{
+     e.preventDefault()
+     const value=input.value.trim(),key=items[i][0]
+     if(!value){input.value='';input.reportValidity();return}
+     try{draft.setItem('doodleTitles',JSON.stringify({...doodleTitles,[key]:value}))}
+     catch{return alert('저장 공간을 확인해 주세요.')}
+     doodleTitles[key]=items[i][1]=value
+     const option=$('#targetPhoto option[value="d'+i+'"]')
+     if(option)option.textContent='두들 · '+value
+     show(idx)
+     const y=scrollY
+     route();window.scrollTo(0,y)
+    }
+   })
+   pen.title='제목 수정';pen.setAttribute('aria-label','제목 수정')
+   pen.innerHTML='<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16zM12 5l3 3"/></svg>'
+   row.append(caption,pen);tile.append(row)
+  }
   const actions=document.createElement('div')
   actions.className='manage'
   const replace=document.createElement('button')

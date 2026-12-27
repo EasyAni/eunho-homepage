@@ -5,7 +5,7 @@ function url(k){return links.get(k)||baked.images?.[k]}
 media=function(n,thumb=false){
  const src=url('d'+n)
  if(!src)return originalMedia(n,thumb)
- return srcType(n)?'<video muted playsinline loop '+(thumb?'preload="metadata"':'autoplay')+' src="'+src+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'src="'+src+'" alt="'+items[n][1]+'">'
+ return srcType(n)?'<video muted playsinline loop '+(thumb?'preload="metadata"':'autoplay')+' src="'+src+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'src="'+src+'" alt="'+attrTitle(items[n][1])+'">'
 }
 function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url('d'+n)?.endsWith('.mp4')}
 const portraits=$('.portrait').style

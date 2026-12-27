@@ -16,6 +16,14 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 .drawingHelp{grid-column:1/-1;line-height:1.6}
 .drawing{min-width:0}
 .drawing>button{width:100%}
+.doodleTitle{display:flex;align-items:center;gap:3px;overflow-wrap:anywhere}
+.doodleTitle button{display:grid;place-items:center;flex:none;padding:6px;color:#696159}
+.doodleTitle button:hover{color:var(--accent)}
+.renameDoodle{width:min(310px,70vw);text-align:left;font-size:14px}
+.renameDoodle input,.renameDoodle small{display:block;width:100%;margin:12px 0}
+.renameDoodle input{font:inherit;padding:8px}
+.renameDoodle button{padding:8px 14px 8px 0}
+.renameDoodle button:first-of-type{color:var(--soft)}
 .drawingTrash{grid-column:1/-1;border-top:1px dotted #cfc6ba;padding:18px 0 0}
 .drawingTrash summary{cursor:pointer;font-size:14px;color:#696159}
 .drawingTrash>div{margin-top:18px}
