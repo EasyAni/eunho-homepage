@@ -4,6 +4,40 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 
 const source=fs.readFileSync(new URL('../public/boot.js',import.meta.url),'utf8')
+async function account(admin){
+ const calls=[],button={},output={},input={value:'account@example.org'}
+ const form={querySelector:s=>({button,output,input})[s],querySelectorAll:()=>[{},{}]}
+ const root={style:{},querySelector:()=>({}),insertBefore(){}}
+ await vm.runInNewContext(source,{
+  URLSearchParams,AbortSignal,Blob,location:{search:'?password',hash:'',protocol:'https:'},
+  window:{SUPABASE:{key:'test',url:'https://demo.invalid'}},
+  localStorage:{getItem:()=>JSON.stringify({access_token:'test',expires:Date.now()+120000})},
+  document:{body:{replaceChildren(){},style:{}},createElement:t=>t==='form'?form:root},
+  fetch:async(url,opts)=>{
+   calls.push(new URL(url).pathname)
+   if(url.endsWith('/is_admin'))return Response.json(admin)
+   if(url.endsWith('/recover')){
+    assert.equal(opts.headers.Authorization,undefined)
+    assert.equal(JSON.parse(opts.body).email,input.value)
+   }
+   return Response.json({email:input.value})
+  }
+ })
+ return {form,calls,output}
+}
+test('로그인한 관리자는 세션을 확인한 뒤 새 비밀번호를 입력한다',async()=>{
+ const {form,calls}=await account(true)
+ assert.deepEqual(calls,['/rest/v1/rpc/is_admin','/auth/v1/user'])
+ assert.match(form.innerHTML,/new-password/)
+})
+test('관리자가 아니면 직접 요청할 때만 재설정 메일을 보낸다',async()=>{
+ const {form,calls,output}=await account(false)
+ assert.deepEqual(calls,['/rest/v1/rpc/is_admin'])
+ assert.doesNotMatch(form.innerHTML,/new-password/)
+ await form.onsubmit({preventDefault(){}})
+ assert.equal(calls.at(-1),'/auth/v1/recover')
+ assert.match(output.textContent,/메일이 도착/)
+})
 async function open(hash,valid=true){
  const calls=[],status={},message={},inputs=[{value:'test-one'},{value:'test-two',focus(){}}]
  const form={querySelector:s=>s==='output'?message:{},querySelectorAll:()=>inputs,reset(){},remove(){this.removed=true}}

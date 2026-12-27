@@ -1,22 +1,62 @@
 (async()=>{
 const {url,key}=window.SUPABASE
-if(location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.test(location.hash)){
+const wantsEdit=location.search==='?edit',SESSION='eunho-session',BASE='eunho-draft-base',DRAFT='eunho-draft:'
+let session=null,refreshing,site={version:0,data:{}},problem=''
+const change=location.search==='?password'&&!location.hash
+if(change||location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.test(location.hash)){
  const params=new URLSearchParams(location.hash.slice(1))
- history.replaceState(null,'',location.pathname)
- const token=params.get('type')==='recovery'&&!params.has('error')?params.get('access_token'):null
+ if(!change)history.replaceState(null,'',location.pathname)
+ let token=params.get('type')==='recovery'&&!params.has('error')&&!params.has('error_code')?params.get('access_token'):null
  const root=document.createElement('main')
  root.style.cssText='display:block;max-width:380px;margin:10vh auto;padding:20px'
- root.innerHTML='<h2>비밀번호 재설정</h2><p role="status">메일 링크를 확인하고 있어요.</p><a href="/">홈페이지로 돌아가기</a>'
+ root.innerHTML='<h2>비밀번호 재설정</h2><p role="status">계정을 확인하고 있어요.</p><a href="/">홈페이지로 돌아가기</a>'
  document.body.replaceChildren(root)
  document.body.style.visibility='visible'
  const status=root.querySelector('p')
- const expired='링크가 만료됐거나 유효하지 않아요. 새 재설정 메일을 받아 주세요.'
- if(!token||location.protocol!=='https:'||!url){status.textContent=expired;return}
+ const expired='인증이 만료됐어요. 새 재설정 메일을 받아 주세요.'
+ function retry(reason){
+  status.textContent=reason
+  const link=document.createElement('a')
+  link.href='/?password'
+  link.style.cssText='display:block;margin:20px 0;text-decoration:underline'
+  link.textContent='로그인된 계정으로 변경 또는 새 메일 요청'
+  root.insertBefore(link,root.lastChild)
+ }
+ if(location.protocol!=='https:'||!url){status.textContent='홈페이지의 HTTPS 주소에서 열어 주세요.';return}
+ if(change){
+  try{
+   session=JSON.parse(localStorage.getItem(SESSION))
+   if(session&&await call('/rest/v1/rpc/is_admin',{method:'POST',body:{},timeout:15000}))token=session.access_token
+  }catch{}
+  if(!token){
+   status.textContent='관리자 로그인 상태를 확인할 수 없어요. 가입한 이메일로 재설정 링크를 요청하세요.'
+   const request=document.createElement('form')
+   request.id='guestForm'
+   request.innerHTML='<label>이메일<input type="email" autocomplete="email" required></label><button>재설정 메일 받기</button><output role="status"></output>'
+   root.insertBefore(request,root.lastChild)
+   const button=request.querySelector('button'),result=request.querySelector('output')
+   request.onsubmit=async e=>{
+    e.preventDefault()
+    if(button.disabled)return
+    button.disabled=true
+    try{
+     const response=await fetch(url+'/auth/v1/recover',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:request.querySelector('input').value.trim()}),redirect:'error',signal:AbortSignal.timeout(15000)})
+     if(!response.ok){
+      result.textContent=response.status===429?'요청이 많아요. 잠시 후 다시 시도하세요.':'메일 요청에 실패했어요.'
+      button.disabled=false;return
+     }
+     result.textContent='등록된 주소라면 메일이 도착해요. 가장 최근 메일의 링크를 한 번만 열어 주세요.'
+    }catch{button.disabled=false;result.textContent='연결을 확인해 주세요.'}
+   }
+   return
+  }
+ }
+ if(!token){retry(params.get('error_code')==='otp_expired'?'이미 사용했거나 만료된 링크예요. 새 재설정 메일을 받아 주세요.':'링크의 인증 정보를 확인할 수 없어요. 새 재설정 메일을 받아 주세요.');return}
  const headers={apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'}
  const auth=async(path,options={})=>fetch(url+'/auth/v1/'+path,{...options,headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)})
  try{
   const res=await auth('user')
-  if(!res.ok){status.textContent=expired;return}
+  if(!res.ok){retry(res.status===401||res.status===403?expired:'인증 서버 오류예요. 잠시 후 다시 시도해 주세요.');return}
   const user=await res.json()
   status.textContent=user.email+' 계정의 새 비밀번호를 입력하세요.'
   const form=document.createElement('form')
@@ -24,14 +64,33 @@ if(location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.test(loc
   form.innerHTML='<label>새 비밀번호<input type="password" autocomplete="new-password" required minlength="8" placeholder="8자 이상"></label><label>새 비밀번호 확인<input type="password" autocomplete="new-password" required minlength="8"></label><button>비밀번호 변경</button><output role="alert"></output>'
   root.insertBefore(form,root.lastChild)
   const [first,second]=form.querySelectorAll('input'),button=form.querySelector('button'),message=form.querySelector('output')
+  let nonce
   form.onsubmit=async e=>{
    e.preventDefault()
    if(button.disabled)return
    if(first.value!==second.value){message.textContent='비밀번호가 일치하지 않아요.';second.focus();return}
    button.disabled=true;message.textContent='변경 중…'
    try{
-    const result=await auth('user',{method:'PUT',body:JSON.stringify({password:first.value})})
+    const result=await auth('user',{method:'PUT',body:JSON.stringify({password:first.value,nonce:nonce?.value.trim()})})
     if(!result.ok){
+     const error=await result.json().catch(()=>({}))
+     if(error.code==='reauthentication_needed'||error.error_code==='reauthentication_needed'||nonce){
+      if(!nonce){
+       const label=document.createElement('label')
+       label.innerHTML='메일 인증번호<input autocomplete="one-time-code" inputmode="numeric" required><button type="button">인증번호 받기</button>'
+       form.insertBefore(label,button)
+       nonce=label.querySelector('input')
+       const sendCode=label.querySelector('button')
+       sendCode.onclick=async()=>{
+        sendCode.disabled=true
+        const sent=await auth('reauthenticate').catch(()=>null)
+        message.textContent=sent?.ok?'메일로 받은 인증번호를 입력하세요.':'잠시 후 다시 요청하세요.'
+        sendCode.disabled=false
+       }
+      }
+      message.textContent='메일 인증번호와 새 비밀번호를 확인해 주세요.'
+      return
+     }
      message.textContent=[401,403].includes(result.status)?expired:'이전과 다른 비밀번호로 다시 시도해 주세요.'
      return
     }
@@ -45,9 +104,7 @@ if(location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.test(loc
  }catch{status.textContent='인증 서버에 연결할 수 없어요. 잠시 후 새 메일로 다시 시도해 주세요.'}
  return
 }
-const wantsEdit=location.search==='?edit',SESSION='eunho-session',BASE='eunho-draft-base',DRAFT='eunho-draft:'
 const SITE='/rest/v1/site?id=eq.1',POSTS='/rest/v1/posts?select=*&order=id.desc&limit=100'
-let session=null,refreshing,site={version:0,data:{}},problem=''
 
 async function call(path,{method='GET',body,headers,timeout=60000}={}){
  const h={apikey:key,...headers}
@@ -187,6 +244,8 @@ if(admin){
  bar.innerHTML='<button>게시하기</button><button>게시된 버전으로 되돌리기</button><output role="status"></output>'
  $('#palette .handle').after(bar)
  const out=$("#logout");out.hidden=false
+ const password=document.createElement('a')
+ password.href='/?password';password.textContent='비밀번호 변경';out.before(password)
  const [send,revert]=bar.querySelectorAll('button'),status=bar.querySelector('output')
  const run=(button,start,work)=>button.onclick=async()=>{
   button.disabled=true;status.textContent=start
