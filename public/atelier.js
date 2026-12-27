@@ -15,6 +15,7 @@ function place(){
  slots.forEach((c,i)=>{
  const p=positions[i]
  c.style.width=p.width+'%'
+ c.style.opacity=(p.opacity??100)/100
  c.style.left=Math.min(100-p.width,Math.max(0,p.x))+'%'
  c.style.top=Math.max(0,Math.min(p.y,100-100*c.offsetHeight/layer.offsetHeight))+'%'
  })
@@ -50,7 +51,7 @@ function apply(){
  if(editing)try{draft.setItem('eunho-atelier',JSON.stringify(prefs))}catch{}
  place()
 }
-const artDefaults={flip:false,hue:0,print:false,tint:false,ink:'#F75C40',step:6}
+const artDefaults={opacity:100,flip:false,hue:0,print:false,tint:false,ink:'#F75C40',step:6}
 positions=positions.map((p,i)=>({...artDefaults,...(i?{}:{ink:prefs.ink,tint:prefs.tint,print:prefs.print,step:prefs.step}),...p}))
 function loadArt(file,i){
  if(!file){originals[i]=null;slots[i].hidden=true;adds[i].hidden=!editing;return}
@@ -93,6 +94,7 @@ tools.innerHTML=`<label>두들 망점<input type="checkbox" data-p="dots"></labe
 <details><summary>PNG 배치 · 색상</summary><select id="slot"><option>만화 왼쪽</option><option>포트폴리오 오른쪽</option></select>
 <input id="pngFile" type="file" accept="image/png">
 <label>크기<input type="range" min="3" max="100" data-p="width"></label>
+<label><span>불투명도 <output id="artAlpha"></output></span><input type="range" min="0" max="100" data-p="opacity" aria-label="PNG 불투명도"></label>
 <label>좌우 반전<input type="checkbox" data-p="flip"></label><label>색상 회전<input type="range" min="-180" max="180" data-p="hue"></label><label>단색 입히기<input type="checkbox" data-p="tint"></label>
 <label>잉크색<input type="color" data-p="ink"></label>
 <label>망점화<input type="checkbox" data-p="print"></label>
@@ -100,9 +102,20 @@ tools.innerHTML=`<label>두들 망점<input type="checkbox" data-p="dots"></labe
 <button id="pick">스포이드</button><button id="clearArt">PNG 지우기</button>
 <p>선택한 그림을 드래그하세요. 편집을 접으면 본문 뒤에 놓입니다. ${draftNote}</p></details>`
 fields.before(tools)
-function sync(){const merged={...prefs,...positions[current]};tools.querySelectorAll('[data-p]').forEach(el=>{const k=el.dataset.p;el[el.type==='checkbox'?'checked':'value']=merged[k]})}
+function sync(){
+ const merged={...prefs,...positions[current]}
+ tools.querySelectorAll('[data-p]').forEach(el=>{const k=el.dataset.p;el[el.type==='checkbox'?'checked':'value']=merged[k]})
+ $('#artAlpha').value=merged.opacity+'%'
+}
 sync()
-tools.oninput=e=>{const el=e.target,k=el.dataset.p;if(!k)return;const dest=el.closest("details")?positions[current]:prefs;dest[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;apply();draw()}
+tools.oninput=e=>{
+ const el=e.target,k=el.dataset.p
+ if(!k)return
+ const dest=el.closest("details")?positions[current]:prefs
+ dest[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value
+ if(k==='opacity'){$('#artAlpha').value=dest.opacity+'%';place();return}
+ apply();draw()
+}
 function put(file){
  loadArt(file,current)
  if(!db)return
