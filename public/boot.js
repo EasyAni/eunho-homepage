@@ -1,5 +1,50 @@
 (async()=>{
 const {url,key}=window.SUPABASE
+if(location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.test(location.hash)){
+ const params=new URLSearchParams(location.hash.slice(1))
+ history.replaceState(null,'',location.pathname)
+ const token=params.get('type')==='recovery'&&!params.has('error')?params.get('access_token'):null
+ const root=document.createElement('main')
+ root.style.cssText='display:block;max-width:380px;margin:10vh auto;padding:20px'
+ root.innerHTML='<h2>비밀번호 재설정</h2><p role="status">메일 링크를 확인하고 있어요.</p><a href="/">홈페이지로 돌아가기</a>'
+ document.body.replaceChildren(root)
+ document.body.style.visibility='visible'
+ const status=root.querySelector('p')
+ const expired='링크가 만료됐거나 유효하지 않아요. 새 재설정 메일을 받아 주세요.'
+ if(!token||location.protocol!=='https:'||!url){status.textContent=expired;return}
+ const headers={apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'}
+ const auth=async(path,options={})=>fetch(url+'/auth/v1/'+path,{...options,headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)})
+ try{
+  const res=await auth('user')
+  if(!res.ok){status.textContent=expired;return}
+  const user=await res.json()
+  status.textContent=user.email+' 계정의 새 비밀번호를 입력하세요.'
+  const form=document.createElement('form')
+  form.id='guestForm'
+  form.innerHTML='<label>새 비밀번호<input type="password" autocomplete="new-password" required minlength="8" placeholder="8자 이상"></label><label>새 비밀번호 확인<input type="password" autocomplete="new-password" required minlength="8"></label><button>비밀번호 변경</button><output role="alert"></output>'
+  root.insertBefore(form,root.lastChild)
+  const [first,second]=form.querySelectorAll('input'),button=form.querySelector('button'),message=form.querySelector('output')
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(button.disabled)return
+   if(first.value!==second.value){message.textContent='비밀번호가 일치하지 않아요.';second.focus();return}
+   button.disabled=true;message.textContent='변경 중…'
+   try{
+    const result=await auth('user',{method:'PUT',body:JSON.stringify({password:first.value})})
+    if(!result.ok){
+     message.textContent=[401,403].includes(result.status)?expired:'이전과 다른 비밀번호로 다시 시도해 주세요.'
+     return
+    }
+    form.reset();form.remove()
+    try{localStorage.removeItem('eunho-session')}catch{}
+    status.textContent='변경했어요. 홈페이지 하단에서 새 비밀번호로 로그인하세요.'
+    await auth('logout?scope=local',{method:'POST'}).catch(()=>{})
+   }catch{message.textContent='연결이 끊겼어요. 새 비밀번호로 로그인을 확인해 주세요.'}
+   finally{button.disabled=false}
+  }
+ }catch{status.textContent='인증 서버에 연결할 수 없어요. 잠시 후 새 메일로 다시 시도해 주세요.'}
+ return
+}
 const wantsEdit=location.search==='?edit',SESSION='eunho-session',BASE='eunho-draft-base',DRAFT='eunho-draft:'
 const SITE='/rest/v1/site?id=eq.1',POSTS='/rest/v1/posts?select=*&order=id.desc&limit=100'
 let session=null,refreshing,site={version:0,data:{}},problem=''
