@@ -63,5 +63,18 @@ document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{cfg.accent=b.text
 $('#mode').onclick=()=>{cfg.col=!cfg.col;render()}
 $('#reset').onclick=()=>{cfg={...init};for(const k of ['in','out'])root.removeProperty('--'+k+'Image');$('.portrait').style.background='';fields.querySelectorAll('input[type=file]').forEach(f=>f.value='');render()}
 $('#write').hidden=$('#edit').hidden=!editing
-$('#write').onclick=()=>{panel('<h3>소개 수정</h3><textarea rows="5"></textarea><button id="apply">저장</button>');$('textarea').value=cfg.bio;$('#apply').onclick=()=>{cfg.bio=$('textarea').value;render();modal.close()}}
+$('#write').onclick=()=>{
+ panel('<h3>소개 수정</h3><form id="guestForm"><select aria-label="언어"></select><textarea rows="7" maxlength="600"></textarea><small>프로필 너비로 미리 보기</small><p id="bioPreview"></p><small></small><button>저장</button></form>')
+ const form=$('#guestForm'),area=form.querySelector('textarea'),pick=form.querySelector('select'),preview=$('#bioPreview')
+ const values={ko:cfg.bio,...cfg.translatedBio}
+ const style=getComputedStyle($('#copy'))
+ Object.assign(preview.style,{width:style.width,font:style.font,lineHeight:style.lineHeight,whiteSpace:'pre-line',wordBreak:style.wordBreak,overflowWrap:'anywhere',margin:'0'})
+ for(const [code,label] of Object.entries({ko:'한국어',en:'English',ja:'日本語',fr:'Français'}))pick.add(new Option(label,code))
+ pick.value=document.documentElement.lang||'ko'
+ function load(){area.value=values[pick.value]??window.bioText(pick.value,values.ko,{});preview.textContent=area.value}
+ pick.onchange=load;load()
+ area.oninput=()=>{values[pick.value]=area.value;preview.textContent=area.value}
+ form.querySelector('small:last-of-type').textContent=draftNote
+ form.onsubmit=e=>{e.preventDefault();const {ko,...translations}=values;cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()}
+}
 items.unshift(...items.splice(7,1));render();show(0)

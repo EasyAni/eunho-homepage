@@ -104,7 +104,7 @@ if(change||location.hash&&/^#(?:.*&)?(?:type=recovery(?:&|$)|error(?:_code)?=)/.
  }catch{status.textContent='인증 서버에 연결할 수 없어요. 잠시 후 새 메일로 다시 시도해 주세요.'}
  return
 }
-const SITE='/rest/v1/site?id=eq.1',POSTS='/rest/v1/posts?select=*&order=id.desc&limit=100'
+const SITE='/rest/v1/site?id=eq.1',POSTS='/rest/v1/posts?select=*&order=id.desc&limit=10'
 
 async function call(path,{method='GET',body,headers,timeout=60000}={}){
  const h={apikey:key,...headers}
@@ -118,7 +118,12 @@ async function send(path,{body,...options}){
  if(body&&!(body instanceof Blob)){options.headers['Content-Type']='application/json';body=JSON.stringify(body)}
  const r=await fetch(url+path,{...options,body}),text=await r.text()
  if(!r.ok)throw Object.assign(new Error(text),{status:r.status})
- return text?JSON.parse(text):null
+ const data=text?JSON.parse(text):null
+ if(Array.isArray(data)&&options.headers.Prefer==='count=exact'){
+  const count=r.headers.get('content-range')?.split('/')[1]
+  if(count&&count!=='*')data.total=Number(count)
+ }
+ return data
 }
 async function grant(type,body){
  try{
@@ -163,7 +168,9 @@ async function loadPublished(){
 const draftKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith(DRAFT))
 async function publish(){
  const files={},old=site.data.files||{}
+ const catalog=draft.getItem('archive-v1')||''
  for(const [k,blob] of Object.entries(await readFiles())){
+  if(k.startsWith('eunho-media/entry-')&&!catalog.includes(k.slice('eunho-media/'.length)))continue
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))
   const path=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')+'.'+blob.type.split('/')[1]
   if(!Object.values(old).includes(path)&&!Object.values(files).includes(path))await call('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true'}})
@@ -186,7 +193,7 @@ if(url){
  if(!admin)session=null
  // 백엔드가 느리거나 멈춰 있어도 기본 화면은 떠야 한다
  const timeout=admin?15000:4000
- const [s,p]=await Promise.allSettled([call(SITE,{timeout}),call(POSTS,{timeout})])
+ const [s,p]=await Promise.allSettled([call(SITE,{timeout}),call(POSTS,{timeout,headers:{Prefer:'count=exact'}})])
  if(p.status==='fulfilled')posts=p.value
  if(s.value?.[0])site=s.value[0]
  else if(admin){admin=false;session=null;problem='게시된 내용을 불러오지 못했습니다. 새로고침해 주세요.'}
@@ -209,9 +216,9 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-for(const name of ['studio','blog','orange','atelier','notes','content','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
+for(const name of ['studio','blog','orange','atelier','content','catalog','notes','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=archive3';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

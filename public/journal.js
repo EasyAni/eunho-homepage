@@ -7,6 +7,26 @@ let posts=backend?.posts||[]
 const sampleKey='journal-intro'
 let intro=JSON.parse(draft.getItem(sampleKey)??'{"id":"intro","title":"EasyAni 작업실 구경하기","body":"<p>그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.</p>"}')
 const visible=()=>intro?[...posts,intro]:posts
+const SIZE=10
+let current=0,filter='',serial=0
+// A non-rendered prefix preserves existing HTML posts without a database migration.
+const hex=tag=>Array.from(new TextEncoder().encode(tag),b=>b.toString(16).padStart(2,'0')).join('')
+const unhex=h=>new TextDecoder().decode(Uint8Array.from(h.match(/../g)||[],v=>parseInt(v,16)))
+function meta(post){
+ const m=post?.body?.match(/^<!--journal:(-?\d+):((?:t[a-f0-9]+:)*)-->/)
+ return m?{cover:+m[1],tags:m[2].split(':').filter(Boolean).map(t=>unhex(t.slice(1)))}:{cover:0,tags:post&&post===intro?['DEVLOG']:[]}
+}
+const known=new Set(['작업기','다이어리','콘텐츠'])
+function remember(rows){
+ if(editing)for(const p of rows)for(const t of meta(p).tags)known.add(t)
+}
+remember(visible())
+if(editing)try{for(const t of JSON.parse(localStorage.getItem('journal-tags')||'[]'))known.add(t)}catch{}
+function tagLine(post,clickable){
+ const tags=element('div',null,'postTags')
+ for(const tag of meta(post).tags)tags.append(clickable?action(tag,()=>loadPage(0,tag)):element('span',tag))
+ return tags
+}
 function saveIntro(value){
  draft.setItem(sampleKey,JSON.stringify(value))
  intro=value
@@ -50,10 +70,14 @@ async function shrink(file){
 // 어느 글에서도 쓰지 않게 된 사진을 지운다
 async function sweep(body){
  const unused=[...clean(body).querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(src=>!visible().some(p=>p.body.includes(src)))
+ for(const src of [...unused]){
+  const refs=await backend.call(API+'?select=id&limit=1&body=like.*'+encodeURIComponent(src)+'*')
+  if(refs.length)unused.splice(unused.indexOf(src),1)
+ }
  if(unused.length)await backend.call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused.map(src=>'journal/'+src.slice(PHOTOS.length))}}).catch(console.warn)
 }
 function dateLabel(el,post){
- if(post===intro){el.textContent='DEVLOG';return}
+ if(post===intro){el.textContent=meta(post).tags.join(' · ');return}
  el.dateTime=post.created_at
  el.textContent=new Date(post.created_at).toLocaleDateString('ko-KR')
 }
@@ -62,6 +86,7 @@ function entry(post){
  b.className='entry post'
  b.innerHTML='<span></span><time></time>'
  b.firstChild.textContent=post.title
+ if(post!==intro&&meta(post).tags.length)b.prepend(tagLine(post,false))
  dateLabel(b.lastChild,post)
  b.onclick=()=>open(post)
  return b
@@ -71,7 +96,9 @@ function home(){
  $('#note .welcome').after(...visible().slice(0,3).map(entry))
 }
 async function reload(){
- posts=await backend.call(API+'?select=*&order=id.desc&limit=100')
+ posts=await fetchRows(0,'')
+ remember(posts)
+ try{localStorage.setItem('journal-tags',JSON.stringify([...known]))}catch{}
  home();modal.close()
  window.dispatchEvent(new Event('hashchange'))
 }
@@ -80,6 +107,7 @@ function open(post){
  const [title,time,body]=$('article .post').children
  title.textContent=post.title;body.replaceChildren(...clean(post.body).childNodes)
  dateLabel(time,post)
+ if(post!==intro)time.before(tagLine(post,false))
  if(post===intro){
   const link=document.createElement('a')
   link.href='#tool';link.textContent='EasyAni →'
@@ -96,9 +124,9 @@ function controls(post,parent){
  const [edit,remove]=tools.querySelectorAll('button')
  edit.onclick=()=>write(post)
  remove.onclick=async()=>{
-  if(!confirm(post===intro?'예시 글을 삭제할까요? 하단 에딧에서 게시하면 반영됩니다.':'이 글을 삭제할까요?'))return
+  if(!confirmDelete(post.title))return
   if(post===intro){drafts.delete(post.id);saveIntro(null);return}
-  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload();await sweep(post.body)}
+  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload();await sweep(post.body).catch(console.warn)}
   catch(e){console.warn(e);tools.querySelector('output').textContent='삭제하지 못했습니다. 다시 시도해 주세요.'}
  }
 }
@@ -114,13 +142,37 @@ function editor(post){
  const form=document.createElement('form')
  form.id='guestForm'
  form.innerHTML=`<label>제목<input name="heading" required maxlength="100"></label>
+<div class="tagInputs"><label>태그 1<input list="tagChoices" maxlength="18" placeholder="선택 또는 직접 입력"></label><label>태그 2<input list="tagChoices" maxlength="18"></label><datalist id="tagChoices"></datalist></div>
 <div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
 <div class="post body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
-<small>사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
+<div class="chooseCover"></div><small>사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
+ const initial=meta(post)
+ const inputs=[...form.querySelectorAll('.tagInputs input')]
+ inputs.forEach((input,i)=>input.value=initial.tags[i]||'')
+ for(const tag of known)form.querySelector('datalist').append(new Option(tag,tag))
+ const covers=form.querySelector('.chooseCover')
+ const imagesInPost=()=>[...area.querySelectorAll('img')].filter(img=>photos.has(img.src)||img.src.startsWith(PHOTOS))
+ let selected=initial.cover<0?null:imagesInPost()[initial.cover]
+ function choose(){
+  const pics=imagesInPost()
+  if(selected!==null&&!pics.includes(selected))selected=pics[0]
+  covers.replaceChildren()
+  covers.hidden=!pics.length
+  if(!pics.length)return
+  covers.append(element('small','대표 이미지'))
+  for(const pic of [...pics,null]){
+   const b=action(pic?'':'표시 안 함',()=>{selected=pic;form.dataset.dirty=true;choose()})
+   b.setAttribute('aria-pressed',pic===selected)
+   if(pic)b.append(pic.cloneNode(false))
+   covers.append(b)
+  }
+ }
+ new MutationObserver(choose).observe(area,{childList:true,subtree:true})
+ choose()
  form.oninput=()=>form.dataset.dirty=true
  const run=(command,value)=>{
   area.focus()
@@ -181,7 +233,10 @@ function editor(post){
     await backend.call('/storage/v1/object/media/journal/'+name,{method:'POST',body:blob})
     for(const same of area.querySelectorAll('img'))if(same.getAttribute('src')===src)same.src=PHOTOS+name
    }
-   const body=clean(area.innerHTML).innerHTML
+   const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'')).filter(Boolean))]
+   const cover=selected===null?-1:Math.max(0,imagesInPost().indexOf(selected))
+   const prefix=!tags.length&&!cover&&post!==intro?'':'<!--journal:'+cover+':'+tags.map(t=>'t'+hex(t)+':').join('')+'-->'
+   const body=prefix+clean(area.innerHTML).innerHTML
    if(body.length>20000){status.textContent='글이 너무 깁니다. 둘로 나눠 주세요.';return}
    if(post&&post===intro){
     saveIntro({...post,title:form.heading.value.trim(),body})
@@ -190,18 +245,48 @@ function editor(post){
    await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',body:{title:form.heading.value.trim(),body}})
    drafts.delete(post?.id)
    await reload()
-   if(post)await sweep(post.body)
+   if(post)await sweep(post.body).catch(console.warn)
   }catch(e){console.warn(e);status.textContent='저장하지 못했습니다. 다시 시도해 주세요.'}
   finally{save.disabled=false;area.contentEditable=true}
  }
  return form
 }
-home()
-return list=>{
- if(backend&&editing){const b=document.createElement('button');b.textContent='＋ 글쓰기';b.onclick=()=>write();list.append(b)}
- for(const post of visible()){
-  list.append(entry(post))
-  if(backend&&editing)controls(post,list)
- }
+function fetchRows(n,tag){
+ return backend.call(API+'?select=*&order=id.desc&limit='+SIZE+'&offset='+n*SIZE+(tag?'&body=like.*:t'+hex(tag)+':*':''),{headers:{Prefer:'count=exact'}})
 }
+async function loadPage(n,tag,first=false){
+ const list=$('.page-note')
+ if(!list)return
+ const ticket=++serial
+ try{
+  const rows=(!backend||(!n&&!tag))?posts:await fetchRows(n,tag)
+  if(ticket!==serial||!list.isConnected)return
+  const count=rows.total??rows.length,extra=intro&&(!tag||meta(intro).tags.includes(tag))
+  const total=count+(extra?1:0)
+  if(n&&n*SIZE>=total)return loadPage(n-1,tag)
+  remember(rows)
+  current=n;filter=tag
+  list.replaceChildren()
+  if(backend&&editing)list.append(action('＋ 글쓰기',()=>write()))
+  if(filter)list.append(action(filter+' ×',()=>loadPage(0,'')))
+  const batch=[...rows]
+  if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
+  for(const post of batch){
+   const card=element('div',null,'journalRow post'),content=element('div',null,'journalText')
+   const img=clean(post.body).querySelectorAll('img')[meta(post).cover]
+   if(img){
+    const thumb=action('',()=>open(post));thumb.className='journalThumb';img.loading='lazy';thumb.append(img);card.append(thumb)
+   }
+   const title=action(post.title,()=>open(post));title.className='postTitle'
+   content.append(tagLine(post,true),title);card.append(content)
+   if(post!==intro){const date=element('time');dateLabel(date,post);card.append(date)}
+   list.append(card)
+   if(backend&&editing)controls(post,list)
+  }
+  pager(list,total,SIZE,current,i=>loadPage(i,filter))
+  if(!first)list.scrollIntoView({block:'start'})
+ }catch(e){console.warn(e);alert('목록을 불러오지 못했어요.')}
+}
+home()
+return ()=>loadPage(0,'',true)
 })()

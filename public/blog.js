@@ -16,17 +16,5 @@ const credits=[
 ['2D 애니메이션','아지카진 매직월드와 함께 만든 코르티스 1주년 기념 영상에서 2D 애니메이션을 담당했습니다.'],
 ['캐릭터 디자인 · 2D 애니메이션','SOUSOU와 아윤채의 홍보 영상에 등장하는 캐릭터를 디자인하고 움직임을 그렸습니다.'],
 ['장면 아트 · 애니메이팅','〈도플갱어〉 편에서 멀티버스 장면의 그림과 움직임을 맡았습니다.']]
-function details(index){
-const [id,date,name,title,key]=works[index]
-const [role,description]=credits[id]
-const link=$('#cards').children[index].href
-panel(`<div class="detail"><small>PORTFOLIO　/　${date}</small><h3>${name}　〈${title}〉</h3><div class="role">담당　<strong>${role}</strong></div><p>${description}</p><a class="watch" href="${link}" target="_blank" rel="noopener"><img src="assets/p${id}.png" alt="${title}"><b>▶</b><span>${id<3?'YouTube':'Instagram'}에서 영상 보기 ↗</span></a></div>`)
-}
-$('#cards').addEventListener('click',e=>{
-const a=e.target.closest('a')
-if(!a)return
-e.preventDefault()
-details([...$('#cards').children].indexOf(a))})
-if(location.hash==='#preview')details(0)
 const icon=$('.ad .tool-icon').outerHTML
 pages.tool=pages.tool.replace('<h3>','<h3>'+icon)

@@ -1,48 +1,17 @@
 ;(()=>{
-const books=[['버터, 플라이',3,7],['타임 전자렌지',10,4]]
-let book=0,pg=0
-const file=n=>'assets/read-'+String(n).padStart(2,'0')+'.png'
-function select(n){
- book=(n+books.length)%books.length
- const [name,first]=books[book]
- $('#read img').src=file(first);$('#read img').alt=name;$('#read strong').textContent=name
-}
-function display(n){
- const [name,first,total]=books[book]
- pg=Math.max(0,Math.min(total-1,n))
- panel('<div class="bookView"><div class="reader"><button id="leftBook" aria-label="이전 만화">←</button>'+name+'<button id="rightBook" aria-label="다음 만화">→</button></div><img alt="'+name+' '+(pg+1)+'쪽" src="'+file(first+pg)+'"><div class="reader"><button id="leftPage">‹</button>'+(pg+1)+' / '+total+'<button id="rightPage">›</button><button id="zoomPage" aria-label="확대" aria-pressed="false">＋</button></div></div>')
- modal.scrollTop=0
- $('#leftPage').disabled=pg===0;$('#rightPage').disabled=pg===total-1
- $('#leftPage').onclick=()=>display(pg-1);$('#rightPage').onclick=()=>display(pg+1)
- $('#leftBook').onclick=()=>{select(book-1);display(0)}
- $('#rightBook').onclick=()=>{select(book+1);display(0)}
- $('#zoomPage').onclick=e=>e.target.setAttribute('aria-pressed',$('.bookView').classList.toggle('zoom'))
- $('.bookView').onclick=e=>{
-  if(e.target.closest('.reader'))return
-  const r=$('.bookView').getBoundingClientRect(),next=pg+(e.clientX<r.left+r.width/2?-1:1)
-  if(next>=0&&next<total)display(next)
- }
-}
-document.addEventListener('keydown',e=>{if(!$('.bookView'))return
- if(e.key==='ArrowRight'&&pg<books[book][2]-1)display(pg+1)
- if(e.key==='ArrowLeft'&&pg)display(pg-1)})
-$('#prevBook').onclick=()=>select(book-1);$('#nextBook').onclick=()=>select(book+1)
-$('#read').onclick=()=>display(0)
-$('#comicList').onclick=()=>{
- panel('<h3>은호호하하</h3>'+books.map(([name,,len])=>'<button class="entry">'+name+'<b>'+len+'쪽 →</b></button>').join(''))
- document.querySelectorAll('article .entry').forEach((b,i)=>b.onclick=()=>{select(i);display(0)})
-}
-select(0)
 let entries=[]
 if(!backend)try{entries=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
-const API='/rest/v1/guestbook',PAGE=30
-let more=false
-async function load(){
- const last=entries.at(-1)
- const rows=await backend.call(API+'?select=*&order=id.desc&limit='+PAGE+(last?'&id=lt.'+last.id:''))
- const fresh=rows.filter(r=>!entries.some(e=>e.id===r.id))
- entries.push(...fresh);more=rows.length===PAGE
- return fresh
+const API='/rest/v1/guestbook',PAGE=20
+let page=0,total=entries.length,latestRow=entries[0],generation=0
+async function load(n=0){
+ const request=++generation
+ const rows=await backend.call(API+'?select=*&order=id.desc&limit='+PAGE+'&offset='+n*PAGE,{headers:{Prefer:'count=exact'}})
+ if(request!==generation)return false
+ total=rows.total??rows.length
+ if(n&&!rows.length)return load(Math.max(0,Math.ceil(total/PAGE)-1))
+ page=n;entries=rows
+ if(!page){latestRow=rows[0];latest()}
+ return true
 }
 function row(data){
  const el=document.createElement('div');el.className='guestRow'
@@ -53,24 +22,37 @@ function row(data){
   const del=document.createElement('button')
   del.className='removeGuest';del.textContent='삭제'
   del.onclick=async()=>{
-   if(!confirm('이 방명록을 삭제할까요?'))return
-   try{const rows=await backend.call(API+'?id=eq.'+data.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');entries=entries.filter(e=>e!==data);el.remove();latest()}
+   if(!confirmDelete(data.name+' 님의 방명록'))return
+   try{const rows=await backend.call(API+'?id=eq.'+data.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');if(await load(data===latestRow?0:page)){
+    const list=$('.page-guest')||$('article:has(#guestNew)')
+    if(list)fill(list)
+   }}
    catch(e){console.warn(e);alert('삭제하지 못했습니다. 다시 시도해 주세요.')}
   }
   el.append(del)
  }
  return el
 }
-function latest(){$('#latest').replaceChildren(entries.length?row(entries[0]):'첫 인사를 남겨주세요.')}
+function latest(){$('#latest').replaceChildren(latestRow?row(latestRow):'첫 인사를 남겨주세요.')}
 latest()
+let activeList
 function fill(list){
- if(!entries.length)list.insertAdjacentHTML('beforeend','<p>첫 인사를 남겨주세요.</p>')
- list.append(...entries.map(row))
- if(!more)return
- const b=document.createElement('button')
- b.textContent='더 보기 ＋'
- b.onclick=async()=>{b.disabled=true;try{b.before(...(await load()).map(row));if(!more)b.remove()}catch(e){console.warn(e)}b.disabled=false}
- list.append(b)
+ if(activeList!==list&&page){activeList=list;go(0);return}
+ activeList=list
+ function paint(){
+  list.querySelectorAll('.guestRow,.pagination,.emptyGuest').forEach(el=>el.remove())
+  const rows=backend?entries:entries.slice(page*PAGE,(page+1)*PAGE)
+  if(!rows.length)list.append(element('p','첫 인사를 남겨주세요.','emptyGuest'))
+  list.append(...rows.map(row))
+  pager(list,total,PAGE,page,go)
+ }
+ async function go(n){
+  try{
+   if(backend){if(!await load(n))return}else page=n
+   paint();list.scrollIntoView({block:'start'})
+  }catch{alert('방명록을 불러오지 못했어요.')}
+ }
+ paint()
 }
 window.fillGuestbook=fill
 if(backend)load().then(()=>{latest();if(location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
@@ -91,7 +73,11 @@ function write(){
    let saved=data
    if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text}})
    else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
-   entries.unshift(saved);latest();list()
+   if(backend){
+    try{await load(0)}catch{entries=[saved];page=0;latestRow=saved;latest()}
+   }
+   else{entries.unshift(saved);total=entries.length;page=0;latestRow=saved;latest()}
+   list()
   }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';form.querySelector('button').disabled=false}
  }
 }

@@ -11,65 +11,6 @@ for(const [id,route] of Object.entries({more:'works',comicList:'comic',gamesList
 document.querySelectorAll('#note [data-open=tool]').forEach(b=>b.onclick=()=>jump('tool'))
 const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
-function renderWorks(list){
- const heading=name=>{
-  const h=document.createElement('h2')
-  h.innerHTML=name+' <i></i>'
-  list.append(h)
- }
- heading('Commissioned')
- const official=Array.from($('#cards').children,(a,i)=>{
-  const card=document.createElement('button')
-  card.innerHTML=a.innerHTML
-  card.onclick=()=>details(i)
-  card.hidden=i>=6
-  list.append(card)
-  return card
- })
- if(official.length>6){
-  const more=document.createElement('button')
-  more.className='expandWorks'
-  more.textContent='더 보기 ＋'
-  more.setAttribute('aria-expanded','false')
-  more.onclick=()=>{
-   const expand=more.getAttribute('aria-expanded')==='false'
-   official.slice(6).forEach(card=>card.hidden=!expand)
-   more.setAttribute('aria-expanded',String(expand))
-   more.textContent=expand?'접기 −':'더 보기 ＋'
-   if(!expand)more.scrollIntoView({block:'nearest'})
-  }
-  list.append(more)
- }
- heading('Personal')
- const filters=document.createElement('div')
- filters.className='workFilters'
- filters.setAttribute('role','group')
- filters.setAttribute('aria-label','Personal')
- list.append(filters)
- const cards=[]
- for(const key of ['doodle','849a0f90','bc1032ec','81678005','e46b87f5','dcb2e73e','3833612f']){
-  const i=items.findIndex(row=>row[0]===key)
-  if(i<0||removedDrawings.has(i))continue
-  const card=document.createElement('button')
-  const thumb=media(i,true)
-  card.dataset.type=thumb.includes('<video')?'Video':'Art'
-  card.className='personal'+card.dataset.type
-  card.innerHTML=thumb+'<span>'+items[i][1]+'</span>'
-  card.onclick=()=>{show(i);$('#big').click()}
-  list.append(card)
-  cards.push(card)
- }
- for(const name of ['All','Video','Art']){
-  const b=document.createElement('button')
-  b.textContent=name
-  b.setAttribute('aria-pressed',String(name==='All'))
-  b.onclick=()=>{
-   for(const btn of filters.children)btn.setAttribute('aria-pressed',String(btn===b))
-   for(const card of cards)card.hidden=name!=='All'&&card.dataset.type!==name
-  }
-  filters.append(b)
- }
-}
 function route(){
  const id=location.hash.slice(1),inside=Object.hasOwn(title,id)
  if(modal.open)modal.close()
@@ -82,14 +23,9 @@ function route(){
  archive.innerHTML='<a class="back" href="#home">← eunho</a><h1>'+title[id]+'</h1><div id="collection" class="page-'+id+'"></div>'
  const list=$('#collection')
  if(id==='works'){
- if(useWorks)renderWorks(list)
- else Array.from($('#cards').children).forEach((a,i)=>add(a.innerHTML,()=>details(i)))
+ catalog.works(list)
  }else if(id==='comic'){
- for(const [n,name] of [[3,'버터, 플라이'],[10,'타임 전자렌지']]){
- add('<img src="assets/read-'+String(n).padStart(2,'0')+'.png" alt=""><span>'+name+'</span>',()=>{
- if(!$('#read img').src.endsWith('read-'+String(n).padStart(2,'0')+'.png'))$('#nextBook').click()
- $('#read').click()})
- }
+ catalog.comics(list)
  }else if(id==='doodles'){
  if(editing){
   const help=document.createElement('small')
@@ -132,7 +68,7 @@ function route(){
  journal(list)
 
  }else if(id==='games'){
- document.querySelectorAll('#games a').forEach(a=>list.append(a.cloneNode(true)))
+ catalog.games(list)
  }else if(id==='guest'){
  list.innerHTML='<p class="guestHint">들러주셔서 고마워요. 공개된 공간이니 연락처 등 개인정보는 적지 말아 주세요.</p>'
  add('＋ 입력',()=>$('#writeGuest').click())
@@ -140,7 +76,7 @@ function route(){
  }else if(id==='about'){
  list.innerHTML=pages.about
  list.prepend($('.portrait').cloneNode())
- const p=document.createElement('p');p.textContent=cfg.bio;list.querySelector('p').replaceWith(p)
+ const p=document.createElement('p');p.dataset.bio="";p.textContent=cfg.bio;list.querySelector('p').replaceWith(p)
  }else list.innerHTML=pages.tool
  if(window.profileText && (id==="works"||id==="about"))window.profileText(archive,id)
  }

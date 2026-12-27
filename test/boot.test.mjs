@@ -23,8 +23,8 @@ const down=async()=>{throw new TypeError('offline')}
 
 test('백엔드가 멈춰도 화면 스크립트를 모두 불러온다',async()=>{
  const {loaded,window}=await boot({url:'https://x.test',fetch:down})
- assert.equal(loaded.length,13)
- for(const f of loaded)assert.ok(fs.existsSync(new URL('../public/'+f,import.meta.url)),f)
+ assert.equal(loaded.length,14)
+ for(const f of loaded)assert.ok(fs.existsSync(new URL('../public/'+f.split('?')[0],import.meta.url)),f)
  assert.equal(window.draft.getItem('studio-theme2'),null)
 })
 test('로그인하지 않으면 ?edit 로 편집할 수 없다',async()=>{

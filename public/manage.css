@@ -52,3 +52,70 @@ dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19p
 
 #bio .today{display:flex;flex-wrap:wrap;gap:5px 14px;font-variant-numeric:tabular-nums}
 #bio .today span{white-space:nowrap}
+
+/* Archive grids and compact list views */
+body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#addRight,#addArt){display:none!important}
+#collection:is(.page-works,.page-comic){display:block}
+.shelf{min-width:0;scroll-margin-top:24px}
+.shelf+.shelf{margin-top:48px}
+.shelf h2{margin:0 0 18px}
+.shelf .workFilters{margin:0 0 20px}
+.shelfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
+.personal .shelfGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.comics .shelfGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.archiveItem{min-width:0;overflow-wrap:anywhere}
+.archiveItem>button{display:block;width:100%}
+.archiveItem img,.archiveItem video{display:block;width:100%;object-fit:cover;border-radius:var(--radius,5px)}
+.comics img{aspect-ratio:128/182;object-fit:contain;background:white}
+.comics span,.personal span{font-size:13px}
+#collection .manage{gap:14px;margin:0}
+#collection .manage button{color:#696159;padding:6px 0}
+#collection .manage button:hover{color:var(--accent)}
+#collection :is(.publishHint,.addEntry){display:inline-block;font-size:12px;margin-bottom:16px}
+#collection .addEntry{margin-right:14px;color:var(--soft)}
+#collection .publishHint{float:none;color:#696159}
+#archive:has(.page-games,.page-note){width:min(100%,720px);margin-inline:auto}
+.games .shelfGrid{display:block}
+.games .play{height:auto;min-height:62px;padding:12px 0}
+.games .play small{margin-left:auto;white-space:nowrap}
+#collection .pagination,article .pagination{display:flex;gap:4px;justify-content:center;align-items:center;margin:26px 0 4px}
+#collection .pagination button,article .pagination button{display:block;text-align:center;width:auto;min-width:32px;padding:7px 5px;border:0;background:none;color:inherit;font:14px Arial}
+.pagination button:disabled{opacity:.35}
+#collection .pagination [aria-current],article .pagination [aria-current]{opacity:1;color:var(--accent);font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+#collection.page-note button{border:0;width:auto;padding:0;display:inline-block}
+#collection.page-note>button{font-size:13px;color:var(--soft);margin:0 18px 14px 0}
+#collection.page-note .manage button{padding:7px 0}
+#collection.page-note .pagination button{padding:7px 4px}
+.journalRow{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px dotted #bbb;min-height:64px}
+.journalText{flex:1;min-width:0;overflow-wrap:anywhere}
+.journalRow time{font-size:12px;color:#766f68}
+#collection .journalThumb img{width:64px;height:64px;margin:0;object-fit:cover;border-radius:var(--radius,5px)}
+.postTags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/1.5 Arial;color:var(--soft);overflow-wrap:anywhere}
+.postTags:not(:empty){margin-bottom:4px}
+#note .postTags{margin:0;max-width:32%;font-size:11px;flex-wrap:nowrap}
+#note .post time{white-space:nowrap}
+#guestForm .tagInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#guestForm :is(label,input,select,textarea){min-width:0;max-width:100%}
+#guestForm select{padding:8px}
+.chooseCover{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#guestForm .chooseCover button{padding:2px;background:none;color:inherit}
+#guestForm .chooseCover button[aria-pressed=true]{outline:2px solid var(--accent)}
+#guestForm .chooseCover img{display:block;width:46px;height:46px;object-fit:cover;margin:0}
+#guestForm #bioPreview{padding:0;text-align:left;outline:1px dotted #ccc}
+#copy,.page-about p{white-space:pre-line;overflow-wrap:anywhere}
+html:lang(fr) .free header nav{flex-wrap:wrap;gap:10px}
+@media(max-width:750px){
+ .shelfGrid,.personal .shelfGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+ .comics .shelfGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+ .journalRow{gap:10px}
+ #collection .journalThumb img{width:48px;height:48px}
+ .journalRow time{font-size:10px}
+ .official small{float:none;display:block;margin-bottom:4px}
+ #note .postTags{display:none}
+ html:lang(fr) .free header nav{font-size:11px;gap:6px}
+ html:lang(fr) #guest h2{flex-wrap:wrap;font-size:14px}
+}
+.longCopy h2{flex-wrap:wrap;white-space:normal}
+.longCopy h2 button{white-space:normal}
+#collection .manage{flex-wrap:wrap}
+#collection .shelf .publishHint{display:block;margin-top:-8px}

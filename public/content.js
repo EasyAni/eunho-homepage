@@ -12,15 +12,11 @@ const portraits=$('.portrait').style
 function redraw(){
  show(idx)
  if(location.hash==='#doodles')document.querySelectorAll('.drawing>button:first-child').forEach((b,j)=>{const i=editing?j:drawings()[j];b.firstElementChild.outerHTML=media(i,true)})
- works.forEach(([id],i)=>{
- const src=url('p'+id)||'assets/p'+id+'.png'
- $('#cards').children[i].querySelector('img').src=src
- })
+ window.catalog?.refresh()
  portraits.background=url('portrait')?'url("'+url('portrait')+'") center / cover':''
  for(const side of ['in','out'])root.setProperty('--'+side+'Image',url(side)?'url("'+url(side)+'")':'none')
 }
-const displayDetail=details
-details=function(i){displayDetail(i);$('.watch img').src=$('#cards').children[i].querySelector('img').src}
+window.slotUrl=url
 if(baked.cfg){
  Object.assign(cfg,baked.cfg);render();greet(baked.greeting)
  Object.entries(baked.theme).forEach(([k,v])=>document.body.style.setProperty(k,v))

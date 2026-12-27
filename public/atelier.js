@@ -1,22 +1,4 @@
 (()=>{
-let page=0,all=false
-expanded=true;gallery()
-const controls=[$('#backWork'),$('#pair'),$('#nextWork')]
-function turn(dir=0){
- page=(page+dir+3)%3
- Array.from($('#cards').children).forEach((a,i)=>a.hidden=!all&&Math.floor(i/2)!==page)
- controls.forEach(c=>c.hidden=all)
- $('#pair').textContent=(page+1)+' / 3'
- $('#more').textContent=all?'접기 −':($('nav a[href="#works"]')?.textContent==='Works'?'전체 보기 ＋':'전체 6편 ＋')
-}
-controls[0].onclick=()=>turn(-1);controls[2].onclick=()=>turn(1)
-$('#more').onclick=()=>{all=!all;turn()}
-turn()
-$('#comicList').onclick=()=>{
- panel('<h3>Comics</h3><button class="entry" id="openComic">은호호하하 <b>→</b></button>')
- $('#openComic').onclick=()=>read(0)
-}
-$('#gamesList').onclick=()=>panel('<h3>Games</h3>'+Array.from(document.querySelectorAll('#games a'),a=>a.outerHTML).join(''))
 const initial={density:33,dots:false,face:'Arial',stroke:0,symbol:'✳',width:80,x:10,y:15,ink:'#F75C40',tint:false,print:false,step:6}
 let prefs={...initial}
 try{Object.assign(prefs,JSON.parse(draft.getItem('eunho-atelier')))}catch{}

@@ -7,11 +7,6 @@ const works=[
 [3,'2026.08','코르티스 (CORTIS)','1주년 기념 영상','DcZpmBrhVLf'],
 [4,'2025.11','SOUSOU × 아윤채','홍보 영상','DReqK66km1k'],
 [5,'2026.02','소피의 마법일기','도플갱어 편','DVRMyJ_jyiK']].sort((a,b)=>b[1].localeCompare(a[1]))
-let expanded=false
-function gallery(){
-$('#cards').innerHTML=works.slice(0,expanded?works.length:(document.body.dataset.limit||4)).map(([id,date,name,title,key])=>'<a target="_blank" rel="noopener" href="'+(id<3?'https://www.youtube.com/watch?v='+key:'https://www.instagram.com/reel/'+key+'/')+'"><img src="assets/p'+id+'.png" alt="'+title+'"><small>'+date+'　↗</small><strong>'+name+'</strong><span>'+title+'</span></a>').join('')
-$('#more').textContent=expanded?'접기 −':'전체 6편 ＋'}
-gallery();$('#more').onclick=()=>{expanded=!expanded;gallery()}
 let idx={desk:0,garden:1,pop:2,line:0,free:2,round:1}[theme],timer
 function media(n,thumb=false){let [src,alt]=items[n];return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
 function tiles(arr){return arr.map(n=>'<button aria-label="'+items[n][1]+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
@@ -42,7 +37,13 @@ modal.onclose=()=>$('article').replaceChildren()
 $('#list').onclick=()=>panel('<h3>Doodle Index</h3><div class="tiles">'+tiles(drawings())+'</div>')
 document.addEventListener('click',e=>{let button=e.target.closest('[data-n]');if(button){show(+button.dataset.n);modal.close()}})
 function expandDrawing(i){
- panel(media(i))
+ const wrap=document.createElement('div')
+ wrap.innerHTML=media(i)
+ displayMedia(wrap.firstElementChild,items[i][1])
+}
+function displayMedia(node,name){
+ panel('')
+ $('article').append(node)
  const video=$('article>video')
  if(!video)return
  const player=document.createElement('div')
@@ -54,7 +55,7 @@ function expandDrawing(i){
  const sync=()=>{
   const label=video.paused?'재생':'일시정지'
   button.setAttribute('aria-label',label)
-  screen.setAttribute('aria-label',items[i][1]+' '+label)
+  screen.setAttribute('aria-label',name+' '+label)
   player.classList.toggle('paused',video.paused)
  }
  const toggle=()=>{
