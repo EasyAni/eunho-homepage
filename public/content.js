@@ -11,7 +11,7 @@ function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url(
 const portraits=$('.portrait').style
 function redraw(){
  show(idx)
- if(location.hash==='#doodles')document.querySelectorAll('.drawing>button:first-child').forEach((b,j)=>{const i=editing?j:drawings()[j];b.firstElementChild.outerHTML=media(i,true)})
+ if(location.hash==='#doodles')document.querySelectorAll('.drawing>button:first-child').forEach(b=>{b.firstElementChild.outerHTML=media(Number(b.dataset.slot),true)})
  window.catalog?.refresh()
  portraits.background=url('portrait')?'url("'+url('portrait')+'") center / cover':''
  for(const side of ['in','out'])root.setProperty('--'+side+'Image',url(side)?'url("'+url(side)+'")':'none')

@@ -5,7 +5,7 @@ greet()
 try{greet(draft.getItem('eunho-welcome'))}catch{}
 $('#edit').onclick=()=>{
 panel('<h3>인사말 수정</h3><input maxlength="60" aria-label="인사말"><p>'+draftNote+'</p><button id="save">저장</button>')
-const field=$('article input');field.value=greeting.textContent;field.select()
+const field=$('article input');field.value=draft.getItem('eunho-welcome')||defaultText;field.select()
 $('#save').onclick=()=>{greet(field.value.trim());try{draft.setItem('eunho-welcome',greeting.textContent)}catch{alert('저장할 수 없어 이 화면에서만 변경됩니다.')}modal.close()}
 field.onkeydown=e=>{if(e.key==='Enter')$('#save').click()}
 }

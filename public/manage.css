@@ -16,7 +16,10 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 .drawingHelp{grid-column:1/-1;line-height:1.6}
 .drawing{min-width:0}
 .drawing>button{width:100%}
-.drawing.removed>button{opacity:.35}
+.drawingTrash{grid-column:1/-1;border-top:1px dotted #cfc6ba;padding:18px 0 0}
+.drawingTrash summary{cursor:pointer;font-size:14px;color:#696159}
+.drawingTrash>div{margin-top:18px}
+.drawingTrash small{grid-column:1/-1}
 #collection .drawing .manage{justify-content:flex-start}
 #note .post time{margin-left:auto}
 #guestForm output{overflow-wrap:anywhere}

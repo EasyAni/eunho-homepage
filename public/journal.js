@@ -84,6 +84,7 @@ function dateLabel(el,post){
 function entry(post){
  const b=document.createElement('button')
  b.className='entry post'
+ authorText.bind(b,post)
  b.innerHTML='<span></span><time></time>'
  b.firstChild.textContent=post.title
  if(post!==intro&&meta(post).tags.length)b.prepend(tagLine(post,false))
@@ -105,6 +106,7 @@ async function reload(){
 function open(post){
  panel('<div class="post"><h3></h3><time></time><div class="body"></div></div>')
  const [title,time,body]=$('article .post').children
+ authorText.bind(body.parentElement,post)
  title.textContent=post.title;body.replaceChildren(...clean(post.body).childNodes)
  dateLabel(time,post)
  if(post!==intro)time.before(tagLine(post,false))
@@ -148,6 +150,7 @@ function editor(post){
 <div class="chooseCover"></div><small>사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
+ form.querySelector('small').append(' 저장 시 영어·일본어·프랑스어로 자동 번역합니다. 처음에는 언어팩 다운로드로 시간이 걸릴 수 있어요.')
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
  const initial=meta(post)
@@ -224,8 +227,18 @@ function editor(post){
  form.onsubmit=async e=>{
   e.preventDefault()
   if(!area.textContent.trim()&&!area.querySelector('img')){status.textContent='본문을 써 주세요.';area.focus();return}
-  save.disabled=true;status.textContent='저장하는 중…';area.contentEditable=false
+  if(save.disabled)return
+  save.disabled=true;status.textContent='자동 번역 및 저장 중…';area.contentEditable=false
+  form.inert=true
   try{
+   const title=form.heading.value.trim()
+   const walker=document.createTreeWalker(clean(area.innerHTML),NodeFilter.SHOW_TEXT)
+   const texts=[title,...inputs.map(el=>el.value.trim().replace(/^#+/,''))]
+   while(walker.nextNode())texts.push(walker.currentNode.data)
+   const {data,missing}=await authorText.prepare(texts,authorText.unpack(post?.body))
+   if(!form.isConnected||!modal.open)return
+   if(missing.length&&!confirm(missing.join(', ')+' 번역을 완료하지 못했습니다. 원문으로 저장할까요? PC Chrome에서 다시 수정·저장하면 재시도합니다.'))return
+   status.textContent='저장하는 중…'
    for(const img of area.querySelectorAll('img')){
     const src=img.getAttribute('src'),blob=photos.get(src)
     if(!blob)continue
@@ -236,8 +249,11 @@ function editor(post){
    const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'')).filter(Boolean))]
    const cover=selected===null?-1:Math.max(0,imagesInPost().indexOf(selected))
    const prefix=!tags.length&&!cover&&post!==intro?'':'<!--journal:'+cover+':'+tags.map(t=>'t'+hex(t)+':').join('')+'-->'
-   const body=prefix+clean(area.innerHTML).innerHTML
+   let body=prefix+clean(area.innerHTML).innerHTML
    if(body.length>20000){status.textContent='글이 너무 깁니다. 둘로 나눠 주세요.';return}
+   const translated=authorText.pack(body,data)
+   if(translated.length<=20000)body=translated
+   else if(!confirm('번역까지 넣으면 글자 수 제한을 넘어요. 원문만 저장할까요?'))return
    if(post&&post===intro){
     saveIntro({...post,title:form.heading.value.trim(),body})
     drafts.delete(post.id);return
@@ -247,7 +263,7 @@ function editor(post){
    await reload()
    if(post)await sweep(post.body).catch(console.warn)
   }catch(e){console.warn(e);status.textContent='저장하지 못했습니다. 다시 시도해 주세요.'}
-  finally{save.disabled=false;area.contentEditable=true}
+  finally{form.inert=false;save.disabled=false;area.contentEditable=true}
  }
  return form
 }
@@ -273,6 +289,7 @@ async function loadPage(n,tag,first=false){
   if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
   for(const post of batch){
    const card=element('div',null,'journalRow post'),content=element('div',null,'journalText')
+   authorText.bind(card,post)
    const img=clean(post.body).querySelectorAll('img')[meta(post).cover]
    if(img){
     const thumb=action('',()=>open(post));thumb.className='journalThumb';img.loading='lazy';thumb.append(img);card.append(thumb)

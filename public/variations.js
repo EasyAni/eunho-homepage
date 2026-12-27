@@ -27,22 +27,26 @@ function route(){
  }else if(id==='comic'){
  catalog.comics(list)
  }else if(id==='doodles'){
+ const trash=element('details',null,'drawingTrash'),bin=element('div',null,'page-doodles')
  if(editing){
   const help=document.createElement('small')
   help.className='drawingHelp'
-  help.textContent='변경 후 하단 에딧에서 게시해 주세요. 삭제한 그림은 여기서 복원할 수 있어요.'
+  help.textContent='변경 후 하단 에딧에서 게시해 주세요. 삭제한 그림은 아래 휴지통에서 복원할 수 있어요.'
+  trash.append(element('summary','휴지통 ('+removedDrawings.size+')'),bin)
+  if(!removedDrawings.size)bin.append(element('small','휴지통이 비어 있어요.'))
   list.append(help)
  }
  for(const i of (editing?items.map((_,i)=>i):drawings())){
   const tile=document.createElement('div'),preview=document.createElement('button')
   tile.className='drawing'
   const deleted=removedDrawings.has(i)
+  preview.dataset.slot=i
   preview.innerHTML=media(i,true)+'<span>'+items[i][1]+'</span>'
   preview.onclick=()=>expandDrawing(i)
   tile.append(preview)
-  list.append(tile)
+  if(deleted)bin.append(tile)
+  else list.append(tile)
   if(!editing)continue
-  tile.classList.toggle('removed',deleted)
   const actions=document.createElement('div')
   actions.className='manage'
   const replace=document.createElement('button')
@@ -58,12 +62,15 @@ function route(){
    if(deleted)removedDrawings.delete(i);else removedDrawings.add(i)
    show(idx)
    const y=scrollY
-   route();window.scrollTo(0,y)
+   route()
+   if(deleted&&next.size)archive.querySelector('.drawingTrash').open=true
+   window.scrollTo(0,y)
   }
   if(!deleted)actions.append(replace)
   actions.append(toggle)
   tile.append(actions)
  }
+ if(editing)list.append(trash)
  }else if(id==='note'){
  journal(list)
 

@@ -167,6 +167,10 @@ async function loadPublished(){
 }
 const draftKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith(DRAFT))
 async function publish(){
+ const snapshotSettings=()=>Object.fromEntries(draftKeys().map(k=>[k.slice(DRAFT.length),localStorage.getItem(k)]))
+ const settings=snapshotSettings()
+ const {data:translations,missing}=await authorText.prepareSite(settings)
+ if(JSON.stringify(settings)!==JSON.stringify(snapshotSettings()))throw Error('번역 중 초안이 바뀌었습니다. 다시 게시해 주세요.')
  const files={},old=site.data.files||{}
  const catalog=draft.getItem('archive-v1')||''
  for(const [k,blob] of Object.entries(await readFiles())){
@@ -176,12 +180,13 @@ async function publish(){
   if(!Object.values(old).includes(path)&&!Object.values(files).includes(path))await call('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true'}})
   files[k]=path
  }
- const settings=Object.fromEntries(draftKeys().map(k=>[k.slice(DRAFT.length),localStorage.getItem(k)]))
- const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{settings,files}}})
+ const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{settings,files,translations}}})
  if(!rows.length)throw new Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
  site=rows[0];localStorage.setItem(BASE,site.version)
+ authorText.update(translations)
  const unused=Object.values(old).filter(p=>!Object.values(files).includes(p))
  if(unused.length)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused}}).catch(console.warn)
+ return missing
 }
 
 let admin=false,posts=[]
@@ -210,15 +215,15 @@ const published=site.data.settings||{}
 window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
-window.backend=url?{call,posts,fileUrl}:null
+window.backend=url?{call,posts,fileUrl,translations:site.data.translations}:null
 if(url&&!admin){
  const pick=name=>Object.fromEntries(Object.entries(site.data.files||{}).filter(([k])=>k.startsWith(name+'/')).map(([k,p])=>[k.slice(name.length+1),fileUrl(p)]))
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-for(const name of ['studio','blog','orange','atelier','content','catalog','notes','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
+for(const name of ['studio','blog','orange','atelier','content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=drawing1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=translate1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false
@@ -259,7 +264,10 @@ if(admin){
   try{status.textContent=await work()||''}catch(e){console.warn(e);status.textContent='실패했습니다: '+e.message}
   button.disabled=false
  }
- run(send,'게시하는 중…',async()=>{await publish();return '게시했습니다. 모든 방문자에게 보입니다.'})
+ run(send,'자동 번역 및 게시 중…',async()=>{
+  const missing=await publish()
+  return missing.length?'게시 완료. 일부 번역 누락 ('+missing.join(', ')+'). PC Chrome에서 다시 게시해 주세요.':'게시했습니다. 모든 방문자에게 보입니다.'
+ })
  run(revert,'',async()=>{if(confirm('게시하지 않은 수정 내용을 모두 버릴까요?')){await loadPublished();location.reload()}})
  run(out,'',async()=>{await call('/auth/v1/logout?scope=local',{method:'POST'}).catch(console.warn);localStorage.removeItem(SESSION);location.href=location.pathname})
 }else{

@@ -73,7 +73,10 @@ $('#write').onclick=()=>{
  pick.value=document.documentElement.lang||'ko'
  function load(){area.value=values[pick.value]??window.bioText(pick.value,values.ko,{});preview.textContent=area.value}
  pick.onchange=load;load()
- area.oninput=()=>{values[pick.value]=area.value;preview.textContent=area.value}
+ area.oninput=()=>{
+  if(pick.value==='ko'&&values.ko!==area.value)for(const code of ['en','ja','fr'])delete values[code]
+  values[pick.value]=area.value;preview.textContent=area.value
+ }
  form.querySelector('small:last-of-type').textContent=draftNote
  form.onsubmit=e=>{e.preventDefault();const {ko,...translations}=values;cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()}
 }
