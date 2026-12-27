@@ -117,6 +117,7 @@ credits.forEach((c,i)=>rows.push([c[1],...desc[i],descFR[i]]))
 rows.push(['비밀번호 변경','Change password','パスワード変更','Modifier le mot de passe'],['로그아웃','Sign out','ログアウト','Déconnexion'],['소개 수정','Edit bio','紹介を編集','Modifier la présentation'],['＋ 공식 작업 추가','＋ Add commission','＋ 依頼作品を追加','＋ Ajouter une commande'],['＋ 개인 작업 추가','＋ Add personal work','＋ 自主制作を追加','＋ Ajouter une création'],['＋ 게임 추가','＋ Add game','＋ ゲームを追加','＋ Ajouter un jeu'],['＋ 만화 추가','＋ Add comic','＋ マンガを追加','＋ Ajouter une BD'],['초안으로 저장됩니다. 게시해야 방문자에게 보입니다.','Saved as a draft. Publish to make it visible.','下書きです。公開すると表示されます。','Brouillon. Publiez pour le rendre visible.'])
 rows.push(['작업기','Process','制作記録','Atelier'],['다이어리','Diary','日記','Carnet'],['콘텐츠','Content','コンテンツ','Contenu'],['영상 보기 ↗','Watch ↗','視聴 ↗','Voir ↗'])
 window.bioText=(code,src=cfg.bio,custom=cfg.translatedBio)=>code==='ko'?src:custom?.[code]||rows.find(r=>r[0]===src)?.[langs.indexOf(code)]||src
+rows.push(['언젠가 공개할지도..?','Maybe someday…?','いつか公開するかも…？','Peut-être un jour… ?'],['출시해 ✓','Release it ✓','公開して ✓','Publie-le ✓'],['출시해','Release it','公開して','Publie-le'],['잠시 후 다시 눌러 주세요.','Please try again shortly.','少し待ってからもう一度お試しください。','Réessayez dans un instant.'])
 const langs=['ko','en','ja','fr'],original=new WeakMap()
 const preferred=navigator.languages?.length?navigator.languages:[navigator.language||'ko']
 let lang=preferred.map(tag=>tag.toLowerCase().split('-')[0]).find(code=>langs.includes(code))||'en'

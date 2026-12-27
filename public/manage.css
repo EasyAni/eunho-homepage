@@ -119,3 +119,10 @@ html:lang(fr) .free header nav{flex-wrap:wrap;gap:10px}
 .longCopy h2 button{white-space:normal}
 #collection .manage{flex-wrap:wrap}
 #collection .shelf .publishHint{display:block;margin-top:-8px}
+
+#collection .releaseBox{width:min(100%,288px);background:#f0efeb;color:#333;padding:18px 20px;border:1px solid #deddd9;border-radius:6px;text-align:center}
+.releaseBox strong{display:block;border-bottom:1px dotted #b9b9b6;padding-bottom:10px;text-align:left;font:bold 16px Arial}
+.releaseBox p{font-size:14px;margin:19px 0 14px}
+#collection #release{min-width:104px;min-height:36px;padding:6px 14px;border-radius:4px;background:var(--accent);color:var(--contrast,white);font-size:14px;text-align:center}
+#collection #release:disabled{opacity:1;background:#dadad6;color:#555;cursor:default}
+#votes{display:block;margin-top:8px;font:13px/1.4 Arial;color:#53504d}

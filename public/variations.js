@@ -77,7 +77,7 @@ function route(){
  list.innerHTML=pages.about
  list.prepend($('.portrait').cloneNode())
  const p=document.createElement('p');p.dataset.bio="";p.textContent=cfg.bio;list.querySelector('p').replaceWith(p)
- }else list.innerHTML=pages.tool
+ }else releasePanel(list)
  if(window.profileText && (id==="works"||id==="about"))window.profileText(archive,id)
  }
  window.scrollTo(0,0)
