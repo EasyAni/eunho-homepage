@@ -26,6 +26,8 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 #collection .manage button,.manage button,.removeGuest{width:auto;border:0;padding:8px 2px;font-size:12px}
 .removeGuest{margin-left:10px}
 .drawingHelp{grid-column:1/-1;line-height:1.6}
+.drawingPublish{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.drawingPublish button{background:var(--accent);color:var(--contrast,white);border-radius:4px;padding:8px 10px;font-size:13px}
 .drawing{min-width:0}
 .drawing>button{width:100%}
 .doodleTitle{display:flex;align-items:center;gap:3px;overflow-wrap:anywhere}
@@ -210,3 +212,19 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 #collection .official .archiveItem:has(.manage) span{grid-column:1;overflow-wrap:anywhere}
 #collection .official .archiveItem:has(.manage) .manage{align-self:start}
 @media(max-width:750px){#collection .official .archiveItem:has(.manage) span{grid-column:1/-1}}
+@media(max-width:800px){
+ .free .bottom :is(#guest,#comic) h2{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(13px,3.7vw,16px);height:auto;gap:4px;padding:0;margin-bottom:8px}
+ .free .bottom :is(#guest,#comic) h2:before{font-size:14px;margin:0}
+ .free .bottom :is(#guest,#comic) h2 i{display:block;flex:1 1 0;min-width:0;height:2px;margin:0}
+ .free .bottom :is(#guest,#comic) h2 button{font:11px Arial,sans-serif;min-height:32px;min-width:20px;flex:none}
+ .free .bottom #comic h2 :is(#prevBook,#nextBook){font-size:14px}
+}
+@media(max-width:460px){
+ .free .bottom :is(#guest,#comic) h2 button span{display:none}
+ .free .bottom :is(#guest,#comic) h2{gap:3px}
+ html:not(:lang(ko)) .free .bottom #guest h2:before{display:none}
+}
+@media(max-width:360px){
+ .free .bottom :is(#guest,#comic) h2:before{display:none}
+ .free .bottom :is(#guest,#comic) h2{font-size:12px;gap:2px}
+}

@@ -37,6 +37,7 @@ Doodle Index|Doodle Index|落書き一覧|Croquis
 ▦ 전체 보기|▦ View all|▦ 一覧|▦ Tout voir
 ☰ 목록|☰ List|☰ 一覧|☰ Liste
 ＋ 입력|＋ Write|＋ 書く|＋ Écrire
+입력|Write|書く|Écrire
 전체 6편 ＋|All 6 ＋|全6作 ＋|Les 6 ＋
 접기 −|Less −|閉じる −|Réduire −
 홈페이지에 온 걸 환영합니다..|Welcome to my homepage..|ホームページへようこそ..|Bienvenue sur mon site..

@@ -31,7 +31,22 @@ function route(){
  if(editing){
   const help=document.createElement('small')
   help.className='drawingHelp'
-  help.textContent='변경 후 하단 에딧에서 게시해 주세요. 삭제한 그림은 아래 휴지통에서 복원할 수 있어요.'
+  help.textContent='그림 교체는 하단 에딧에서 게시해 주세요. 삭제한 그림은 휴지통에서 복원할 수 있어요.'
+  if(window.doodlePublish?.pending()){
+   const status=element('output','아직 이 기기에만 저장된 변경이 있어요.')
+   const send=action('제목·삭제 내역 게시',async()=>{
+    send.disabled=true
+    status.textContent='게시 중…'
+    try{
+     await doodlePublish.save()
+     status.textContent='게시 완료 · 다른 기기에서 새로고침하면 보입니다.'
+     send.hidden=true
+    }catch(err){status.textContent=err.message;send.disabled=false}
+   })
+   const bar=element('div',null,'drawingPublish')
+   bar.append(send,status)
+   help.prepend(bar)
+  }
   trash.append(element('summary','휴지통 ('+removedDrawings.size+')'),bin)
   if(!removedDrawings.size)bin.append(element('small','휴지통이 비어 있어요.'))
   list.append(help)

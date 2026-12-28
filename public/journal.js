@@ -178,7 +178,7 @@ function editor(post){
 <div class="chooseCover"></div><small>사진·GIF·MP4는 자동 압축됩니다. 첨부당 최대 20MB까지 저장할 수 있어요. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
- form.querySelector('small').append(' 저장 시 영어·일본어·프랑스어로 자동 번역합니다. 처음에는 언어팩 다운로드로 시간이 걸릴 수 있어요.')
+ form.querySelector('small').append(' 원문을 먼저 저장하고 이 탭에서 자동 번역을 이어갑니다.')
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
  const initial=meta(post)
@@ -266,17 +266,15 @@ function editor(post){
   e.preventDefault()
   if(!area.textContent.trim()&&!area.querySelector('img,video')){status.textContent='본문을 써 주세요.';area.focus();return}
   if(save.disabled)return
-  save.disabled=true;status.textContent='자동 번역 및 저장 중…';area.contentEditable=false
+  save.disabled=true;status.textContent='저장하는 중…';area.contentEditable=false
   form.inert=true
   try{
    const title=form.heading.value.trim()
    const walker=document.createTreeWalker(clean(area.innerHTML),NodeFilter.SHOW_TEXT)
    const texts=[title,...inputs.map(el=>el.value.trim().replace(/^#+/,''))]
    while(walker.nextNode())texts.push(walker.currentNode.data)
-   const {data,missing}=await authorText.prepare(texts,authorText.unpack(post?.body))
-   if(!form.isConnected||!modal.open)return
-   if(missing.length&&!confirm(missing.join(', ')+' 번역을 완료하지 못했습니다. 원문으로 저장할까요? PC Chrome에서 다시 수정·저장하면 재시도합니다.'))return
-   status.textContent='저장하는 중…'
+   const previous=authorText.unpack(post?.body)
+   const translation=authorText.prepare(texts,previous).catch(()=>null)
    for(const img of area.querySelectorAll('img,video')){
     const src=img.getAttribute('src'),blob=photos.get(src)
     if(!blob)continue
@@ -289,21 +287,51 @@ function editor(post){
    const prefix=!tags.length&&!cover&&post!==intro?'':'<!--journal:'+cover+':'+tags.map(t=>'t'+hex(t)+':').join('')+'-->'
    let body=prefix+clean(area.innerHTML).innerHTML
    if(body.length>20000){status.textContent='글이 너무 깁니다. 둘로 나눠 주세요.';return}
-   const translated=authorText.pack(body,data)
-   if(translated.length<=20000)body=translated
-   else if(!confirm('번역까지 넣으면 글자 수 제한을 넘어요. 원문만 저장할까요?'))return
+   const original=body
+   const marker='<!--revision:'+crypto.randomUUID()+'-->'
+   if(body.length+marker.length<=20000)body+=marker
+   const reusable=Object.fromEntries(texts.map(t=>t.trim()).filter(t=>Object.hasOwn(previous,t)).map(t=>[t,previous[t]]))
+   const cached=authorText.pack(body,reusable)
+   if(cached.length<=20000)body=cached
    if(post&&post===intro){
-    saveIntro({...post,title:form.heading.value.trim(),body})
+    saveIntro({...post,title,body})
+    translation.then(result=>{
+     if(!result||intro?.body!==body||intro.title!==title)return
+     const next=authorText.pack(original,result.data)
+     if(next.length<=20000){
+      draft.setItem(sampleKey,JSON.stringify({...intro,body:next}))
+      intro.body=next
+     }
+    }).catch(console.warn)
     drafts.delete(post.id);return
    }
-   await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',body:{title:form.heading.value.trim(),body}})
+   const [saved]=await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',headers:{Prefer:'return=representation'},body:{title,body}})
+   if(!saved)throw Error('저장할 글을 찾지 못했습니다.')
+   if(body.includes(marker))finishTranslation(saved,original,marker,translation).catch(console.warn)
    drafts.delete(post?.id)
-   await reload()
+   modal.close()
+   try{await reload()}catch{alert('저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 새로고침해 주세요.')}
    if(post)await sweep(post.body).catch(console.warn)
   }catch(e){console.warn(e);status.textContent='저장하지 못했습니다. 다시 시도해 주세요.'}
   finally{form.inert=false;save.disabled=false;area.contentEditable=true}
  }
  return form
+}
+async function finishTranslation(saved,original,marker,translation){
+ const result=await translation
+ if(!result)return
+ const body=authorText.pack(original,result.data)
+ if(body.length>20000)return
+ // Only update the exact revision that requested this translation.
+ const path=API+'?id=eq.'+saved.id+'&body=like.*'+encodeURIComponent(marker)+'*'
+ const rows=await backend.call(path,{method:'PATCH',headers:{Prefer:'return=representation'},body:{body}})
+ if(!rows.length)return
+ const item=posts.find(p=>p.id===saved.id&&p.body===saved.body)
+ if(item)item.body=body
+ if(!modal.open&&document.documentElement.lang!=='ko'){
+  home()
+  if(location.hash.split('?')[0]==='#note/'+saved.id)refreshRoute(false)
+ }
 }
 function fetchRows(n,tag){
  return backend.call(API+'?select=*&order=id.desc&limit='+SIZE+'&offset='+n*SIZE+(tag?'&body=like.*:t'+hex(tag)+':*':''),{headers:{Prefer:'count=exact'}})

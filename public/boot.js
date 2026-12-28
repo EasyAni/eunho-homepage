@@ -112,7 +112,7 @@ async function call(path,{method='GET',body,headers,timeout=60000}={}){
   if(session.expires<Date.now()+60000)await (refreshing??=grant('refresh_token',{refresh_token:session.refresh_token}).finally(()=>refreshing=null))
   h.Authorization='Bearer '+session.access_token
  }
- return send(path,{method,headers:h,body,signal:AbortSignal.timeout(timeout)})
+ return send(path,{method,headers:h,body,cache:'no-store',signal:AbortSignal.timeout(timeout)})
 }
 async function send(path,{body,...options}){
  if(body&&!(body instanceof Blob)){options.headers['Content-Type']='application/json';body=JSON.stringify(body)}
@@ -197,7 +197,7 @@ if(url){
  }catch(e){console.warn(e);problem='로그인을 확인하지 못했습니다. 다시 시도해 주세요.'}
  if(!admin)session=null
  // 백엔드가 느리거나 멈춰 있어도 기본 화면은 떠야 한다
- const timeout=admin?15000:4000
+ const timeout=admin?15000:8000
  const [s,p]=await Promise.allSettled([call(SITE,{timeout}),call(POSTS,{timeout,headers:{Prefer:'count=exact'}})])
  if(p.status==='fulfilled')posts=p.value
  if(s.value?.[0])site=s.value[0]
@@ -216,6 +216,23 @@ window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
 window.backend=url?{call,posts,fileUrl,translations:site.data.translations}:null
+if(admin){
+ const keys=['doodleTitles','removedDrawings']
+ const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
+ window.doodlePublish={
+  pending:()=>changes().length>0,
+  async save(){
+   const changed=changes()
+   if(!changed.length)return
+   const settings={...site.data.settings}
+   for(const key of changed)settings[key]=draft.getItem(key)
+   const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings}}})
+   if(!rows.length)throw Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
+   site=rows[0]
+   localStorage.setItem(BASE,site.version)
+  }
+ }
+}
 if(url&&!admin){
  const pick=name=>Object.fromEntries(Object.entries(site.data.files||{}).filter(([k])=>k.startsWith(name+'/')).map(([k,p])=>[k.slice(name.length+1),fileUrl(p)]))
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
@@ -223,7 +240,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=profile1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=doodlesync1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false
