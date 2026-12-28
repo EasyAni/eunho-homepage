@@ -310,7 +310,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=comments1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v='+(name==='atelier'?'dots1':'comments1');s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

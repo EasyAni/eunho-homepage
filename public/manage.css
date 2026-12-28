@@ -249,11 +249,12 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 @media(max-width:460px){
  .free .bottom :is(#guest,#comic,#games) h2 button span{display:none}
  .free .bottom :is(#guest,#comic,#games) h2{gap:3px}
- html:not(:lang(ko)) .free .bottom #guest h2:before{display:none}
+ .free .bottom #listGuest{margin-left:4px}
 }
 @media(max-width:360px){
- .free .bottom :is(#guest,#comic,#games) h2:before{display:none}
  .free .bottom :is(#guest,#comic,#games) h2{font-size:12px;gap:2px}
+ html:lang(ja) .free .bottom #guest h2{letter-spacing:-.75px;gap:1px}
+ html:lang(ja) .free .bottom #listGuest{margin-left:0}
 }
 .journalBelow,.gameDetail+.shelf{margin-top:48px}
 .journalBelow>div>button{font-size:13px;color:var(--soft);margin:0 18px 14px 0}
@@ -309,7 +310,14 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 @media(max-width:800px){
  .free .bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px;align-items:start}
  .free .bottom .rightSide{display:contents}
- .free .bottom #guest{grid-column:1/-1;grid-row:1;margin-bottom:0}
+ .free .bottom #guest{grid-column:2;grid-row:1;margin-bottom:0;min-width:0}
+ .free .bottom #space{grid-column:1;grid-row:1;min-height:0}
+ .free .bottom #latest{min-height:0;padding:0;font-size:12px}
+ .free .bottom #latest .guestRow{padding:6px 0 10px}
+ .free .bottom #latest strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .free .bottom #latest time{display:block;clear:both;font-size:10px;padding-top:2px}
+ .free .bottom #latest .guestThumb{margin-left:7px}
+ .free .bottom #latest p{margin:5px 0}
  .free .bottom #comic{grid-column:1;grid-row:2}
  .free .bottom #games{grid-column:2;grid-row:2;min-width:0}
  .free .bottom #comic h2{margin-inline:auto}

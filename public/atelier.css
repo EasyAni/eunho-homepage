@@ -24,7 +24,7 @@ footer{padding-top:26px}
 #palette select{max-width:100%}
 .free .logo{font-family:var(--face,Arial);font-weight:var(--weight,700);-webkit-text-stroke:var(--stroke,0) currentColor}
 .free .logo span{ -webkit-text-stroke:0}
-.free h2:before{content:var(--symbol,'✳')}
+.free h2:before{content:var(--symbol,'•')}
 @media(max-width:800px){#bio .portrait{width:112px}#bio #copy{width:112px}.free .bottom{grid-template-columns:1fr 1fr;gap:20px}#space{grid-column:1/-1;order:3}#space:has(canvas[hidden]):has(button[hidden]){display:none}.free #cards{gap:14px}#works h2{gap:6px}.free .bottom #read strong{font-size:15px}.free #games h2{gap:8px}#gamesList{font-size:11px}}
 @media(max-width:500px){#bio{display:grid;grid-template-columns:1fr 1fr;align-items:center}#bio h2{grid-column:1/-1}.free #cards a{font-size:12px}.free #cards span{overflow-wrap:anywhere}#works h2{font-size:17px}.free .bottom #read .panel{max-width:100%}#games .play{gap:4px}#games .play small{font-size:0}#games .play small:after{content:'↗';font-size:11px}}
 #language{background:#ffe37b;color:#342f21;border-radius:9px;font:400 15px/.95 Jua,Arial;text-align:center;letter-spacing:.5px;padding:7px 6px 5px;min-width:49px;anchor-name:--language}

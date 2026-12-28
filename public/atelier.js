@@ -1,7 +1,9 @@
 (()=>{
-const initial={density:33,dots:false,face:'Arial',stroke:0,symbol:'✳',width:80,x:10,y:15,ink:'#F75C40',tint:false,print:false,step:6}
+const initial={density:33,dots:false,face:'Arial',stroke:0,symbol:'•',width:80,x:10,y:15,ink:'#F75C40',tint:false,print:false,step:6}
 let prefs={...initial}
 try{Object.assign(prefs,JSON.parse(draft.getItem('eunho-atelier')))}catch{}
+// Only migrate the previous default. Explicit choices in the editor take precedence.
+if(prefs.symbol==='✳'&&!prefs.symbolChosen)prefs.symbol=initial.symbol
 const layer=document.createElement('div');layer.className='artLayer';document.body.prepend(layer)
 const slots=[$('#sticker'),document.createElement('canvas')]
 const adds=[$('#addArt'),$('#addRight')]
@@ -10,12 +12,23 @@ const originals=[null,null]
 let current=0,db
 let positions=[{width:prefs.width/3,x:4+prefs.x/3,y:61+prefs.y/4},{width:24,x:71,y:40}]
 try{positions=JSON.parse(draft.getItem('art-positions'))||positions}catch{}
+const mobile=matchMedia('(max-width:800px)'),guest=$('#guest'),comic=$('#comic')
 slots.forEach((c,i)=>{layer.append(c);c.hidden=true;adds[i].hidden=!editing})
 function place(){
  slots.forEach((c,i)=>{
  const p=positions[i]
- c.style.width=p.width+'%'
  c.style.opacity=(p.opacity??100)/100
+ // On phones the first decoration has its own space beside Guestbook.
+ // Keep the author's desktop position untouched.
+ if(i===0&&mobile.matches&&!c.hidden&&guest.offsetWidth&&comic.offsetWidth&&!layer.classList.contains('editing')){
+  const frame=layer.getBoundingClientRect(),column=comic.getBoundingClientRect(),row=guest.getBoundingClientRect()
+  const width=Math.min(p.width*frame.width/100,column.width,(row.height-12)*c.width/c.height)
+  c.style.width=width+'px'
+  c.style.left=column.left-frame.left+(column.width-width)/2+'px'
+  c.style.top=row.top-frame.top+(row.height-width*c.height/c.width)/2+'px'
+  return
+ }
+ c.style.width=p.width+'%'
  c.style.left=Math.min(100-p.width,Math.max(0,p.x))+'%'
  c.style.top=Math.max(0,Math.min(p.y,100-100*c.offsetHeight/layer.offsetHeight))+'%'
  })
@@ -64,7 +77,9 @@ else{const req=indexedDB.open('eunho-stickers',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('images')
 req.onsuccess=()=>{db=req.result;keys.forEach((key,i)=>{const r=db.transaction('images').objectStore('images').get(key);r.onsuccess=()=>loadArt(r.result,i)})}}
 apply()
-new ResizeObserver(place).observe(layer)
+const layoutObserver=new ResizeObserver(place)
+for(const target of [layer,guest,comic])layoutObserver.observe(target)
+mobile.addEventListener('change',place)
 if(!editing)return
 const form=palette
 form.hidePopover();form.popover='manual'
@@ -111,6 +126,7 @@ sync()
 tools.oninput=e=>{
  const el=e.target,k=el.dataset.p
  if(!k)return
+ if(k==='symbol')prefs.symbolChosen=true
  const dest=el.closest("details")?positions[current]:prefs
  dest[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value
  if(k==='opacity'){$('#artAlpha').value=dest.opacity+'%';place();return}
@@ -126,7 +142,7 @@ function put(file){
 $('#pngFile').onchange=e=>{const f=e.target.files[0];if(f&&f.type==='image/png'){put(f);tools.querySelector('details').open=true;slots[current].classList.add('selected')}}
 const options=tools.querySelector('details')
 function choose(i){current=i;$('#slot').selectedIndex=i;slots.forEach((c,j)=>c.classList.toggle('selected',i===j));sync()}
-function toggle(){layer.classList.toggle('editing',options.open&&form.matches(':popover-open'))}
+function toggle(){layer.classList.toggle('editing',options.open&&form.matches(':popover-open'));place()}
 form.addEventListener('toggle',toggle);options.ontoggle=toggle
 $('#slot').onchange=e=>choose(e.target.selectedIndex)
 choose(0)
