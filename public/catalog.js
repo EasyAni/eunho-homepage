@@ -31,12 +31,14 @@ function confirmDelete(name){
 }
 window.catalog=(()=>{
  const key='archive-v1'
- const data=JSON.parse(draft.getItem(key)||'null')||{
+ const uploads=JSON.parse(draft.getItem(key)||'null')||{
   official:works.map(([id,date,name,title,code])=>({name,title,date,role:credits[id][0],description:credits[id][1],cover:'p'+id,link:id<3?'https://www.youtube.com/watch?v='+code:'https://www.instagram.com/reel/'+code+'/'})),
   personal:['doodle','849a0f90','bc1032ec','81678005','e46b87f5','dcb2e73e','3833612f'].map(k=>({slot:items.findIndex(d=>d[0]===k)})),
   games:Array.from(document.querySelectorAll('#games a'),a=>({name:a.childNodes[1].textContent,link:a.href})),
   comics:[['버터, 플라이',3,7],['타임 전자렌지',10,4]].map(([name,n,count])=>({name,pages:Array.from({length:count},(_,i)=>'read-'+String(n+i).padStart(2,'0'))}))
  }
+ // A custom archive order must not change the newest upload on the home page.
+ const data={...uploads}
  const temp=new Map()
  const source=k=>temp.get(k)||slotUrl(k)||(/^p\d+$|^read-\d+$/.test(k)?'assets/'+k+'.png':'')
  function personalMedia(r,thumb){
@@ -65,16 +67,17 @@ window.catalog=(()=>{
  }
  const pagesByType={},labels={official:'공식 작업',personal:'개인 작업',games:'게임',comics:'만화'}
  const nameOf=r=>r.name||items[r.slot]?.[1]||''
- let filter='All',pair=0,book=0,pg=0
+ let filter='All',pair=0,pg=0
  function commit(type,old,next){
-  const rows=data[type].slice()
+  const rows=uploads[type].slice()
   if(old)rows.splice(rows.indexOf(old),1,...(next?[next]:[]))
   else rows.unshift(next)
-  draft.setItem(key,JSON.stringify({...data,[type]:rows}))
-  data[type]=rows
+  draft.setItem(key,JSON.stringify({...uploads,[type]:rows}))
+  uploads[type]=data[type]=rows
+  sortSection(type)
   if(type==='comics'&&!next&&location.hash.split('?')[0]===comicHash(old))history.replaceState(null,'','#comic')
   if(type==='games'&&!next&&location.hash==='#games/'+gameId(old))history.replaceState(null,'','#games')
-  if(!old){pagesByType[type]=0;filter='All';pair=book=0}
+  if(!old){pagesByType[type]=0;filter='All';pair=0}
   if(modal.open)modal.close()
   refresh()
  }
@@ -373,14 +376,13 @@ window.catalog=(()=>{
   }
   section(list,'games',8,r?'목록':'')
  }
- function select(n){
-  const books=data.comics
-  $('#read').hidden=!books.length
-  for(const id of ['#prevBook','#nextBook'])$(id).disabled=books.length<2
-  if(!books.length)return
-  book=(n+books.length)%books.length
-  const r=books[book]
-  $('#read img').replaceWith(image(r.cover||r.pages[0]));$('#read strong').textContent=r.name
+ function latestComic(){
+  const r=uploads.comics[0],read=$('#read')
+  read.hidden=!r
+  read.onclick=r?()=>{location.hash=comicHash(r)}:null
+  if(!r)return
+  read.querySelector('img').replaceWith(image(r.cover||r.pages[0]))
+  read.querySelector('strong').textContent=r.name
  }
  const comicHash=r=>'#comic/'+encodeURIComponent(orderKey('comics',r))
  function comicPage(list){
@@ -462,8 +464,6 @@ window.catalog=(()=>{
   const btn=dir&&$('.comicPager button:'+dir+'-child')
   if(btn){e.preventDefault();btn.click()}
  })
- $('#prevBook').onclick=()=>select(book-1);$('#nextBook').onclick=()=>select(book+1)
- $('#read').onclick=()=>{location.hash=comicHash(data.comics[book])}
  function turn(dir=0){
   const count=Math.max(1,Math.ceil(data.official.length/2))
   pair=(pair+dir+count)%count
@@ -512,7 +512,6 @@ window.catalog=(()=>{
     })),()=>{
      sortSection(type);pagesByType[type]=0
      if(type==='official')pair=0
-     if(type==='comics')book=0
      if(type==='personal')filter='All'
      refresh()
     }))
@@ -541,7 +540,7 @@ window.catalog=(()=>{
   games:gamePage,comics:comicPage,refresh
  }
  function refresh(){
-  turn();select(book)
+  turn();latestComic()
   document.querySelectorAll('#games a').forEach(a=>a.remove())
   $('#games').append(...data.games.slice(0,3).map(game))
   const id=location.hash.slice(1).split('/')[0],list=$('#collection')

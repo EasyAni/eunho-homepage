@@ -139,7 +139,8 @@ body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#ad
 #collection.page-note>button{font-size:13px;color:var(--soft);margin:0 18px 14px 0}
 #collection.page-note .manage button{padding:7px 0}
 #collection.page-note .pagination button{padding:7px 4px}
-.journalRow{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px dotted #bbb;min-height:64px}
+.journalRow{position:relative;display:flex;gap:16px;align-items:center;padding:14px 0 14px 36px;border-bottom:1px dotted #bbb;min-height:64px}
+.journalRow:before{content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--soft)}
 .journalText{flex:1;min-width:0;overflow-wrap:anywhere}
 #collection.page-note>.journalDetail{display:block;overflow-wrap:anywhere}
 #archive .journalDetail h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;line-height:1.35;margin:22px 0 12px}
@@ -175,7 +176,8 @@ html:lang(fr) .free header nav{flex-wrap:wrap;gap:10px}
 @media(max-width:750px){
  .shelfGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
  .comics .shelfGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
- .journalRow{gap:10px}
+ .journalRow{gap:10px;padding-left:16px}
+ .journalRow:before{left:0}
  #collection .journalThumb img{width:48px;height:48px}
  .journalRow time{font-size:10px}
  .official small{float:none;display:block;margin-bottom:4px}
@@ -239,21 +241,30 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 #collection .official .archiveItem:has(.manage) span{grid-column:1;overflow-wrap:anywhere}
 #collection .official .archiveItem:has(.manage) .manage{align-self:start}
 @media(max-width:750px){#collection .official .archiveItem:has(.manage) span{grid-column:1/-1}}
+/* Match the marker spacing in Doodle and Profile independently of the controls. */
+.free :is(#works,#guest,#comic,#games) h2{--tools-gap:9px;gap:var(--tools-gap)}
+.free #works h2{--tools-gap:11px}
+.free #games h2{--tools-gap:16px}
+.free :is(#works,#guest,#comic,#games) h2:before{margin-right:calc(9px - var(--tools-gap))}
+.free #games .play b{display:none}
+@media(min-width:801px) and (max-width:900px){
+ .free #guest h2 button span{display:none}
+}
 @media(max-width:800px){
- .free .bottom :is(#guest,#comic,#games) h2{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(13px,3.7vw,16px);height:auto;gap:4px;padding:0;margin-bottom:8px}
- .free .bottom :is(#guest,#comic,#games) h2:before{font-size:14px;margin:0}
+ .free #works h2{--tools-gap:7px}
+ .free .bottom :is(#guest,#comic,#games) h2{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(13px,3.7vw,16px);height:auto;--tools-gap:4px;gap:var(--tools-gap);padding:0;margin-bottom:8px}
  .free .bottom :is(#guest,#comic,#games) h2 i{display:block;flex:1 1 0;min-width:0;height:6px;margin:0}
  .free .bottom :is(#guest,#comic,#games) h2 button{font:11px Arial,sans-serif;min-height:32px;min-width:20px;flex:none}
- .free .bottom #comic h2 :is(#prevBook,#nextBook){font-size:14px}
 }
 @media(max-width:460px){
  .free .bottom :is(#guest,#comic,#games) h2 button span{display:none}
- .free .bottom :is(#guest,#comic,#games) h2{gap:3px}
+ .free .bottom :is(#guest,#comic,#games) h2{--tools-gap:3px}
  .free .bottom #listGuest{margin-left:4px}
 }
 @media(max-width:360px){
- .free .bottom :is(#guest,#comic,#games) h2{font-size:12px;gap:2px}
- html:lang(ja) .free .bottom #guest h2{letter-spacing:-.75px;gap:1px}
+ .free :is(#works,#guest,#comic,#games) h2:before{margin-right:calc(7px - var(--tools-gap))}
+ .free .bottom :is(#guest,#comic,#games) h2{font-size:12px;--tools-gap:2px}
+ html:lang(ja) .free .bottom #guest h2{letter-spacing:-.75px;--tools-gap:1px}
  html:lang(ja) .free .bottom #listGuest{margin-left:0}
 }
 .journalBelow,.gameDetail+.shelf{margin-top:48px}
@@ -299,7 +310,8 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 .boardManager button,#guestForm .boardManager button{font:13px Arial;white-space:nowrap;border:0;padding:9px;background:#eeeae3;color:inherit;border-radius:4px}
 .boardManager button:disabled{opacity:.3}
 .boardManager>button,#guestForm .boardManager>button{background:var(--accent);color:white}
-.free .bottom #comic #read{max-width:182px}
+.free .bottom #comic h2,.free .bottom #comic #read{width:min(100%,182px);margin-inline:auto}
+.free .bottom #comic #read strong{display:block;text-align:center;overflow-wrap:anywhere}
 @media(max-width:720px){
  .journalLayout{display:block}
  .boardBar{display:flex;gap:3px 12px;flex-wrap:wrap;border-block:1px dotted #cfc6ba;padding:4px 0;margin-bottom:18px}
@@ -320,8 +332,8 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
  .free .bottom #latest p{margin:5px 0}
  .free .bottom #comic{grid-column:1;grid-row:2}
  .free .bottom #games{grid-column:2;grid-row:2;min-width:0}
- .free .bottom #comic h2{margin-inline:auto}
- .free .bottom #comic #read{width:76%;max-width:152px;margin-inline:auto}
+ .free .bottom #comic h2{width:min(100%,152px)}
+ .free .bottom #comic #read{width:76%;max-width:152px}
  .free #note .pad{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);grid-template-rows:minmax(30px,auto) repeat(3,minmax(36px,auto));column-gap:clamp(10px,3.5vw,20px)}
  .free #note .welcome,.free #note .entry.post{grid-column:1;min-width:0}
  .free #note .entry.post:nth-of-type(n+4){display:none}

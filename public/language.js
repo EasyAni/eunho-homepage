@@ -132,7 +132,7 @@ const editorLabels=`제목|Title|タイトル|Titre
 본문 수정|Edit text|本文を編集|Modifier le texte
 소제목|Heading|見出し|Sous-titre
 인용|Quote|引用|Citation
-목록|List|リスト|Liste
+목록|List|一覧|Liste
 게임 시작|Play|プレイ|Jouer
 새 탭에서 열기 ↗|Open in new tab ↗|別タブで開く ↗|Nouvel onglet ↗
 게임 닫기|Close game|ゲームを閉じる|Fermer le jeu
