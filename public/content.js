@@ -43,14 +43,27 @@ const select=$('#targetPhoto')
 items.forEach((d,n)=>select.add(new Option('두들 · '+d[1],'d'+n)))
 works.forEach(([id,date,name])=>select.add(new Option('포트폴리오 · '+name,'p'+id)))
 for(const [k,v] of Object.entries({portrait:'프로필',in:'내부 배경',out:'외부 배경'}))select.add(new Option(v,k))
-function storeFile(k,f){
+function storeFile(k,f,summary=''){
  if(f&&!(/^image\/(png|jpeg|webp|gif)$/.test(f.type)||(/^d\d/.test(k)&&f.type==='video/mp4'))){$('#notice').textContent='PNG, JPG, WebP, GIF 또는 두들용 MP4를 선택해 주세요.';return}
  const tx=opening.result.transaction('files','readwrite'),st=tx.objectStore('files')
  if(f)st.put(f,k);else st.delete(k)
- tx.oncomplete=()=>{set(k,f);if(/^d\d/.test(k))idx=+k.slice(1);redraw();$('#notice').textContent='저장했습니다.'}
+ tx.oncomplete=()=>{set(k,f);if(/^d\d/.test(k))idx=+k.slice(1);redraw();$('#notice').textContent='저장했습니다. '+summary}
  tx.onabort=()=>$('#notice').textContent='저장 공간이 부족합니다.'
 }
-$('#newPhoto').onchange=e=>{if(e.target.files[0])storeFile(select.value,e.target.files[0]);e.target.value=''}
+$('#newPhoto').onchange=async e=>{
+ const k=select.value,file=e.target.files[0],input=e.target,notice=$('#notice')
+ input.value=''
+ if(!file)return
+ if(!/^d\d/.test(k))return storeFile(k,file)
+ input.disabled=select.disabled=$('#undoPhoto').disabled=true
+ box.open=true
+ if(!palette.matches(':popover-open'))palette.showPopover()
+ try{
+  const blob=await prepareMedia(file,text=>notice.textContent=text)
+  storeFile(k,blob,notice.textContent)
+ }catch(err){notice.textContent=err.message}
+ finally{input.disabled=select.disabled=$('#undoPhoto').disabled=false}
+}
 $('#undoPhoto').onclick=()=>storeFile(select.value,null)
 for(const k of ['portrait','in','out'])$('#'+k+'File').onchange=e=>{if(e.target.files[0])storeFile(k,e.target.files[0])}
 $('#fields small').textContent=draftNote

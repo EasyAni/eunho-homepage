@@ -107,7 +107,7 @@ window.catalog=(()=>{
    choice=field('두들에서 선택',element('select'))
    choice.add(new Option('직접 업로드','',false,!!row?.cover))
    for(const i of drawings())choice.add(new Option(items[i][1],i,false,row?.slot===i))
-   file=field('이미지 또는 MP4',element('input'))
+   file=field('이미지·GIF·MP4 (자동 압축)',element('input'))
    file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,video/mp4'
    choice.onchange=()=>{
     file.parentElement.hidden=choice.value!==''
@@ -149,7 +149,12 @@ window.catalog=(()=>{
      }
     }
     if(file?.files.length){
-     const keys=await store([...file.files],type==='personal')
+     const files=[...file.files]
+     if(type==='personal'){
+      files[0]=await prepareMedia(files[0],text=>status.textContent=text)
+      if(!form.isConnected||!modal.open)return
+     }
+     const keys=await store(files,type==='personal')
      if(type==='comics')next.pages=keys
      else next.cover=keys[0]
     }

@@ -115,6 +115,7 @@ body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#ad
 #archive .journalDetail h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;line-height:1.35;margin:22px 0 12px}
 .journalDetail .body{border-block:1px dotted #cfc6ba;margin:20px 0 10px;padding:24px 0}
 #collection .journalDetail .body img{display:block;max-width:100%;height:auto;margin:16px 0}
+.post .body video,.post.body video{display:block;width:100%;max-height:75vh;margin:16px 0;background:#161616}
 .journalReturn{display:inline-block;margin-top:16px}
 #collection .personal .archiveItem>button span{display:block;text-align:left;line-height:1.55}
 #collection .personal .archiveItem:has(.manage)>button span{align-self:start;padding-top:4px}

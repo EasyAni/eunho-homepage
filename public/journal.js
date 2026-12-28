@@ -2,7 +2,7 @@
 window.journal=(()=>{
 const API='/rest/v1/posts'
 const PHOTOS=backend?.fileUrl('journal/')
-const TAGS=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H4','UL','OL','LI','BLOCKQUOTE','A','IMG'])
+const TAGS=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H4','UL','OL','LI','BLOCKQUOTE','A','IMG','VIDEO'])
 let posts=backend?.posts||[]
 const sampleKey='journal-intro'
 let intro=JSON.parse(draft.getItem(sampleKey)??'{"id":"intro","title":"EasyAni 작업실 구경하기","body":"<p>그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.</p>"}')
@@ -43,10 +43,12 @@ function clean(html){
    const tag=/^H[1-6]$/.test(n.tagName)?'H4':n.tagName
    if(!TAGS.has(tag)){copy(n,to);continue}
    const el=document.createElement(tag)
-   if(tag==='IMG'){
+   if(tag==='IMG'||tag==='VIDEO'){
     const src=n.getAttribute('src')||''
     if(!src.startsWith(PHOTOS)&&!photos.has(src))continue
-    el.src=src;el.alt='첨부 사진'
+    el.src=src
+    if(tag==='VIDEO'){el.controls=true;el.playsInline=true;el.preload='metadata'}
+    else el.alt='첨부 사진'
    }
    if(tag==='A'){
     const href=n.getAttribute('href')||''
@@ -60,16 +62,9 @@ function clean(html){
  copy(new DOMParser().parseFromString(html,'text/html').body,box)
  return box
 }
-async function shrink(file){
- if(file.type==='image/gif')return file
- const img=await createImageBitmap(file),scale=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas')
- c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale))
- c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close()
- return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/webp',.85))
-}
 // 어느 글에서도 쓰지 않게 된 사진을 지운다
 async function sweep(body){
- const unused=[...clean(body).querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(src=>!visible().some(p=>p.body.includes(src)))
+ const unused=[...clean(body).querySelectorAll('img,video')].map(i=>i.getAttribute('src')).filter(src=>!visible().some(p=>p.body.includes(src)))
  for(const src of [...unused]){
   const refs=await backend.call(API+'?select=id&limit=1&body=like.*'+encodeURIComponent(src)+'*')
   if(refs.length)unused.splice(unused.indexOf(src),1)
@@ -178,9 +173,9 @@ function editor(post){
  form.id='guestForm'
  form.innerHTML=`<label>제목<input name="heading" required maxlength="100"></label>
 <div class="tagInputs"><label>태그 1<input list="tagChoices" maxlength="18" placeholder="선택 또는 직접 입력"></label><label>태그 2<input list="tagChoices" maxlength="18"></label><datalist id="tagChoices"></datalist></div>
-<div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
+<div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진·영상</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4" multiple hidden></div>
 <div class="post body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
-<div class="chooseCover"></div><small>사진은 붙여넣거나 끌어다 놓아도 됩니다. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
+<div class="chooseCover"></div><small>사진·GIF·MP4는 자동 압축됩니다. 첨부당 최대 20MB까지 저장할 수 있어요. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
  form.querySelector('small').append(' 저장 시 영어·일본어·프랑스어로 자동 번역합니다. 처음에는 언어팩 다운로드로 시간이 걸릴 수 있어요.')
@@ -219,15 +214,25 @@ function editor(post){
  }
  area.onfocus=()=>document.execCommand('defaultParagraphSeparator',false,'p')
  async function add(files){
-  status.textContent=''
-  for(const f of files)try{
-   const blob=await shrink(f)
-   if(blob.size>20971520)throw new Error('too large')
-   const src=URL.createObjectURL(blob)
-   photos.set(src,blob);run('insertHTML','<img src="'+src+'" alt="첨부 사진"><p><br></p>')
-  }catch(e){console.warn(e);status.textContent='넣지 못한 사진이 있습니다. 20MB 이하의 JPG, PNG, WebP, GIF인지 확인해 주세요.'}
+  if(save.disabled||!files.length)return
+  save.disabled=file.disabled=true
+  const results=[]
+  try{
+   for(const f of files){
+    try{
+     let summary=''
+     const blob=await prepareMedia(f,text=>{summary=status.textContent=text})
+     if(!form.isConnected||!modal.open)return
+     const src=URL.createObjectURL(blob)
+     photos.set(src,blob)
+     const media=blob.type==='video/mp4'?'<video controls playsinline preload="metadata" src="'+src+'"></video>':'<img src="'+src+'" alt="첨부 사진">'
+     run('insertHTML',media+'<p><br></p>')
+     results.push(summary)
+    }catch(e){results.push(e.message)}
+   }
+  }finally{save.disabled=file.disabled=false;status.textContent=results.join(' · ')}
  }
- const images=data=>[...data.files].filter(f=>f.type.startsWith('image/'))
+ const images=data=>[...data.files].filter(f=>f.type.startsWith('image/')||f.type==='video/mp4')
  const toolbar=form.querySelector('.toolbar')
  toolbar.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()}
  toolbar.onclick=e=>{
@@ -259,7 +264,7 @@ function editor(post){
  }
  form.onsubmit=async e=>{
   e.preventDefault()
-  if(!area.textContent.trim()&&!area.querySelector('img')){status.textContent='본문을 써 주세요.';area.focus();return}
+  if(!area.textContent.trim()&&!area.querySelector('img,video')){status.textContent='본문을 써 주세요.';area.focus();return}
   if(save.disabled)return
   save.disabled=true;status.textContent='자동 번역 및 저장 중…';area.contentEditable=false
   form.inert=true
@@ -272,12 +277,12 @@ function editor(post){
    if(!form.isConnected||!modal.open)return
    if(missing.length&&!confirm(missing.join(', ')+' 번역을 완료하지 못했습니다. 원문으로 저장할까요? PC Chrome에서 다시 수정·저장하면 재시도합니다.'))return
    status.textContent='저장하는 중…'
-   for(const img of area.querySelectorAll('img')){
+   for(const img of area.querySelectorAll('img,video')){
     const src=img.getAttribute('src'),blob=photos.get(src)
     if(!blob)continue
     const name=crypto.randomUUID()+'.'+blob.type.split('/')[1]
     await backend.call('/storage/v1/object/media/journal/'+name,{method:'POST',body:blob})
-    for(const same of area.querySelectorAll('img'))if(same.getAttribute('src')===src)same.src=PHOTOS+name
+    for(const same of area.querySelectorAll('img,video'))if(same.getAttribute('src')===src)same.src=PHOTOS+name
    }
    const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'')).filter(Boolean))]
    const cover=selected===null?-1:Math.max(0,imagesInPost().indexOf(selected))
