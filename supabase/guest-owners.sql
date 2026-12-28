@@ -1,6 +1,11 @@
 -- Run after schema.sql and comments.sql. Guestbook rows are publicly readable,
 -- so keep deletion digests in a separate, non-exposed table. No backfill.
 begin;
+-- Existing entries do not identify the signed-in author. The column isn't
+-- included in the client INSERT grants, so only the database assigns the flag.
+alter table public.guestbook add column if not exists is_owner boolean not null default false;
+alter table public.guestbook alter column is_owner set default public.is_admin();
+
 create table if not exists comment_private.guest_keys (
   entry_id bigint primary key references public.guestbook(id) on delete cascade,
   delete_hash bytea not null check(octet_length(delete_hash)=32)

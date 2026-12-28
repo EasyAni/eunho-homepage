@@ -27,6 +27,16 @@ function create(editing=false,storage=new Map()){
   document:{documentElement:{lang:'ko'},querySelectorAll:()=>page.children},action:(text,onclick)=>({...node('button',text),onclick})})
  return {page,calls,backend,storage,window,entryKeys:window.entryKeys,...window.postComments}
 }
+test('only verified authors get the shared admin label, regardless of nickname or viewer',async()=>{
+ const {window}=create()
+ const label=window.entryName('다른 이름',true)
+ assert.equal(label.textContent,'다른 이름')
+ assert.equal(label.children.at(-1).textContent,'admin')
+ window.adminActivity={}
+ for(const flag of [false,undefined,null,'true']){
+  assert.equal(window.entryName('은호호',flag).children.length,0)
+ }
+})
 test('admin acknowledges the newest ID only after the requested article is displayed',async()=>{
  const {page,calls,mount,window}=create(true)
  const seen=[]

@@ -4,14 +4,18 @@ create table if not exists public.guest_replies (
   id bigint generated always as identity primary key,
   entry_id bigint not null references public.guestbook(id) on delete cascade,
   is_owner boolean not null,
-  drawing text check (drawing is null or (
-    is_owner and length(drawing) between 64 and 174764
-    and drawing like 'iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQ%'
-    and octet_length(decode(drawing,'base64')) <= 131072
-  )),
-  body text not null check (char_length(body)<=400 and (body<>'' or drawing is not null)),
+  drawing text,
+  body text not null constraint guest_replies_body_check check (char_length(body)<=400 and (body<>'' or drawing is not null)),
   created_at timestamptz not null default now()
 );
+-- Replace the original owner-only drawing check, keeping its PNG limits.
+alter table public.guest_replies
+  drop constraint if exists guest_replies_check,
+  add constraint guest_replies_check check (drawing is null or (
+    length(drawing) between 64 and 174764
+    and drawing like 'iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQ%'
+    and octet_length(decode(drawing,'base64')) <= 131072
+  ));
 create index if not exists guest_replies_entry_idx on public.guest_replies(entry_id,id desc);
 alter table public.guest_replies enable row level security;
 revoke all on public.guest_replies from public,anon,authenticated;
@@ -42,9 +46,6 @@ declare
   msg text := regexp_replace(p_text,'^[[:space:]]+|[[:space:]]+$','','g');
   new_id bigint;
 begin
-  if p_drawing is not null and not owner_reply then
-    raise insufficient_privilege using message='only admins can attach drawings to replies';
-  end if;
   if msg is null or char_length(msg)>400 or (msg='' and p_drawing is null) then
     raise sqlstate 'PT400' using message='invalid reply';
   end if;

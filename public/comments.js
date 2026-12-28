@@ -1,3 +1,9 @@
+// Use the same verified label for guestbook entries, replies and post comments.
+window.entryName=(name,isOwner)=>{
+ const label=element('strong',name)
+ if(isOwner===true)label.append(' ',element('span','admin','replyAdmin'))
+ return label
+}
 // Independent keys for each entry. Nothing here is part of the site's editor draft.
 window.entryKeys=kind=>{
  const tabKeys=new Map()
@@ -71,7 +77,7 @@ window.postComments=(()=>{
   function item(row){
    const box=element('div',null,'commentItem'),time=element('time')
    time.dateTime=row.created_at;time.textContent=new Date(row.created_at).toLocaleString(document.documentElement.lang)
-   box.append(element('strong',row.name),time)
+   box.append(window.entryName(row.name,row.is_owner),time)
    if(editing||readKey(row.id))box.append(action('삭제',async()=>{
     if(busy||!confirmDelete('댓글'))return
     lock(true)

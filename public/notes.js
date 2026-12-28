@@ -34,9 +34,7 @@ function drawingPad(done){
  return frame
 }
 function replyName(entry,owner){
- const name=element('strong',owner?'은호호':entry.name)
- if(owner)name.append(' ',element('span','admin','replyAdmin'))
- return name
+ return window.entryName(owner?'은호호':entry.name,owner)
 }
 function replies(parent,entry,compact){
  const owner=!!window.adminActivity,canReply=owner||!!keys.readKey(entry.id)
@@ -121,31 +119,28 @@ function replies(parent,entry,compact){
  const bar=element('div',null,'replyTools'),submit=element('button','등록하기')
  submit.type='submit'
  bar.append(replyName(entry,owner))
- let drawing=null,attach
- if(owner){
-  const thumb=element('img'),remove=action('첨부 삭제',()=>attach(null))
-  thumb.alt='첨부한 그림';thumb.hidden=remove.hidden=true
-  attach=png=>{
-   drawing=png;thumb.hidden=remove.hidden=!png
-   if(png)thumb.src='data:image/png;base64,'+png
-   else thumb.removeAttribute('src')
-   status.textContent=''
-  }
-  const draw=action('그리기',()=>{
-   const dialog=element('dialog')
-   const frame=drawingPad(png=>{
-    if(png)attach(png)
-    dialog.close()
-   })
-   dialog.append(frame);document.body.append(dialog)
-   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-   dialog.onclose=()=>{dialog.remove();draw.focus()}
-   dialog.showModal();frame.focus()
-  })
-  draw.className='replyDraw'
-  bar.append(draw,thumb,remove)
+ let drawing=null
+ const thumb=element('img'),remove=action('첨부 삭제',()=>attach(null))
+ thumb.alt='첨부한 그림';thumb.hidden=remove.hidden=true
+ function attach(png){
+  drawing=png;thumb.hidden=remove.hidden=!png
+  if(png)thumb.src='data:image/png;base64,'+png
+  else thumb.removeAttribute('src')
+  status.textContent=''
  }
- bar.append(submit)
+ const draw=action('그리기',()=>{
+  const dialog=element('dialog')
+  const frame=drawingPad(png=>{
+   if(png)attach(png)
+   dialog.close()
+  })
+  dialog.append(frame);document.body.append(dialog)
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  dialog.onclose=()=>{dialog.remove();draw.focus()}
+  dialog.showModal();frame.focus()
+ })
+ draw.className='replyDraw'
+ bar.append(draw,thumb,remove,submit)
  form.append(field,bar);threadBody.append(form)
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -155,7 +150,7 @@ function replies(parent,entry,compact){
   lock(true);status.textContent='…'
   try{
    await rpc('add_guest_reply',{p_text:text,p_drawing:drawing})
-   msg.value='';attach?.(null);syncCount(total+1)
+   msg.value='';attach(null);syncCount(total+1)
   }catch(error){
    status.textContent=error.status===429?'같은 답글이 있거나 글이 너무 많아요. 잠시 후 다시 시도해 주세요.':
     error.status===403?'원글을 작성한 브라우저에서만 답글을 쓸 수 있어요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.'
@@ -165,13 +160,13 @@ function replies(parent,entry,compact){
  }
 }
 function row(data,compact=false){
- const el=document.createElement('div');el.className='guestRow'
- el.innerHTML='<strong></strong><p></p><time></time>'
- if(data.created_at)el.children[2].dateTime=data.created_at
- el.children[0].textContent=data.name;el.children[1].textContent=data.text;el.children[2].textContent=data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date
+ const el=element('div',null,'guestRow'),message=element('p',data.text)
+ const time=element('time',data.created_at?new Date(data.created_at).toLocaleString('ko-KR'):data.date)
+ if(data.created_at)time.dateTime=data.created_at
+ el.append(window.entryName(data.name,data.is_owner),message,time)
  if(data.drawing?.startsWith('iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQ')){
   el.prepend(picture(data.drawing))
-  if(data.text==='✎')el.querySelector('p').hidden=true
+  if(data.text==='✎')message.hidden=true
  }
  if(backend&&(editing||keys.readKey(data.id))){
   const del=document.createElement('button')
