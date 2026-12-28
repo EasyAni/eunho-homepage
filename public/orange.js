@@ -64,8 +64,38 @@ $('#mode').onclick=()=>{cfg.col=!cfg.col;render()}
 $('#reset').onclick=()=>{cfg={...init};for(const k of ['in','out'])root.removeProperty('--'+k+'Image');$('.portrait').style.background='';fields.querySelectorAll('input[type=file]').forEach(f=>f.value='');render()}
 $('#write').hidden=$('#edit').hidden=!editing
 $('#write').onclick=()=>{
- panel('<h3>소개 수정</h3><form id="guestForm"><select aria-label="언어"></select><textarea rows="7" maxlength="600"></textarea><small>프로필 너비로 미리 보기</small><p id="bioPreview"></p><small></small><button>저장</button></form>')
+ panel(`<h3>프로필 수정</h3><form id="guestForm" class="profileEditor">
+ <div class="profilePhoto"><div></div><button type="button" data-pick>사진 교체</button>
+ <input hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif"><output role="status"></output></div>
+ <select aria-label="언어"></select><textarea aria-label="소개글" rows="5" maxlength="600"></textarea>
+ <small>프로필 너비로 미리 보기</small><p id="bioPreview"></p><small></small>
+ <div><button type="submit">저장</button> <button type="button" data-cancel>취소</button></div></form>`)
  const form=$('#guestForm'),area=form.querySelector('textarea'),pick=form.querySelector('select'),preview=$('#bioPreview')
+ const photo=$('#bio .portrait').cloneNode(false),file=form.querySelector('[type=file]'),status=form.querySelector('output')
+ const submit=form.querySelector('[type=submit]'),choose=form.querySelector('[data-pick]')
+ form.querySelector('.profilePhoto>div').replaceWith(photo)
+ let pending,src,closed=false
+ modal.addEventListener('close',()=>{closed=true;if(src)URL.revokeObjectURL(src)},{once:true})
+ form.querySelector('[data-cancel]').onclick=()=>modal.close()
+ choose.onclick=()=>file.click()
+ file.onchange=async()=>{
+  const original=file.files[0]
+  if(!original)return
+  file.value=''
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(original.type)){status.textContent='PNG, JPG, WebP, GIF 사진을 선택해 주세요.';return}
+  choose.disabled=submit.disabled=true
+  let next
+  try{
+   const blob=await prepareMedia(original,text=>status.textContent=text)
+   next=URL.createObjectURL(blob)
+   const check=new Image();check.src=next;await check.decode()
+   if(closed)return
+   if(src)URL.revokeObjectURL(src)
+   src=next;next=null;pending=blob
+   photo.style.background='url("'+src+'") center / cover'
+  }catch(err){status.textContent=err.message||'사진을 읽지 못했습니다.'}
+  finally{if(next)URL.revokeObjectURL(next);choose.disabled=submit.disabled=false}
+ }
  const values={ko:cfg.bio,...cfg.translatedBio}
  const style=getComputedStyle($('#copy'))
  Object.assign(preview.style,{width:style.width,font:style.font,lineHeight:style.lineHeight,whiteSpace:'pre-line',wordBreak:style.wordBreak,overflowWrap:'anywhere',margin:'0'})
@@ -78,6 +108,15 @@ $('#write').onclick=()=>{
   values[pick.value]=area.value;preview.textContent=area.value
  }
  form.querySelector('small:last-of-type').textContent=draftNote
- form.onsubmit=e=>{e.preventDefault();const {ko,...translations}=values;cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()}
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(submit.disabled)return
+  submit.disabled=true
+  try{
+   if(pending)await savePortrait(pending)
+   const {ko,...translations}=values
+   cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()
+  }catch(err){status.textContent=err.message;submit.disabled=false}
+ }
 }
 items.unshift(...items.splice(7,1));render();show(0)

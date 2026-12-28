@@ -43,13 +43,16 @@ const select=$('#targetPhoto')
 items.forEach((d,n)=>select.add(new Option('두들 · '+d[1],'d'+n)))
 works.forEach(([id,date,name])=>select.add(new Option('포트폴리오 · '+name,'p'+id)))
 for(const [k,v] of Object.entries({portrait:'프로필',in:'내부 배경',out:'외부 배경'}))select.add(new Option(v,k))
-function storeFile(k,f,summary=''){
+function storeFile(k,f,summary='',done=()=>{}){
  if(f&&!(/^image\/(png|jpeg|webp|gif)$/.test(f.type)||(/^d\d/.test(k)&&f.type==='video/mp4'))){$('#notice').textContent='PNG, JPG, WebP, GIF 또는 두들용 MP4를 선택해 주세요.';return}
  const tx=opening.result.transaction('files','readwrite'),st=tx.objectStore('files')
  if(f)st.put(f,k);else st.delete(k)
- tx.oncomplete=()=>{set(k,f);if(/^d\d/.test(k))idx=+k.slice(1);redraw();$('#notice').textContent='저장했습니다. '+summary}
- tx.onabort=()=>$('#notice').textContent='저장 공간이 부족합니다.'
+ tx.oncomplete=()=>{set(k,f);if(/^d\d/.test(k))idx=+k.slice(1);redraw();$('#notice').textContent='저장했습니다. '+summary;done(true)}
+ tx.onabort=()=>{$('#notice').textContent='저장 공간이 부족합니다.';done(false)}
 }
+window.savePortrait=file=>new Promise((resolve,reject)=>{
+ storeFile('portrait',file,'',ok=>ok?resolve():reject(Error('사진을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')))
+})
 $('#newPhoto').onchange=async e=>{
  const k=select.value,file=e.target.files[0],input=e.target,notice=$('#notice')
  input.value=''
