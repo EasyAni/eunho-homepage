@@ -35,11 +35,7 @@ function drawingPad(done){
 }
 function replyName(entry,owner){
  const name=element('strong',owner?'은호호':entry.name)
- if(owner){
-  const fruit=element('span',null,'ownerSlice')
-  fruit.setAttribute('role','img');fruit.setAttribute('aria-label','eunho')
-  name.append(fruit)
- }
+ if(owner)name.append(' ',element('span','admin','replyAdmin'))
  return name
 }
 function replies(parent,entry,compact){
