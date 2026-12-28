@@ -135,7 +135,7 @@ body.free:is([data-fruit=left],[data-fruit=right]){position:relative}
 .page-works>h2{grid-column:1/-1;margin:0}
 .page-works>h2:not(:first-child){margin-top:22px}
 .page-works>button{align-self:start}
-.page-works .personal .archiveItem :is(video,img){display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#eeeae4;border-radius:var(--radius,5px)}
+.page-works .personal .archiveItem :is(video,img){display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#eeeae4;border-radius:var(--radius,5px)}
 @media(max-width:420px){.workFilters{gap:14px;font-size:13px}}
 .page-works>.workFilters{grid-column:1/-1;margin:-12px 0 -8px}
 .page-works>.expandWorks{grid-column:1/-1;justify-self:center;font-size:14px;padding:8px 18px;color:var(--accent)}
