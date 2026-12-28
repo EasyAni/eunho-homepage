@@ -22,6 +22,12 @@ if(new URLSearchParams(location.search).get('layout')==='guest'){
 }
 const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.worksGuest,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
+if(editing&&window.doodlePublish){
+ const addHome=action('추가 ＋',addDoodle)
+ addHome.id='addHomeDoodle'
+ addHome.setAttribute('aria-label','두들 추가')
+ $('#rail').after(addHome)
+}
 function addDoodle(){
  panel(`<h3>두들 추가</h3><form id="guestForm" autocomplete="off">
  <label>제목<input name="heading" required maxlength="100" autocomplete="off"></label>

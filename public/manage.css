@@ -25,6 +25,8 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 #collection .manage,.manage{display:flex;align-items:center;gap:10px;font-size:12px;justify-content:flex-end}
 #collection .manage button,.manage button,.removeGuest{width:auto;border:0;padding:8px 2px;font-size:12px}
 .removeGuest{margin-left:10px}
+#addHomeDoodle{display:block;margin:6px 0 0 auto;padding:6px 0 6px 10px;font:13px/1.4 Arial,sans-serif;color:var(--soft)}
+#addHomeDoodle:hover{text-decoration:underline;text-underline-offset:3px}
 .drawingHelp{grid-column:1/-1;line-height:1.6}
 .drawingPublish{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
 .drawingPublish button{background:var(--accent);color:var(--contrast,white);border-radius:4px;padding:8px 10px;font-size:13px}
