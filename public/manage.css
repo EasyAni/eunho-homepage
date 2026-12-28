@@ -283,12 +283,12 @@ body:has(.guestPad:not([hidden])){overflow:hidden}
 }
 @media(max-width:800px){.free .bottom #comic #read{width:90%;margin-inline:auto}}
 @media(max-width:800px){
- .free #note .pad{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);column-gap:clamp(10px,3.5vw,20px)}
+ .free #note .pad{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);grid-template-rows:minmax(30px,auto) repeat(3,minmax(36px,auto));column-gap:clamp(10px,3.5vw,20px)}
  .free #note .welcome,.free #note .entry.post{grid-column:1;min-width:0}
  .free #note .entry.post:nth-of-type(n+4){display:none}
  .free #note .entry.post time{font-size:10px}
  .free #note .pad .ad{grid-column:2;grid-row:1/5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;height:auto;min-height:86px;min-width:0;padding:10px 2px}
  .free #note .pad .ad small{display:none}
- .free #note .pad .ad img{width:clamp(30px,9vw,42px);height:auto;aspect-ratio:1}
+ .free #note .pad .ad img{width:clamp(33px,10vw,46px);height:auto;aspect-ratio:1}
  .free #note .pad .ad strong{font-size:clamp(15px,4.3vw,20px);letter-spacing:-.6px;padding:1px 3px}
 }
