@@ -323,7 +323,7 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-const scriptVersions={atelier:'dots1',catalog:'nickname1',language:'nickname1',comments:'nickname1',notes:'nickname1'}
+const scriptVersions={studio:'rail6',atelier:'dots1',catalog:'nickname1',language:'nickname1',comments:'nickname1',notes:'nickname1'}
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
  s.src=name+'.js?v='+(scriptVersions[name]||'comments1');s.onload=ok;s.onerror=no;document.body.append(s)

@@ -71,6 +71,19 @@ function drawings(includeTrash=false){
  const sorted=ordered('doodles',order,i=>items[i][0])
  return includeTrash?sorted:sorted.filter(i=>!removedDrawings.has(i))
 }
+const compactRail=matchMedia('(max-width:800px)')
+function renderRail(ids,pos){
+ const size=compactRail.matches?6:8
+ // Keep the current drawing in view with two more to its right when possible.
+ const start=Math.max(0,Math.min(ids.length-size,pos-(size-3)))
+ const rail=$('#rail')
+ rail.style.gridTemplateColumns='repeat('+size+',1fr)'
+ rail.innerHTML=tiles(ids.slice(start,start+size))
+}
+compactRail.addEventListener('change',()=>{
+ const ids=drawings()
+ renderRail(ids,ids.indexOf(idx))
+})
 function show(n){
  const ids=drawings(),count=ids.length
  idx=ids.includes(n)?n:ids[0]
@@ -79,8 +92,7 @@ function show(n){
  $('#big').disabled=!count
  $('#caption').textContent=count?items[idx][1]:''
  $('#num').textContent=String(pos+1).padStart(2,'0')+' / '+count
- const start=Math.max(0,Math.min(count-8,pos-5))
- $('#rail').innerHTML=tiles(ids.slice(start,start+8))
+ renderRail(ids,pos)
  for(const key of ['prev','next','auto'])$('#'+key).disabled=count<2
  if(count<2&&timer)auto(false)
 }
@@ -145,7 +157,12 @@ function displayMedia(node,name){
  }
  sync();progress()
 }
-$('#big').onclick=()=>expandDrawing(idx)
+$('#big').onclick=()=>{
+ const caption=$('#caption')
+ const fullTitle=caption.scrollWidth>caption.clientWidth?caption.textContent:''
+ expandDrawing(idx)
+ if(fullTitle)$('article').append(element('div',fullTitle,'doodleCaption'))
+}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
 function auto(on){
  clearInterval(timer)
