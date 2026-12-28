@@ -2,6 +2,7 @@
 let entries=[]
 if(!backend)try{entries=JSON.parse(localStorage.getItem('guest-v1')||'[]')}catch{}
 const API='/rest/v1/guestbook',PAGE=20
+const keys=window.entryKeys('guest')
 let page=0,total=entries.length,latestRow=entries[0],generation=0
 async function load(n=0,limit=PAGE){
  const request=++generation
@@ -31,16 +32,28 @@ function row(data){
   preview.className='guestThumb';preview.append(image);el.prepend(preview)
   if(data.text==='✎')el.querySelector('p').hidden=true
  }
- if(backend&&editing){
+ if(backend&&(editing||keys.readKey(data.id))){
   const del=document.createElement('button')
   del.className='removeGuest';del.textContent='삭제'
   del.onclick=async()=>{
-   if(!confirmDelete(data.name+' 님의 방명록'))return
-   try{const rows=await backend.call(API+'?id=eq.'+data.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');if(await load(data===latestRow?0:page)){
-    const list=$('.page-guest')||$('article:has(#guestNew)')
-    if(list)fill(list)
-   }}
+   if(del.disabled||!confirmDelete(data.name+' 님의 방명록'))return
+   del.disabled=true
+   try{
+    if(editing){
+     const rows=await backend.call(API+'?id=eq.'+data.id,{method:'DELETE',headers:{Prefer:'return=representation'}})
+     if(!rows?.length)throw Error('삭제 실패')
+    }else{
+     const token=keys.readKey(data.id)
+     if(!token||!await backend.call('/rest/v1/rpc/delete_own_guest',{method:'POST',body:{p_id:data.id,p_token:token}}))throw Error('삭제 실패')
+    }
+    keys.forgetKey(data.id)
+    el.remove()
+    if(await load(data===latestRow?0:page)){
+     for(const list of document.querySelectorAll('.page-guest,article:has(#guestNew)'))fill(list)
+    }
+   }
    catch(e){console.warn(e);alert('삭제하지 못했습니다. 다시 시도해 주세요.')}
+   finally{del.disabled=false}
   }
   el.append(del)
  }
@@ -49,7 +62,11 @@ function row(data){
 function latest(){$('#latest').replaceChildren(latestRow?row(latestRow):'첫 인사를 남겨주세요.')}
 latest()
 let activeList
+function deletionHint(el){
+ if(backend&&el&&!el.querySelector('.deletionHint'))el.append(element('br'),element('span','작성한 브라우저에서 삭제 가능합니다.','deletionHint'))
+}
 function fill(list){
+ deletionHint(list.querySelector('.guestHint,#guestNew+p'))
  if((backend&&entries.length<Math.min(total,PAGE))||(activeList!==list&&page)){activeList=list;go(0);return}
  activeList=list
  function paint(){
@@ -76,6 +93,7 @@ function list(){
 function write(){
  panel('<h3>방명록 쓰기</h3><form id="guestForm"><label>닉네임<input name="nick" required maxlength="25"></label><label>메시지<textarea name="msg" maxlength="400" rows="4"></textarea></label><small>'+(backend?'모든 방문자에게 공개됩니다.':'이 브라우저에만 저장됩니다.')+'</small><div class="attachLine"><button type="button" id="drawGuest"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 11 11 1 15 5 5 15H1Z"/></svg>그리기</button><img hidden alt="첨부한 그림"><button type="button" id="removeDrawing" hidden>첨부 삭제</button></div><button type="submit">등록하기</button><output role="status"></output></form>')
  const form=$('#guestForm')
+ deletionHint(form.querySelector('small'))
  const draw=$('#drawGuest'),remove=$('#removeDrawing'),thumb=form.querySelector('.attachLine img'),submit=form.querySelector('[type=submit]')
  let drawing=null,frame
  function attach(png){
@@ -99,6 +117,7 @@ function write(){
   frame.hidden=false;modal.scrollTop=0;frame.focus()
  }
  form.nick.value='Guest'+Math.floor(1000+Math.random()*9000)
+ form.nick.onfocus=()=>{if(/^Guest\d{4}$/.test(form.nick.value))form.nick.select()}
  form.onsubmit=async e=>{
   e.preventDefault()
   if(submit.disabled)return
@@ -107,14 +126,19 @@ function write(){
   if(drawing){data.drawing=drawing;data.text||='✎'}
   submit.disabled=true
   try{
-   let saved=data
-   if(backend)[saved]=await backend.call(API,{method:'POST',headers:{Prefer:'return=representation'},body:{name:data.name,text:data.text,drawing:data.drawing}})
-   else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
+   let saved=data,persistent=true
+   if(backend){
+    const {key,hash}=await keys.generate()
+    const id=await backend.call('/rest/v1/rpc/add_guest_entry',{method:'POST',body:{p_name:data.name,p_text:data.text,p_drawing:data.drawing??null,p_delete_hash:hash}})
+    persistent=keys.keepKey(id,key)
+    saved={...data,id}
+   }else localStorage.setItem('guest-v1',JSON.stringify([data,...entries]))
    if(backend){
     try{await load(0)}catch{entries=[saved];page=0;latestRow=saved;latest()}
    }
    else{entries.unshift(saved);total=entries.length;page=0;latestRow=saved;latest()}
    list()
+   if(!persistent)$('#guestNew').after(element('small','브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 직접 삭제할 수 없어요.'))
   }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';submit.disabled=false}
  }
 }

@@ -226,9 +226,13 @@ window.catalog=(()=>{
    if(type==='games')file.accept='image/png,image/jpeg,image/webp'
   }
   const makeCover=type==='comics'&&coverEditor(form,file,row)
-  if(type==='games'||type==='comics')form.append(postComments.setting(row))
+  const discussion=type==='games'||type==='comics'
+  const match=entry=>orderKey(type,entry)===orderKey(type,row)
+  const live=discussion&&row&&backend?.hasPublishedEntry(type,match)
+  if(discussion)form.append(postComments.setting(row))
   const submit=element('button','저장'),status=element('output')
-  form.append(element('small',draftNote),submit,action('취소',()=>modal.close()),status)
+  const hint=live?'댓글 설정은 저장 즉시 반영돼요. 다른 수정은 초안으로 저장돼요.':draftNote
+  form.append(element('small',hint),submit,action('취소',()=>modal.close()),status)
   panel('<h3>'+labels[type]+(row?' 수정':' 추가')+'</h3>');$('article').append(form)
   form.onsubmit=async e=>{
    e.preventDefault()
@@ -271,6 +275,7 @@ window.catalog=(()=>{
      else next.cover=keys[0]
     }
     if(cover&&!file.files.length)[next.cover]=await store([cover])
+    if(live)await backend.saveCommentSetting(type,match,next)
     commit(type,row,next)
    }catch(e){status.textContent=e.message||'저장 공간을 확인해 주세요.'}
    finally{submit.disabled=false}
@@ -397,7 +402,6 @@ window.catalog=(()=>{
    list.append(page)
    page.append(element('h1',r.name))
    const stage=element('div',null,'comicSheets')
-   let discussion
    page.append(stage)
    const pageImage=n=>{
     const img=image(r.pages[n])
@@ -429,7 +433,6 @@ window.catalog=(()=>{
     }
     function turnPage(n){
      pg=Math.min(count-1,Math.max(0,n))
-     if(discussion)discussion.hidden=pg!==count-1
      const img=pageImage(pg)
      img.loading='eager';stage.replaceChildren(img)
      prev.disabled=pg===0;next.disabled=pg===count-1
@@ -445,8 +448,7 @@ window.catalog=(()=>{
     turnPage((parseInt(new URLSearchParams(query).get('page'),10)||1)-1)
    }
    manage(page,'comics',r)
-   discussion=postComments.mount(page,'comics',r)
-   if(discussion)discussion.hidden=r.mode!=='scroll'&&pg!==r.pages.length-1
+   postComments.mount(page,'comics',r)
    const links=element('div',null,'comicNeighbors')
    for(const [index,label] of [[i-1,'← 이전 만화'],[i+1,'다음 만화 →']]){
     const other=data.comics[index]

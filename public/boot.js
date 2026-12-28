@@ -251,6 +251,21 @@ if(admin){
   orders[type]=ids
  }
  backend.saveBoards=boards=>savePartial({...site.data,journalBoards:boards})
+ // Copy the live archive, not archive-v1 from the editor's local draft.
+ function liveArchive(){
+  return JSON.parse(site.data.settings?.['archive-v1']||'{}')
+ }
+ backend.hasPublishedEntry=(type,match)=>!!liveArchive()[type]?.some(match)
+ backend.saveCommentSetting=async(type,match,next)=>{
+  const archive=liveArchive(),row=archive[type]?.find(match)
+  if(!row)throw Error('게시된 작품을 찾을 수 없어요. 새로고침해 주세요.')
+  if(row.comment_id)next.comment_id=row.comment_id
+  if(Boolean(row.comments_enabled)===next.comments_enabled&&(!next.comments_enabled||row.comment_id))return
+  row.comments_enabled=next.comments_enabled
+  if(row.comments_enabled)row.comment_id=next.comment_id
+  const settings={...site.data.settings,'archive-v1':JSON.stringify(archive)}
+  await savePartial({...site.data,settings})
+ }
  const keys=['doodleTitles','removedDrawings','doodleTones']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
@@ -308,7 +323,7 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-const scriptVersions={atelier:'dots1',catalog:'home2',language:'commentDefault1',comments:'commentDefault1'}
+const scriptVersions={atelier:'dots1',catalog:'nickname1',language:'nickname1',comments:'nickname1',notes:'nickname1'}
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
  s.src=name+'.js?v='+(scriptVersions[name]||'comments1');s.onload=ok;s.onerror=no;document.body.append(s)

@@ -1,9 +1,12 @@
 ;(()=>{
 const lines=`Works|Works|作品|Travaux
 댓글 허용|Allow comments|コメントを許可|Autoriser les commentaires
+댓글 설정은 저장 즉시 반영돼요. 다른 수정은 초안으로 저장돼요.|Saving applies the comment setting immediately. Other edits stay in your draft.|保存するとコメント設定だけがすぐ反映され、他の変更は下書きに保存されます。|Le réglage des commentaires s’applique dès l’enregistrement. Les autres modifications restent en brouillon.
 댓글|Comments|コメント|Commentaires
-익명 댓글|Anonymous comment|匿名コメント|Commentaire anonyme
-공개되는 글이에요. 개인정보와 링크는 적지 말아 주세요.|Comments are public. Leave out personal details and links.|公開されます。個人情報やリンクは書かないでください。|Ce commentaire sera public. Évitez les données personnelles et les liens.
+댓글 내용|Your comment|コメント内容|Votre commentaire
+닉네임은 링크 없이 25자 이내로 입력해 주세요.|Use up to 25 characters for the nickname, without links.|ニックネームはリンクを含めず25文字以内で入力してください。|Le pseudo est limité à 25 caractères, sans lien.
+브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 직접 삭제할 수 없어요.|Browser storage is unavailable. You can delete this comment only until you close or reload this tab.|保存領域を利用できないため、このタブを閉じたり再読み込みしたりすると自分で削除できなくなります。|Le stockage est indisponible. Vous ne pourrez plus supprimer ce commentaire après avoir fermé ou actualisé cet onglet.
+작성한 브라우저에서 삭제 가능합니다.|You can delete your entry in the browser you used to post it.|投稿したブラウザで削除できます。|Vous pouvez supprimer votre message dans le navigateur utilisé pour le publier.
 댓글 더 보기|More comments|もっと見る|Plus de commentaires
 다시 시도|Retry|再試行|Réessayer
 댓글을 불러오지 못했어요.|Could not load comments.|コメントを読み込めませんでした。|Impossible de charger les commentaires.
