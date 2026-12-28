@@ -10,7 +10,10 @@ window.adminActivity=(()=>{
  function render(){
   const groups=new Set(Object.keys(unread).map(key=>key.split(':')[0]))
   for(const [group,id] of Object.entries(menus))paint($('nav a[href="#'+id+'"]'),groups.has(group))
-  for(const el of document.querySelectorAll('[data-activity]'))paint(el,!!unread[el.dataset.activity])
+  for(const el of document.querySelectorAll('[data-activity]')){
+   const key=el.dataset.activity
+   paint(el,key==='guest'?groups.has('guest'):!!unread[key])
+  }
  }
  function bind(el,thread){
   el.dataset.activity=thread
@@ -32,7 +35,7 @@ window.adminActivity=(()=>{
  bind($('#listGuest'),'guest')
  // The same hash does not trigger navigation when a new entry arrives here.
  $('nav a[href="#guest"]').addEventListener('click',e=>{
-  if(location.hash==='#guest'&&unread.guest&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)
+  if(location.hash==='#guest'&&unread.guest&&!document.querySelector('.guestReplies[open]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)
    window.dispatchEvent(new Event('hashchange'))
  })
  refresh()

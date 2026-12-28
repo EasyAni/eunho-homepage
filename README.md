@@ -9,7 +9,7 @@
 ## 1. Supabase 연결 (처음 한 번)
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다.
-2. SQL Editor에서 `supabase/schema.sql`, `supabase/comments.sql`, `supabase/guest-owners.sql`, `supabase/activity.sql` 순서로 실행합니다. 이미 방명록 본인 삭제를 쓰는 사이트는 마지막 파일만 실행합니다.
+2. SQL Editor에서 `supabase/schema.sql`, `supabase/comments.sql`, `supabase/guest-owners.sql`, `supabase/guest-replies.sql`, `supabase/activity.sql` 순서로 실행합니다. 이미 방명록 본인 삭제를 쓰는 사이트는 마지막 두 파일만 순서대로 실행합니다.
 3. Authentication > Users에서 관리자 계정을 이메일과 비밀번호로 추가합니다.
 4. SQL Editor에서 그 계정을 관리자로 등록합니다.
    ```sql
@@ -19,6 +19,8 @@
 6. 관리자 외의 가입을 막으려면 Authentication 설정에서 새 사용자 가입을 끕니다.
 
 `config.js`가 비어 있으면 방명록과 `?edit` 수정은 각자의 브라우저에만 남고, 방문자 수는 숨겨집니다.
+
+방명록 답글은 누구나 펼쳐 볼 수 있으며 최신 10개부터 불러옵니다. 방문자는 원글을 쓴 브라우저에 작성 기록이 남아 있으면 해당 글에 답글을 쓰고 자기 답글을 삭제할 수 있습니다. 관리자는 모든 글에 답하고 답글을 삭제할 수 있습니다. 관리자 답글에는 은호호 이름과 오렌지 표시가 붙으며 그림 한 장(400×400 PNG, 최대 128KB)을 첨부할 수 있습니다. 원글을 삭제하면 답글도 함께 삭제됩니다. 새 방문자 답글의 빨간 점은 해당 답글을 펼쳐 읽으면 사라집니다.
 
 관리자에게는 새 댓글이 달린 글과 메뉴에 빨간 점이 표시됩니다. 해당 글을 열면 그 글만, 방명록 목록을 열면 최신 방명록 글까지 읽음 처리합니다. 읽음 상태는 관리자 계정별로 공유되며 화면을 다시 볼 때와 보이는 동안 1분 간격으로 확인합니다. 상단 로고를 누르면 메인으로 돌아가 최신 저널과 방명록을 불러오고 관리자 알림도 갱신합니다.
 

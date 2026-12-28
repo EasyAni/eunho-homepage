@@ -460,6 +460,32 @@ dialog.sortDialog{width:min(94vw,760px);max-width:96vw;max-height:90dvh;padding:
 .hasUnread::after{content:"";position:absolute;z-index:1;top:-2px;right:-7px;width:6px;height:6px;border-radius:50%;background:#ed2436;box-shadow:0 0 0 1px var(--paper,#fffcf7);pointer-events:none}
 nav .hasUnread::after{right:auto;top:calc(50% - .79em);margin-left:1px;box-shadow:0 0 0 1px #fff8e8}
 #listGuest.hasUnread::after{top:calc(50% - .85em)}
+.guestReplies,.guestRow .replyToggle{clear:both}
+.guestRow .replyToggle{display:flex;align-items:center;gap:5px;width:fit-content;cursor:pointer;list-style:none;color:#665f57;font:12px/1.4 Arial,sans-serif;padding:7px 1px 4px}
+.guestRow .replyToggle::-webkit-details-marker{display:none}
+.guestRow .replyToggle::after{top:5px}
+.replyToggle b,.replyToggle:hover{color:var(--accent)}
+.replyToggle i{width:6px;height:6px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:-3px 3px 0 2px}
+.guestReplies[open] .replyToggle i{transform:rotate(225deg);margin-top:3px}
+.replyThread{margin:7px 0 4px 5px;border-left:1px dotted #cabead;padding:0 0 0 16px;font:13px/1.6 Arial,sans-serif;text-align:left}
+.replyThread [hidden]{display:none!important}
+.replyThread output:not(:empty){display:block;color:#9b4534;margin:6px 0}
+.replyItem{padding:6px 0;display:flow-root}
+.replyItem+.replyItem{border-top:1px dotted #e1d9ce}
+.replyItem time{margin-left:10px;display:inline-block}
+#collection .replyItem p,.replyItem p{margin:4px 0;font:inherit}
+#collection .replyItem .guestThumb,.replyItem .guestThumb{float:none;display:block;margin:6px 0;width:88px}
+.ownerSlice{display:inline-block;margin-left:6px;width:12px;height:12px;vertical-align:-1px;border-radius:50%;background:radial-gradient(#fff8e8 1px,transparent 1.5px),repeating-conic-gradient(#ff8536 0deg 49deg,#fff8e8 50deg 60deg);border:1px solid #fff8e8;outline:1px solid #ff8536}
+.replyForm{max-width:540px;padding:6px 0 2px;font:inherit;text-align:left}
+.replyForm label{display:block;font-size:12px;color:#665f57}
+.replyForm textarea{display:block;width:100%;box-sizing:border-box;margin:4px 0 6px;padding:7px 10px;border:1px solid #d7cfc5;border-radius:4px;background:#fffdf9;resize:vertical;font:14px/1.55 Arial,sans-serif;color:#292726}
+.replyTools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.replyTools img{width:46px;height:46px;border:1px solid #e1d9ce;border-radius:3px}
+.guestReplies .replyThread>button,.guestReplies .replyTools button{width:auto;background:none;color:#665f57;font:12px/1.5 Arial,sans-serif;padding:6px 0;cursor:pointer;border:0}
+.guestReplies .replyTools .replyDraw{padding:6px 10px;border-radius:4px;background:#efede7;color:#292726}
+.replyDraw::before{content:'✎';margin-right:4px}
+.guestReplies .replyTools button[type=submit]{margin-left:auto;padding:6px 12px;border-radius:4px;background:var(--accent);color:#fff}
+@media(max-width:600px){.replyThread{padding-left:10px;margin-left:3px}.replyForm textarea{font-size:16px}.replyTools{gap:6px}}
 #note .post>span.hasUnread{padding-right:8px}
 #note .post>span.hasUnread::after{top:0;right:0}
 #read.hasUnread::after,.comics .archiveItem.hasUnread::after{top:5px;right:5px;width:8px;height:8px}

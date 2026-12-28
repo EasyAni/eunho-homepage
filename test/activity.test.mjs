@@ -43,4 +43,13 @@ test('reading an article clears its own dot and leaves other unread articles and
  all['journal:1']=12
  await a.refresh()
  assert(journal.dot&&$('title').dot)
+ all['guest:3']=27
+ a.bind($('reply'),'guest:3')
+ await a.refresh()
+ assert(guest.dot&&$('#listGuest').dot&&$('reply').dot)
+ await a.read('guest',3)
+ assert(guest.dot&&$('#listGuest').dot&&$('reply').dot)
+ await a.read('guest:3',27)
+ assert(!guest.dot&&!$('#listGuest').dot&&!$('reply').dot)
+ assert(journal.dot)
 })

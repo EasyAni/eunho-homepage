@@ -32,6 +32,7 @@ test('admin acknowledges the newest ID only after the requested article is displ
  const seen=[]
  window.adminActivity={read:(...args)=>seen.push(args)}
  const open=mount(page,'journal',{id:5,comments_enabled:true})
+ assert.equal(open.children[0].children[1].children[0].children[0].children[0].value,'은호호')
  open.isConnected=true
  mount(page,'journal',{id:6,comments_enabled:true}).isConnected=false
  await new Promise(ok=>setImmediate(ok))

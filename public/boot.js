@@ -323,7 +323,7 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-const scriptVersions={studio:'rail6',atelier:'dots1',language:'nickname1',activity:'unread1',catalog:'unread1',comments:'unread1',notes:'unread1',journal:'unread1',variations:'unread1'}
+const scriptVersions={studio:'rail6',atelier:'dots1',language:'replies1',activity:'replies1',catalog:'unread1',comments:'replies1',notes:'replies1',journal:'unread1',variations:'unread1'}
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content',...(admin?['activity']:[]),'comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
  s.src=name+'.js?v='+(scriptVersions[name]||'comments1');s.onload=ok;s.onerror=no;document.body.append(s)

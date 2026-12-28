@@ -43,7 +43,7 @@ window.postComments=(()=>{
   summary.append(element('strong','댓글'),count)
   const form=element('form'),fields=element('div',null,'commentFields')
   const nickname=element('label','닉네임'),nick=element('input')
-  const guest='Guest'+Math.floor(1000+Math.random()*9000)
+  const guest=window.adminActivity?'은호호':'Guest'+Math.floor(1000+Math.random()*9000)
   nick.name='nick';nick.maxLength=25;nick.autocomplete='off';nick.value=guest;nick.placeholder=guest
   nick.onfocus=()=>{if(nick.value===guest)nick.select()}
   nickname.append(nick);fields.append(nickname)
