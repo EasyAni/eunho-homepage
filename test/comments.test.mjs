@@ -37,6 +37,21 @@ test('only verified authors get the shared admin label, regardless of nickname o
   assert.equal(window.entryName('은호호',flag).children.length,0)
  }
 })
+test('editing follows the writing browser for guest content and the admin session for verified content',()=>{
+ const {window}=create()
+ function canEdit(is_owner,stored,admin){
+  window.adminActivity=admin?{}:null
+  const parent=node('div')
+  const controls=window.entryEditor(parent,{is_owner},{key:()=>stored})
+  return controls.children.some(el=>el.className==='entryEdit'&&el.textContent==='수정')
+ }
+ assert.equal(canEdit(false,'key',false),true)
+ assert.equal(canEdit(undefined,'key',false),true)
+ assert.equal(canEdit(false,null,false),false)
+ assert.equal(canEdit(false,null,true),false)
+ assert.equal(canEdit(true,'key',false),false)
+ assert.equal(canEdit(true,null,true),true)
+})
 test('admin acknowledges the newest ID only after the requested article is displayed',async()=>{
  const {page,calls,mount,window}=create(true)
  const seen=[]
@@ -114,16 +129,18 @@ test('only the posting browser keeps the secret and sends it on confirmed deleti
  assert.match(key,/^[0-9a-f]{64}$/)
  assert.equal(JSON.stringify(writer.calls).includes(key),false)
  assert.equal(writer.calls[1].body.p_delete_hash,createHash('sha256').update(Buffer.from(key,'hex')).digest('hex'))
- async function deleteButton(visitor){
+ async function ownButtons(visitor){
   const [panel]=visitor.mount(visitor.page,'journal',article).children
   panel.open=true;panel.ontoggle()
   await new Promise(ok=>setImmediate(ok))
   const row=panel.children.find(el=>el.cls==='commentList').children[0]
-  return row.children.find(el=>el.tag==='button')
+  return row.children.find(el=>el.cls==='entryActions')?.children
  }
- assert.equal(await deleteButton(create()),undefined)
+ assert.equal(await ownButtons(create()),undefined)
  const reloaded=create(false,writer.storage)
- await (await deleteButton(reloaded)).onclick()
+ const buttons=await ownButtons(reloaded)
+ assert.deepEqual(buttons.map(b=>b.textContent),['수정','삭제'])
+ await buttons[1].onclick()
  const del=reloaded.calls.find(r=>r.path.endsWith('delete_own_comment'))
  assert.deepEqual({...del.body},{p_thread:'journal:1',p_id:2,p_token:key})
  assert.equal(writer.storage.size,0)

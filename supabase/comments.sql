@@ -18,6 +18,7 @@ revoke all on public.post_comments from public, anon, authenticated;
 -- Only new comments can be attributed to an authenticated administrator.
 alter table public.post_comments add column if not exists is_owner boolean not null default false;
 alter table public.post_comments alter column is_owner set default public.is_admin();
+alter table public.post_comments add column if not exists edited_at timestamptz;
 
 -- Resolve against the published article, never the visitor's or editor's local state.
 create or replace function public.comments_open(p_thread text) returns boolean
@@ -50,7 +51,7 @@ begin
   if not public.comments_open(p_thread) then return null; end if;
   if not p_count_only then
     select jsonb_agg(t order by t.id desc) into rows_json from (
-      select id, name, body, created_at, is_owner from public.post_comments
+      select id, name, body, created_at, is_owner, edited_at from public.post_comments
       where thread=p_thread and (p_before is null or id<p_before)
       order by id desc limit 10
     ) t;

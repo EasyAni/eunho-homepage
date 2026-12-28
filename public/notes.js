@@ -27,11 +27,22 @@ function picture(png){
  preview.className='guestThumb';preview.append(image)
  return preview
 }
-function drawingPad(done){
+function drawingPad(done,initial){
  const frame=element('iframe',null,'guestPad')
- frame.title='방명록 그리기';frame.src='drawing.html?v=1'
+ frame.title='방명록 그리기';frame.initialDrawing=initial;frame.src='drawing.html?v=edit1'
  frame.addEventListener('drawDone',e=>done(e.detail))
  return frame
+}
+function drawPicture(initial,attach){
+ const dialog=element('dialog')
+ const frame=drawingPad(png=>{
+  if(png)attach(png)
+  dialog.close()
+ },initial)
+ dialog.append(frame);document.body.append(dialog)
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ dialog.onclose=()=>dialog.remove()
+ dialog.showModal();frame.focus()
 }
 function replyName(entry,owner){
  return window.entryName(owner?'은호호':entry.name,owner)
@@ -76,6 +87,8 @@ function replies(parent,entry,compact){
   const el=element('div',null,'replyItem'),time=element('time',new Date(r.created_at).toLocaleString(document.documentElement.lang))
   time.dateTime=r.created_at
   el.append(replyName(entry,r.is_owner),time)
+  const controls=window.entryEditor(el,r,{kind:'reply',entry:entry.id,key:()=>keys.readKey(entry.id),
+   draw:drawPicture,refresh:()=>el.replaceWith(reply(r))})
   if(owner||canReply&&!r.is_owner){
    const remove=action('삭제',async()=>{
     if(busy||!confirmDelete('답글'))return
@@ -87,7 +100,7 @@ function replies(parent,entry,compact){
     }catch{status.textContent='삭제하지 못했어요.'}
     finally{lock(false)}
    })
-   remove.className='removeGuest';el.append(remove)
+   remove.className='removeGuest';controls.append(remove)
   }
   if(r.body)el.append(element('p',r.body))
   if(r.drawing)el.append(picture(r.drawing))
@@ -128,17 +141,7 @@ function replies(parent,entry,compact){
   else thumb.removeAttribute('src')
   status.textContent=''
  }
- const draw=action('그리기',()=>{
-  const dialog=element('dialog')
-  const frame=drawingPad(png=>{
-   if(png)attach(png)
-   dialog.close()
-  })
-  dialog.append(frame);document.body.append(dialog)
-  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-  dialog.onclose=()=>{dialog.remove();draw.focus()}
-  dialog.showModal();frame.focus()
- })
+ const draw=action('그리기',()=>drawPicture(drawing,attach))
  draw.className='replyDraw'
  bar.append(draw,thumb,remove,submit)
  form.append(field,bar);threadBody.append(form)
@@ -168,7 +171,21 @@ function row(data,compact=false){
   el.prepend(picture(data.drawing))
   if(data.text==='✎')message.hidden=true
  }
- if(backend&&(editing||keys.readKey(data.id))){
+ if(!backend||!data.id)return el
+ const controls=window.entryEditor(el,data,{kind:'guest',key:()=>keys.readKey(data.id),draw:drawPicture,refresh:()=>{
+  // Keep expanded replies and any unsent reply text when the parent changes.
+  el.querySelector(':scope > strong').replaceWith(window.entryName(data.name,data.is_owner))
+  message.textContent=data.text;message.hidden=!!data.drawing&&data.text==='✎'
+  el.querySelector(':scope > .guestThumb')?.remove()
+  if(data.drawing)el.prepend(picture(data.drawing))
+  for(const label of el.querySelectorAll('.replyItem strong,.replyTools strong')){
+   if(!label.querySelector('.replyAdmin'))label.textContent=data.name
+  }
+  const updated={text:data.text,name:data.name,drawing:data.drawing,edited_at:data.edited_at}
+  for(const cached of entries)if(cached.id===data.id)Object.assign(cached,updated)
+  if(!compact&&latestRow?.id===data.id){Object.assign(latestRow,updated);latest()}
+ }})
+ if(editing||keys.readKey(data.id)){
   const del=document.createElement('button')
   del.className='removeGuest';del.textContent='삭제'
   del.onclick=async()=>{
@@ -192,16 +209,16 @@ function row(data,compact=false){
    catch(e){console.warn(e);alert('삭제하지 못했습니다. 다시 시도해 주세요.')}
    finally{del.disabled=false}
   }
-  el.append(del)
+  controls.append(del)
  }
- if(backend&&data.id)replies(el,data,compact)
+ replies(el,data,compact)
  return el
 }
 function latest(){$('#latest').replaceChildren(latestRow?row(latestRow,true):'첫 인사를 남겨주세요.')}
 latest()
 let activeList
 function deletionHint(el){
- if(backend&&el&&!el.querySelector('.deletionHint'))el.append(element('br'),element('span','작성한 브라우저에서 삭제 가능합니다.','deletionHint'))
+ if(backend&&el&&!el.querySelector('.deletionHint'))el.append(element('br'),element('span','작성한 브라우저에서 수정·삭제 가능합니다.','deletionHint'))
 }
 function fill(list){
  deletionHint(list.querySelector('.guestHint,#guestNew+p'))
@@ -282,7 +299,7 @@ function write(){
    }
    else{entries.unshift(saved);total=entries.length;page=0;latestRow=saved;latest()}
    list()
-   if(!persistent)$('#guestNew').after(element('small','브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 직접 삭제할 수 없어요.'))
+   if(!persistent)$('#guestNew').after(element('small','브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 수정·삭제할 수 없어요.'))
   }catch(e){console.warn(e);form.querySelector('output').textContent=e.status===429?'댓글이 너무 많이 올라왔어요. 나중에 다시 남겨 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.';submit.disabled=false}
  }
 }

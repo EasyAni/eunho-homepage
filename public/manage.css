@@ -453,6 +453,29 @@ dialog.sortDialog{width:min(94vw,760px);max-width:96vw;max-height:90dvh;padding:
 .commentItem{padding:12px 0;border-bottom:1px dotted #ccc1b4;overflow-wrap:anywhere}
 #collection .commentItem p{flex-basis:100%;margin:0;white-space:pre-wrap;font:inherit}
 #collection .commentItem button{margin-left:auto;text-decoration:underline;font-size:12px;color:#71685f}
+.entryActions{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;margin-left:10px}
+.commentItem .entryActions{margin-left:auto}
+.guestRow .entryActions button,#collection.page-guest .entryActions button{background:none;color:inherit;margin:0;padding:5px 0;font:12px/1.5 Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.guestRow .entryActions button:hover,#collection.page-guest .entryActions button:hover{color:var(--accent)}
+.entryEdited{color:#786f66;font:11px/1.4 Arial,sans-serif;white-space:nowrap}
+.guestRow .entryEdited{margin-left:6px}
+dialog.entryEditor{width:min(92vw,420px);max-width:96vw;max-height:92dvh;overflow:auto;padding:20px 22px;border:1px solid #ded6cd;border-radius:7px;background:var(--paper,#fffcf7);color:var(--ink,#292726)}
+.entryEditor form{display:grid;gap:14px;text-align:left;font:13px/1.5 Arial,sans-serif}
+.entryEditor label{display:grid;gap:5px;min-width:0}
+.entryEditor :is(input,textarea){font:16px/1.5 Arial,sans-serif;padding:7px 9px;border:1px solid #ccc4ba;background:white;color:#292726;width:100%;min-width:0;resize:vertical;border-radius:3px}
+.entryEditor :is(input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.entryEditor :is(.editHeading,.editButtons,.editDrawing){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.editHeading{justify-content:space-between;margin-bottom:14px}
+.entryEditor .editHeading h3{font:700 18px/1.4 Arial,sans-serif;margin:0}
+.entryEditor .editHeading button{font:23px/1 Arial;padding:4px 0 4px 12px}
+.entryEditor .editDrawing img{width:60px;height:60px;object-fit:contain;border:1px solid #ddd6cc;border-radius:4px}
+.entryEditor [hidden],.entryEditor output:empty{display:none}
+.entryEditor output{color:#9b4534}
+.entryEditor .editButtons{justify-content:flex-end;padding-top:12px;border-top:1px dotted #ccc1b4}
+.entryEditor form button{padding:8px 13px;border-radius:4px;font:inherit;background:#efede7;color:#292726}
+.entryEditor form button[type=submit]{color:white;background:var(--accent)}
+body:has(.entryEditor[open]){overflow:hidden}
+@media(max-width:420px){dialog.entryEditor{padding:14px 16px}.entryEditor form button{padding:8px 11px}.entryEditor .editDrawing{gap:6px}.entryEditor .editDrawing img{width:48px;height:48px}}
 @media(max-width:600px){.comments form small{flex-basis:100%;font-size:11px}.comments :is(input,textarea){font-size:16px}}
 
 /* Read markers sit outside the lettering without moving links or controls. */

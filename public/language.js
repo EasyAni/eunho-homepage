@@ -14,8 +14,18 @@ const lines=`Works|Works|作品|Travaux
 같은 답글이 있거나 글이 너무 많아요. 잠시 후 다시 시도해 주세요.|Duplicate or too many replies. Try again shortly.|重複または返信が多すぎます。しばらくしてからお試しください。|Doublon ou trop de réponses. Réessayez plus tard.
 원글을 작성한 브라우저에서만 답글을 쓸 수 있어요.|Reply in the browser you used to post the original entry.|元の投稿と同じブラウザから返信してください。|Répondez depuis le navigateur utilisé pour publier le premier message.
 닉네임은 링크 없이 25자 이내로 입력해 주세요.|Use up to 25 characters for the nickname, without links.|ニックネームはリンクを含めず25文字以内で入力してください。|Le pseudo est limité à 25 caractères, sans lien.
-브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 직접 삭제할 수 없어요.|Browser storage is unavailable. You can delete this comment only until you close or reload this tab.|保存領域を利用できないため、このタブを閉じたり再読み込みしたりすると自分で削除できなくなります。|Le stockage est indisponible. Vous ne pourrez plus supprimer ce commentaire après avoir fermé ou actualisé cet onglet.
-작성한 브라우저에서 삭제 가능합니다.|You can delete your entry in the browser you used to post it.|投稿したブラウザで削除できます。|Vous pouvez supprimer votre message dans le navigateur utilisé pour le publier.
+브라우저 저장 공간을 쓸 수 없어 이 탭을 닫거나 새로고침하면 수정·삭제할 수 없어요.|Browser storage is unavailable. You can edit or delete this entry only until you close or reload this tab.|保存領域を利用できないため、このタブを閉じたり再読み込みしたりすると編集・削除できなくなります。|Le stockage est indisponible. Vous ne pourrez plus modifier ou supprimer ce message après avoir fermé ou actualisé cet onglet.
+작성한 브라우저에서 수정·삭제 가능합니다.|You can edit or delete your entry in the browser you used to post it.|投稿したブラウザで編集・削除できます。|Vous pouvez modifier ou supprimer votre message dans le navigateur utilisé pour le publier.
+수정됨|Edited|編集済み|Modifié
+댓글 수정|Edit comment|コメントを編集|Modifier le commentaire
+답글 수정|Edit reply|返信を編集|Modifier la réponse
+방명록 수정|Edit entry|投稿を編集|Modifier le message
+그림 수정|Edit drawing|絵を編集|Modifier le dessin
+닉네임을 입력해 주세요.|Enter a nickname.|ニックネームを入力してください。|Saisissez un pseudo.
+글이나 그림을 남겨 주세요.|Add a message or drawing.|メッセージか絵を追加してください。|Ajoutez un message ou un dessin.
+다른 곳에서 수정된 글이에요. 새로고침 후 다시 확인해 주세요.|This entry changed elsewhere. Reload to see the latest version.|別の場所で編集されました。再読み込みしてください。|Ce message a été modifié ailleurs. Actualisez la page.
+수정 권한이 없거나 글을 찾을 수 없어요.|You cannot edit this entry or it no longer exists.|編集権限がないか、投稿が見つかりません。|Vous ne pouvez pas modifier ce message ou il a été supprimé.
+수정하지 못했어요. 다시 시도해 주세요.|Could not save your changes. Try again.|保存できませんでした。もう一度お試しください。|Échec de la modification. Réessayez.
 댓글 더 보기|More comments|もっと見る|Plus de commentaires
 다시 시도|Retry|再試行|Réessayer
 댓글을 불러오지 못했어요.|Could not load comments.|コメントを読み込めませんでした。|Impossible de charger les commentaires.

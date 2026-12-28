@@ -364,6 +364,20 @@ function cancel(){if(stroke){layers=stroke.old.layers;pixels=layers[active].data
 paper.onpointercancel=paper.onlostpointercapture=e=>{if(stroke?.id===e.pointerId)cancel()}
 window.onblur=()=>{cancel();alt=false;sync()}
 const pad=$('#pad')
+// A saved PNG is a single flattened layer. Keep all changes inside the pad
+// until the author explicitly attaches it and saves the parent form.
+const initialDrawing=window.frameElement?.initialDrawing
+if(initialDrawing){
+ const original=new Image()
+ pad.inert=true
+ original.onload=()=>{
+  ctx.drawImage(original,0,0,N,N)
+  pixels.set(new Uint32Array(ctx.getImageData(0,0,N,N).data.buffer))
+  refresh();pad.inert=false
+ }
+ original.onerror=()=>{alert('그림을 불러오지 못했어요.');hide()}
+ original.src='data:image/png;base64,'+initialDrawing
+}
 const zoom=document.createElement('button')
 zoom.id='zoom';zoom.type='button';zoom.textContent='1×';zoom.title='작업 화면 확대 / 축소 · 저장은 400 × 400'
 $('#status').before(zoom)
