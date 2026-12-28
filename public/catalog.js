@@ -253,9 +253,9 @@ window.catalog=(()=>{
   panel('<div class="bookView"><div class="reader"></div><div class="reader"></div></div>')
   const box=$('.bookView'),img=image(r.pages[pg])
   box.firstChild.append(action('←',()=>{select(book-1);display(0)}),r.name,action('→',()=>{select(book+1);display(0)}))
-  const prev=action('‹',()=>display(pg-1)),next=action('›',()=>display(pg+1)),zoom=action('＋',()=>zoom.setAttribute('aria-pressed',box.classList.toggle('zoom')))
-  prev.disabled=!pg;next.disabled=pg===total-1;zoom.id='zoomPage'
-  box.lastChild.append(prev,(pg+1)+' / '+total,next,zoom)
+  const prev=action('‹',()=>display(pg-1)),next=action('›',()=>display(pg+1))
+  prev.disabled=!pg;next.disabled=pg===total-1
+  box.lastChild.append(prev,(pg+1)+' / '+total,next)
   img.alt=r.name+' '+(pg+1)+'쪽'
   img.onclick=e=>{const rect=img.getBoundingClientRect();(e.clientX<rect.left+rect.width/2?prev:next).click()}
   box.firstChild.after(img);modal.scrollTop=0

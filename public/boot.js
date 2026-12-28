@@ -180,7 +180,7 @@ async function publish(){
   if(!Object.values(old).includes(path)&&!Object.values(files).includes(path))await call('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true'}})
   files[k]=path
  }
- const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{settings,files,translations}}})
+ const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings,files,translations}}})
  if(!rows.length)throw new Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
  site=rows[0];localStorage.setItem(BASE,site.version)
  authorText.update(translations)
@@ -215,8 +215,15 @@ const published=site.data.settings||{}
 window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
-window.backend=url?{call,posts,fileUrl,translations:site.data.translations}:null
+window.backend=url?{call,posts,fileUrl,translations:site.data.translations,boards:site.data.journalBoards}:null
 if(admin){
+ async function savePartial(data){
+  const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data}})
+  if(!rows.length)throw Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
+  site=rows[0]
+  localStorage.setItem(BASE,site.version)
+ }
+ backend.saveBoards=boards=>savePartial({...site.data,journalBoards:boards})
  const keys=['doodleTitles','removedDrawings']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
@@ -226,10 +233,7 @@ if(admin){
    if(!changed.length)return
    const settings={...site.data.settings}
    for(const key of changed)settings[key]=draft.getItem(key)
-   const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings}}})
-   if(!rows.length)throw Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
-   site=rows[0]
-   localStorage.setItem(BASE,site.version)
+   await savePartial({...site.data,settings})
   }
  }
 }
@@ -240,7 +244,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=gamepage1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=boards1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

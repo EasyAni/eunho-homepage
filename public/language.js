@@ -13,6 +13,11 @@ Portfolio|Portfolio|作品|Portfolio
 ▶ 자동|▶ Auto|▶ 自動|▶ Auto
 Ⅱ 멈춤|Ⅱ Pause|Ⅱ 停止|Ⅱ Pause
 Journal|Journal|日記|Journal
+아직 글이 없어요.|No posts yet.|まだ記事がありません。|Pas encore d’articles.
+게시판 관리|Manage boards|カテゴリー管理|Gérer les catégories
+게시판 저장|Save boards|カテゴリーを保存|Enregistrer les catégories
+추가 태그|Extra tag|追加タグ|Tag supplémentaire
+게시판|Board|カテゴリー|Catégorie
 그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.|Meet EasyAni, a tool for drawing and animation.|絵とアニメを作るためのツール、EasyAniを紹介します。|Découvrez EasyAni, un outil de dessin et d’animation.
 이력|Experience|経歴|Parcours
 작업 이야기|My background|これまでの活動|Mon parcours

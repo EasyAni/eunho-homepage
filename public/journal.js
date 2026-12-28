@@ -22,9 +22,99 @@ function remember(rows){
 }
 remember(visible())
 if(editing)try{for(const t of JSON.parse(localStorage.getItem('journal-tags')||'[]'))known.add(t)}catch{}
+// Board keys are the original tag strings, so a rename keeps URLs and posts intact.
+let boards=backend?.boards??['작업기','다이어리','콘텐츠'].map(key=>({key,name:key}))
+const boardName=key=>boards.find(b=>b.key===key)?.name||key
+function sidebar(){
+ const bar=element('div',null,'boardBar')
+ bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Journal')
+ const items=[{key:'',name:'All'},...boards.filter(b=>!b.hidden)]
+ if(filter&&!items.some(b=>b.key===filter))items.push({key:filter,name:boardName(filter)})
+ for(const {key,name} of items){
+  const a=element('a',name)
+  a.href=listHash(0,key)
+  if(filter===key)a.setAttribute('aria-current','page')
+  bar.append(a)
+ }
+ if(backend&&editing)bar.append(action('게시판 관리',()=>{
+  panel('<h3>게시판 관리</h3>')
+  $('article').append(boardManager(()=>modal.close()))
+ }))
+ return bar
+}
+function boardManager(done){
+ const box=element('div',null,'boardManager'),rows=element('div'),status=element('output')
+ const records=boards.map(b=>({...b}))
+ const field=element('input')
+ field.placeholder='새 게시판 이름';field.maxLength=18
+ const normalize=s=>s.trim().replace(/^#+/,'').trim()
+ const add=action('추가',()=>{
+  const name=normalize(field.value)
+  if(!name)return field.focus()
+  const old=records.find(b=>b.key===name||b.name===name)
+  if(old&&!old.hidden){status.textContent='이미 있는 게시판이에요.';return}
+  if(old){old.hidden=false;old.name=name}
+  else records.push({key:name,name})
+  field.value='';status.textContent='';draw()
+ })
+ const line=element('div',null,'boardLine')
+ line.append(field,add)
+ function draw(){
+  rows.replaceChildren()
+  const shown=records.filter(b=>!b.hidden)
+  function move(b,to){
+   const dest=records.indexOf(shown[to])
+   records.splice(records.indexOf(b),1);records.splice(dest,0,b);draw()
+  }
+  shown.forEach((b,i)=>{
+   const row=element('div',null,'boardLine'),input=element('input')
+   input.value=b.name;input.maxLength=18;input.setAttribute('aria-label','게시판 이름')
+   input.oninput=()=>b.name=input.value
+   const up=action('↑',()=>move(b,i-1)),down=action('↓',()=>move(b,i+1))
+   up.disabled=!i;down.disabled=i===shown.length-1
+   row.append(input,up,down,action('빼기',()=>{
+    b.name=boards.find(old=>old.key===b.key)?.name||b.key
+    b.hidden=true;draw()
+   }))
+   rows.append(row)
+  })
+ }
+ box.onkeydown=e=>{
+  if(e.key==='Enter'&&e.target.localName==='input'){
+   e.preventDefault()
+   if(e.target===field)add.click()
+  }
+ }
+ const save=action('게시판 저장',async()=>{
+  if(normalize(field.value)){add.click();if(normalize(field.value))return}
+  const next=records.filter(b=>!b.hidden||boards.some(o=>o.key===b.key)).map(b=>({...b,name:normalize(b.name)}))
+  if(next.some(b=>!b.name||b.name.toLowerCase()==='all'||next.some(o=>o!==b&&(o.key===b.name||o.name===b.name)))){
+   status.textContent='All과 겹치지 않는 서로 다른 이름을 입력해 주세요.';return
+  }
+  box.inert=true
+  const form=box.closest('form')
+  if(form)form.inert=true
+  try{
+   await backend.saveBoards(next)
+   const added=next.find(b=>!b.hidden&&!boards.some(o=>!o.hidden&&o.key===b.key))
+   boards=next
+   for(const draft of drafts.values())draft.updateBoards()
+   done(added?.key)
+   home()
+   if($('.page-note')){
+    if(filter&&boards.some(b=>b.key===filter&&b.hidden))history.replaceState(null,'',location.hash.split('?')[0])
+    journal($('.page-note'))
+   }
+  }catch(e){console.warn(e);status.textContent='저장하지 못했어요. 다른 창에서 게시했다면 새로고침해 주세요.'}
+  finally{box.inert=false;if(form)form.inert=false}
+ })
+ box.append(rows,line,element('small','게시판 저장 시 바로 반영돼요. 목록에서 빼도 글은 All에 남아요.'),save,status)
+ draw()
+ return box
+}
 function tagLine(post,clickable){
  const tags=element('div',null,'postTags')
- for(const tag of meta(post).tags)tags.append(clickable?action(tag,()=>goList(0,tag)):element('span',tag))
+ for(const tag of meta(post).tags)tags.append(clickable?action(boardName(tag),()=>goList(0,tag)):element('span',boardName(tag)))
  return tags
 }
 function saveIntro(value){
@@ -163,6 +253,7 @@ function controls(post,parent){
 function write(post){
  const id=post?.id
  if(!drafts.has(id))drafts.set(id,editor(post))
+ else if(!post&&!dirty(drafts.get(id)))drafts.get(id).updateBoards(filter)
  panel('<h3>Journal</h3>')
  $('article').append(drafts.get(id))
 }
@@ -172,7 +263,8 @@ function editor(post){
  const form=document.createElement('form')
  form.id='guestForm'
  form.innerHTML=`<label>제목<input name="heading" required maxlength="100"></label>
-<div class="tagInputs"><label>태그 1<input list="tagChoices" maxlength="18" placeholder="선택 또는 직접 입력"></label><label>태그 2<input list="tagChoices" maxlength="18"></label><datalist id="tagChoices"></datalist></div>
+<div class="tagInputs"><label>게시판<select name="board"></select></label><label>추가 태그<input list="tagChoices" maxlength="18"></label><datalist id="tagChoices"></datalist></div>
+<details class="boardOptions"><summary>게시판 관리</summary></details>
 <div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진·영상</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4" multiple hidden></div>
 <div class="post body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
 <div class="chooseCover"></div><small>사진·GIF·MP4는 자동 압축됩니다. 첨부당 최대 20MB까지 저장할 수 있어요. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
@@ -182,8 +274,25 @@ function editor(post){
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
  const initial=meta(post)
- const inputs=[...form.querySelectorAll('.tagInputs input')]
- inputs.forEach((input,i)=>input.value=initial.tags[i]||'')
+ const select=form.querySelector('[name=board]'),extra=form.querySelector('.tagInputs input')
+ const inputs=[select,extra]
+ const options=form.querySelector('.boardOptions')
+ form.updateBoards=(key=select.value)=>{
+  select.replaceChildren(new Option('선택 안 함',''))
+  for(const b of boards)if(!b.hidden||key===b.key)select.add(new Option(b.name,b.key))
+  if(key&&![...select.options].some(o=>o.value===key))select.add(new Option(key,key))
+  select.value=key
+ }
+ form.updateBoards(post?initial.tags[0]||'':filter)
+ extra.value=initial.tags[1]||''
+ options.ontoggle=()=>{
+  if(!options.open)return
+  options.querySelector('.boardManager')?.remove()
+  options.append(boardManager(key=>{
+   if(key){form.updateBoards(key);form.dataset.dirty=true}
+   options.open=false
+  }))
+ }
  for(const tag of known)form.querySelector('datalist').append(new Option(tag,tag))
  const covers=form.querySelector('.chooseCover')
  const imagesInPost=()=>[...area.querySelectorAll('img')].filter(img=>photos.has(img.src)||img.src.startsWith(PHOTOS))
@@ -204,7 +313,7 @@ function editor(post){
  }
  new MutationObserver(choose).observe(area,{childList:true,subtree:true})
  choose()
- form.oninput=()=>form.dataset.dirty=true
+ form.oninput=e=>{if(!options.contains(e.target))form.dataset.dirty=true}
  const run=(command,value)=>{
   area.focus()
   const selection=getSelection()
@@ -264,6 +373,7 @@ function editor(post){
  }
  form.onsubmit=async e=>{
   e.preventDefault()
+  if(options.open){status.textContent='게시판 설정을 저장하거나 닫아 주세요.';return}
   if(!area.textContent.trim()&&!area.querySelector('img,video')){status.textContent='본문을 써 주세요.';area.focus();return}
   if(save.disabled)return
   save.disabled=true;status.textContent='저장하는 중…';area.contentEditable=false
@@ -271,7 +381,8 @@ function editor(post){
   try{
    const title=form.heading.value.trim()
    const walker=document.createTreeWalker(clean(area.innerHTML),NodeFilter.SHOW_TEXT)
-   const texts=[title,...inputs.map(el=>el.value.trim().replace(/^#+/,''))]
+   const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'').trim()).filter(Boolean))]
+   const texts=[title,...tags.map(boardName)]
    while(walker.nextNode())texts.push(walker.currentNode.data)
    const previous=authorText.unpack(post?.body)
    const translation=authorText.prepare(texts,previous).catch(()=>null)
@@ -282,7 +393,6 @@ function editor(post){
     await backend.call('/storage/v1/object/media/journal/'+name,{method:'POST',body:blob})
     for(const same of area.querySelectorAll('img,video'))if(same.getAttribute('src')===src)same.src=PHOTOS+name
    }
-   const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'')).filter(Boolean))]
    const cover=selected===null?-1:Math.max(0,imagesInPost().indexOf(selected))
    const prefix=!tags.length&&!cover&&post!==intro?'':'<!--journal:'+cover+':'+tags.map(t=>'t'+hex(t)+':').join('')+'-->'
    let body=prefix+clean(area.innerHTML).innerHTML
@@ -340,7 +450,7 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
  if(!list)return
  const ticket=++serial
  try{
-  const rows=(!backend||(!n&&!tag))?posts:await fetchRows(n,tag)
+  const rows=!backend?posts.filter(p=>!tag||meta(p).tags.includes(tag)):(!n&&!tag)?posts:await fetchRows(n,tag)
   if(ticket!==serial||!list.isConnected)return
   const count=rows.total??rows.length,extra=intro&&(!tag||meta(intro).tags.includes(tag))
   const total=count+(extra?1:0)
@@ -353,7 +463,7 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
   current=n;filter=tag
   list.replaceChildren()
   if(backend&&editing)list.append(action('＋ 글쓰기',()=>write()))
-  if(filter)list.append(action(filter+' ×',()=>goList(0,'')))
+  if(!total)list.append(element('p','아직 글이 없어요.','emptyBoard'))
   const batch=[...rows]
   if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
   for(const post of batch){
@@ -380,6 +490,11 @@ return list=>{
  current=Math.min(100000,Math.max(0,(parseInt(params.get('page'),10)||1)-1))
  filter=(params.get('tag')||'').slice(0,18)
  const id=path.split('/')[1]
+ if(!list.parentElement.classList.contains('journalLayout')){
+  const layout=element('div',null,'journalLayout')
+  list.before(layout);layout.append(list)
+ }else list.previousElementSibling?.remove()
+ list.before(sidebar())
  return id?detail(list,id):loadPage(current,filter,true)
 }
 })()
