@@ -145,7 +145,7 @@ window.catalog=(()=>{
    if(submit.disabled)return
    submit.disabled=true
    try{
-    const next={...row}
+    const next={...row,orderId:row?orderKey(type,row):crypto.randomUUID()}
     if(type==='games')next.id=row?gameId(row):crypto.randomUUID()
     for(const k of names)next[k]=form.elements.namedItem(k).value.trim()
     if(!next.name){status.textContent='제목을 입력해 주세요.';return}
@@ -197,6 +197,22 @@ window.catalog=(()=>{
  }
  const originals=new Map(Array.from(document.querySelectorAll('#games a'),(a,i)=>[a.href,['snow','bapjwo','water'][i]]))
  const gameId=r=>r.id||originals.get(r.link)||encodeURIComponent(r.link)
+ function orderKey(type,r){
+  return r.orderId||(type==='games'?gameId(r):r.cover||r.pages?.[0]||'slot-'+r.slot)
+ }
+ function sortSection(type){
+  data[type]=ordered(type,data[type],r=>orderKey(type,r))
+ }
+ for(const type of Object.keys(labels)){
+  // Legacy entries may point at the same drawing twice.
+  const seen=new Map()
+  for(const row of data[type]){
+   const key=orderKey(type,row),count=seen.get(key)||0
+   if(count)row.orderId=key+'-'+count
+   seen.set(key,count+1)
+  }
+  sortSection(type)
+ }
  function game(r){
   const a=element('a',null,'play')
   a.href='#games/'+gameId(r)
@@ -276,6 +292,18 @@ window.catalog=(()=>{
   img.alt=r.name+' '+(pg+1)+'쪽'
   img.onclick=e=>{const rect=img.getBoundingClientRect();(e.clientX<rect.left+rect.width/2?prev:next).click()}
   box.firstChild.after(img);modal.scrollTop=0
+  if(total>1){
+   const strip=element('div',null,'bookPages')
+   r.pages.forEach((key,i)=>{
+    const b=action('',()=>display(i))
+    b.setAttribute('aria-label',(i+1)+'쪽')
+    if(i===pg)b.setAttribute('aria-current','page')
+    b.append(image(key));strip.append(b)
+   })
+   box.append(strip)
+   const active=strip.children[pg]
+   strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
+  }
   manage($('article'),'comics',r)
  }
  document.addEventListener('keydown',e=>{
@@ -321,7 +349,19 @@ window.catalog=(()=>{
    }
    if(editing){
     const add=action('＋ '+labels[type]+' 추가',()=>edit(type))
-    add.className='addEntry';block.append(add,element('small',draftNote,'publishHint'))
+    add.className='addEntry';block.append(add)
+    const available=()=>data[type].filter(r=>type!=='personal'||!removedDrawings.has(r.slot))
+    if(backend&&available().length>1)block.append(orderButton(type,title||labels[type],()=>available().map(r=>({
+     id:orderKey(type,r),name:type==='official'?r.name+' · '+r.title:nameOf(r),
+     thumb:type==='games'?null:type==='personal'?personalMedia(r,true):image(type==='comics'?r.pages[0]:r.cover)
+    })),()=>{
+     sortSection(type);pagesByType[type]=0
+     if(type==='official')pair=0
+     if(type==='comics')book=0
+     if(type==='personal')filter='All'
+     refresh()
+    }))
+    block.append(element('small',draftNote,'publishHint'))
    }
    let rows=data[type]
    if(type==='personal'){

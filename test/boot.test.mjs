@@ -62,3 +62,12 @@ test('누적 집계가 실패해도 오늘 방문을 다시 세지 않는다',as
  assert.equal(elements['.today b'].textContent,'3')
  assert.equal(elements['#total b'],undefined)
 })
+
+test('saved order leaves new items first and keeps media slots stable',async()=>{
+ const site=[{version:1,data:{orders:{doodles:['b','removed','a']}}}]
+ const {window}=await boot({url:'https://x.test',fetch:async u=>new Response(JSON.stringify(u.includes('/site')?site:[]))})
+ const rows=['new2','new1','a','b']
+ assert.deepEqual(window.ordered('doodles',rows,x=>x),['new2','new1','b','a'])
+ assert.deepEqual(window.ordered('games',rows,x=>x),['new2','new1','a','b'])
+ assert.equal(rows[2],'a')
+})

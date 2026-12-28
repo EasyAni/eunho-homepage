@@ -6,7 +6,7 @@ const TAGS=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H4','UL','OL',
 let posts=backend?.posts||[]
 const sampleKey='journal-intro'
 let intro=JSON.parse(draft.getItem(sampleKey)??'{"id":"intro","title":"EasyAni 작업실 구경하기","body":"<p>그림과 애니메이션을 만드는 도구 EasyAni를 소개합니다.</p>"}')
-const visible=()=>intro?[...posts,intro]:posts
+const visible=()=>ordered('journal',intro?[...posts.filter(p=>p.id!=='intro'),intro]:posts.filter(p=>p.id!=='intro'),p=>String(p.id))
 const SIZE=10
 let current=0,filter='',serial=0
 // A non-rendered prefix preserves existing HTML posts without a database migration.
@@ -443,8 +443,34 @@ async function finishTranslation(saved,original,marker,translation){
   if(location.hash.split('?')[0]==='#note/'+saved.id)refreshRoute(false)
  }
 }
-function fetchRows(n,tag){
- return backend.call(API+'?select=*&order=id.desc&limit='+SIZE+'&offset='+n*SIZE+(tag?'&body=like.*:t'+hex(tag)+':*':''),{headers:{Prefer:'count=exact'}})
+const byTag=tag=>tag?'&body=like.*:t'+hex(tag)+':*':''
+async function journalIndex(tag='',titles=false){
+ const rows=[]
+ // Fetch only IDs for pagination. Article bodies and translations stay on their page.
+ do{
+  const page=await backend.call(API+'?select='+(titles?'id,title':'id')+'&order=id.desc&limit=500&offset='+rows.length+byTag(tag),{headers:{Prefer:'count=exact'}})
+  rows.push(...page)
+  if(!page.length||rows.length>=(page.total??rows.length))break
+ }while(true)
+ if(intro&&(!tag||meta(intro).tags.includes(tag)))rows.push(intro)
+ return ordered('journal',rows,p=>String(p.id))
+}
+async function fetchRows(n,tag){
+ if(!backend.orders.journal?.length)return backend.call(API+'?select=*&order=id.desc&limit='+SIZE+'&offset='+n*SIZE+byTag(tag),{headers:{Prefer:'count=exact'}})
+ const index=await journalIndex(tag)
+ const batch=index.slice(n*SIZE,(n+1)*SIZE)
+ const ids=batch.filter(p=>p!==intro).map(p=>p.id)
+ const page=ids.length?await backend.call(API+'?select=*&id=in.('+ids.join(',')+')'):[]
+ const result=batch.map(p=>p===intro?p:page.find(row=>row.id===p.id)).filter(Boolean)
+ result.total=index.length;result.sorted=true
+ return result
+}
+async function sortJournal(){
+ posts=await fetchRows(0,'')
+ if(!location.hash.startsWith('#note')){home();return}
+ home()
+ history.replaceState(null,'',listHash(0,''))
+ refreshRoute(false)
 }
 async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
  if(!list)return
@@ -452,7 +478,7 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
  try{
   const rows=!backend?posts.filter(p=>!tag||meta(p).tags.includes(tag)):(!n&&!tag)?posts:await fetchRows(n,tag)
   if(ticket!==serial||!list.isConnected)return
-  const count=rows.total??rows.length,extra=intro&&(!tag||meta(intro).tags.includes(tag))
+  const count=rows.total??rows.length,extra=!rows.sorted&&intro&&(!tag||meta(intro).tags.includes(tag))
   const total=count+(extra?1:0)
   if(n&&n*SIZE>=total){
    const last=Math.max(0,Math.ceil(total/SIZE)-1)
@@ -462,7 +488,10 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
   remember(rows)
   current=n;filter=tag
   list.replaceChildren()
-  if(backend&&editing)list.append(action('＋ 글쓰기',()=>write()))
+  if(backend&&editing){
+   list.append(action('＋ 글쓰기',()=>write()))
+   if(!active&&!filter&&total>1)list.append(orderButton('journal','Journal',async()=>(await journalIndex('',true)).map(p=>({id:String(p.id),name:p.title})),sortJournal))
+  }
   if(!total)list.append(element('p','아직 글이 없어요.','emptyBoard'))
   const batch=[...rows]
   if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
@@ -485,7 +514,19 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
  }catch(e){console.warn(e);alert('목록을 불러오지 못했어요.')}
 }
 home()
-return list=>{
+let initialOrder
+if(backend?.orders.journal?.length&&posts.total!=null&&posts.total+(intro?1:0)<=SIZE){
+ posts=visible()
+ posts.total=posts.length;posts.sorted=true
+}else if(backend?.orders.journal?.length){
+ const original=posts
+ initialOrder=fetchRows(0,'').then(rows=>{
+  if(posts===original){posts=rows;home()}
+ }).catch(console.warn)
+}
+return async list=>{
+ if(initialOrder)await initialOrder
+ if(!list.isConnected)return
  const [path,query]=location.hash.split('?'),params=new URLSearchParams(query)
  current=Math.min(100000,Math.max(0,(parseInt(params.get('page'),10)||1)-1))
  filter=(params.get('tag')||'').slice(0,18)

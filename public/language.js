@@ -18,6 +18,7 @@ Journal|Journal|日記|Journal
 두들로도 올리기|Also post to Doodle|落書きにも投稿|Publier aussi dans Doodle
 ＋ 두들 추가|＋ Add doodle|＋ 落書きを追加|＋ Ajouter un dessin
 두들 추가|Add doodle|落書きを追加|Ajouter un dessin
+순서 편집|Reorder|並べ替え|Réorganiser
 게시판 관리|Manage boards|カテゴリー管理|Gérer les catégories
 게시판 저장|Save boards|カテゴリーを保存|Enregistrer les catégories
 추가 태그|Extra tag|追加タグ|Tag supplémentaire

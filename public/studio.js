@@ -26,7 +26,8 @@ function drawings(includeTrash=false){
  const order=[]
  for(let i=items.length-1;i>=builtInCount;i--)order.push(i)
  for(let i=0;i<builtInCount;i++)order.push(i)
- return includeTrash?order:order.filter(i=>!removedDrawings.has(i))
+ const sorted=ordered('doodles',order,i=>items[i][0])
+ return includeTrash?sorted:sorted.filter(i=>!removedDrawings.has(i))
 }
 function show(n){
  const ids=drawings(),count=ids.length

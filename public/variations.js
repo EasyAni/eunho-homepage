@@ -82,6 +82,11 @@ function route(){
   if(window.doodlePublish){
    const bar=element('div',null,'drawingPublish')
    bar.append(action('＋ 두들 추가',addDoodle))
+   if(drawings().length>1)bar.append(orderButton('doodles','Doodle',()=>drawings().map(i=>{
+    const wrap=element('div')
+    wrap.innerHTML=media(i,true)
+    return {id:items[i][0],name:items[i][1],thumb:wrap.firstElementChild}
+   }),()=>{auto(false);show(drawings()[0]);route()}))
    help.prepend(bar)
   }
   if(window.doodlePublish?.pending()){

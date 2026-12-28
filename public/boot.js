@@ -228,12 +228,25 @@ window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
 window.backend=url?{call,posts,fileUrl,translations:site.data.translations,boards:site.data.journalBoards,doodles:site.data.doodles||[]}:null
+const orders={...site.data.orders}
+window.ordered=(type,rows,key)=>{
+ const ids=orders[type]
+ if(!ids?.length)return rows
+ // Unranked additions are already newest first. Never renumber stored slots.
+ const rank=new Map(ids.map((id,i)=>[id,i]))
+ return rows.slice().sort((a,b)=>(rank.get(key(a))??-1)-(rank.get(key(b))??-1))
+}
+if(window.backend)window.backend.orders=orders
 if(admin){
  async function savePartial(data){
   const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data}})
   if(!rows.length)throw Object.assign(Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.'),{versionConflict:true})
   site=rows[0]
   localStorage.setItem(BASE,site.version)
+ }
+ backend.saveOrder=async(type,ids)=>{
+  await savePartial({...site.data,orders:{...orders,[type]:ids}})
+  orders[type]=ids
  }
  backend.saveBoards=boards=>savePartial({...site.data,journalBoards:boards})
  const keys=['doodleTitles','removedDrawings']
@@ -269,9 +282,9 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
+for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=share1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=order1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false
