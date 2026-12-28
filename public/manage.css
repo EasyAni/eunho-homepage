@@ -82,6 +82,18 @@ dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19p
  #bio .profileInstagram{margin-left:calc(12% - 12.5px)}
 }
 #bio .profileInstagram:is(:hover,:focus-visible){color:var(--accent)}
+.profileStats{display:contents}
+@media(max-width:800px){
+ #bio .profileStats{display:flex;align-items:center;justify-content:space-between;max-width:140px;min-height:36px;gap:2px}
+ .free #bio .profileStats .today{display:grid;grid-template-columns:auto auto;width:auto;margin:0;gap:4px;letter-spacing:0}
+ #bio .profileStats .today span{display:contents}
+ #bio .profileStats .today b{margin:0;text-align:left}
+ #bio .profileStats .profileInstagram{position:relative;flex:none;width:20px;height:36px;margin:0}
+ #bio .profileStats .profileInstagram:after{content:'';position:absolute;inset:0 -6px}
+}
+@media(max-width:385px){
+ .free #bio .profileStats .today{font-size:10px;column-gap:3px}
+}
 
 /* Archive grids and compact list views */
 body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#addRight,#addArt){display:none!important}
