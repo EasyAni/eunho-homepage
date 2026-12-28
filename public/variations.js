@@ -59,7 +59,7 @@ function addDoodle(){
 function route(){
  const tool=location.hash==='#tool'
  if(tool)history.replaceState(null,'','#home')
- const id=/^#note[/?]/.test(location.hash)?'note':location.hash.startsWith('#games/')?'games':location.hash.slice(1),inside=Object.hasOwn(title,id)
+ const id=/^#note[/?]/.test(location.hash)?'note':location.hash.slice(1).split('/')[0],inside=Object.hasOwn(title,id)
  if(modal.open)modal.close()
  body.classList.toggle('inside',inside)
  homeNodes.forEach(n=>{if(n.id!=='addRight')n.hidden=inside})

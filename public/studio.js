@@ -114,8 +114,6 @@ function auto(on){
  button.title=on?'자동 넘김 멈추기':'8초마다 다음 그림 보기'
 }
 $('#auto').onclick=()=>auto(!timer)
-function read(n){panel('<div class="reader"><button id="before">←</button> 은호호하하　'+(n+1)+' / 4 <button id="after">→</button></div><img src="assets/page-0'+[1,3,4,5][n]+'.png" alt="은호호하하 미리보기">');$('#before').onclick=()=>read((n+3)%4);$('#after').onclick=()=>read((n+1)%4)}
-$('#read').onclick=()=>read(0)
 const pages={tool:'<section class="releaseBox"><strong>EasyAni</strong><p>언젠가 공개할지도..?</p><button id="release" type="button">출시해</button><output id="votes" aria-label="출시 요청 수" aria-live="polite">…</output></section>',games:'<h3>Games</h3>준비 중입니다.',about:'<h3>김은호 / eunho</h3><p>그림과 애니메이션을 만듭니다.</p><a href="mailto:keh99428@naver.com">keh99428@naver.com</a>'}
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panel(pages[b.dataset.open]))
 

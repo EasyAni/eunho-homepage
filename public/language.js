@@ -18,6 +18,11 @@ Journal|Journal|日記|Journal
 두들로도 올리기|Also post to Doodle|落書きにも投稿|Publier aussi dans Doodle
 ＋ 두들 추가|＋ Add doodle|＋ 落書きを追加|＋ Ajouter un dessin
 두들 추가|Add doodle|落書きを追加|Ajouter un dessin
+읽기 방식|Reading mode|読み方|Mode de lecture
+페이지 넘김|Page by page|ページめくり|Page par page
+세로 스크롤|Vertical scroll|縦スクロール|Défilement vertical
+← 이전 만화|← Previous comic|← 前の漫画|← BD précédente
+다음 만화 →|Next comic →|次の漫画 →|BD suivante →
 순서 편집|Reorder|並べ替え|Réorganiser
 게시판 관리|Manage boards|カテゴリー管理|Gérer les catégories
 게시판 저장|Save boards|カテゴリーを保存|Enregistrer les catégories
