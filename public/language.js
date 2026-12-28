@@ -15,6 +15,7 @@ Portfolio|Portfolio|作品|Portfolio
 Journal|Journal|日記|Journal
 아직 글이 없어요.|No posts yet.|まだ記事がありません。|Pas encore d’articles.
 추가 ＋|Add ＋|追加 ＋|Ajouter ＋
+두들로도 올리기|Also post to Doodle|落書きにも投稿|Publier aussi dans Doodle
 ＋ 두들 추가|＋ Add doodle|＋ 落書きを追加|＋ Ajouter un dessin
 두들 추가|Add doodle|落書きを追加|Ajouter un dessin
 게시판 관리|Manage boards|カテゴリー管理|Gérer les catégories

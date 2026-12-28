@@ -180,11 +180,23 @@ async function publish(){
   if(!Object.values(old).includes(path)&&!Object.values(files).includes(path))await call('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true'}})
   files[k]=path
  }
- const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings,files,translations}}})
+ const doodles=[...(site.data.doodles||[])]
+ const additions=[]
+ for(const work of (JSON.parse(catalog||'{}').personal||[]).slice().reverse()){
+  if(!work.shareDoodle||!work.cover||doodles.some(d=>d.id===work.cover))continue
+  const path=files['eunho-media/'+work.cover]
+  if(!path)throw Error('두들로 올릴 파일이 없어요. 개인 작업에서 파일을 다시 선택해 주세요.')
+  const row={id:work.cover,title:work.name,path}
+  doodles.push(row);additions.push(row)
+ }
+ const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings,files,translations,doodles}}})
  if(!rows.length)throw new Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
  site=rows[0];localStorage.setItem(BASE,site.version)
  authorText.update(translations)
- const unused=Object.values(old).filter(p=>!Object.values(files).includes(p))
+ backend.doodles=doodles
+ for(const row of additions)registerDoodle(row)
+ const retained=new Set([...Object.values(files),...doodles.map(d=>d.path)])
+ const unused=Object.values(old).filter(p=>!retained.has(p))
  if(unused.length)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused}}).catch(console.warn)
  return missing
 }
@@ -259,7 +271,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=homeadd1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=share1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

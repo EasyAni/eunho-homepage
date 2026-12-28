@@ -104,27 +104,33 @@ window.catalog=(()=>{
   if(type==='games')form.className='gameEditor'
   const fields={name:'제목',link:'링크',date:'날짜',title:'작품명',role:'담당',description:'설명'}
   const names={official:['name','title','date','role','description','link'],games:['name','link','description'],personal:['name'],comics:['name']}[type]
-  let choice,file
-  if(type==='personal'){
-   choice=field('두들에서 선택',element('select'))
-   choice.add(new Option('직접 업로드','',false,!!row?.cover))
-   for(const i of drawings())choice.add(new Option(items[i][1],i,false,row?.slot===i))
-   file=field('이미지·GIF·MP4 (자동 압축)',element('input'))
-   file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,video/mp4'
-   choice.onchange=()=>{
-    file.parentElement.hidden=choice.value!==''
-    file.required=choice.value===''&&!row?.cover
-    if(choice.value!=='')file.value=''
-   }
-   choice.onchange()
-  }
+  let file,share
   for(const k of names){
    const input=field(type==='official'&&k==='name'?'아티스트 / 프로젝트':fields[k],element(k==='description'?'textarea':'input'))
    if(k==='name'||k==='title')input.autocomplete='off'
    input.name=k;input.value=row?.[k]||'';input.maxLength=k==='description'||k==='link'?1200:100
    if(k==='link'){input.type='url';input.pattern='https?://.+'}
-   input.required=k==='link'||k==='name'&&type!=='personal'
-   if(type==='personal')input.placeholder='두들 선택 시 제목 생략 가능'
+   input.required=k==='link'||k==='name'
+   if(type==='personal'&&row)input.value=nameOf(row)
+  }
+  if(type==='personal'){
+   file=field('이미지·GIF·MP4 (자동 압축)',element('input'))
+   file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,video/mp4'
+   file.required=!row
+   if(backend){
+    const label=element('label',null,'shareDoodle')
+    share=element('input');share.type='checkbox'
+    label.append(share,'두들로도 올리기');form.append(label)
+    const linked=row?.slot!=null||backend.doodles.some(d=>d.id===row?.cover)
+    share.checked=!!row?.shareDoodle
+    if(linked){
+     file.onchange=()=>{
+      share.disabled=!file.files.length
+      share.checked=share.disabled
+     }
+     file.onchange()
+    }
+   }
   }
   if(['comics','official','games'].includes(type)){
    file=field(type==='comics'?'만화 전 페이지 · 선택 순서대로 전체 교체':'대표 이미지',element('input'))
@@ -142,16 +148,14 @@ window.catalog=(()=>{
     const next={...row}
     if(type==='games')next.id=row?gameId(row):crypto.randomUUID()
     for(const k of names)next[k]=form.elements.namedItem(k).value.trim()
-    if(type!=='personal'&&!next.name){status.textContent='제목을 입력해 주세요.';return}
-    if(choice){
-     if(choice.value===''){
-      if(!next.name){status.textContent='제목을 입력해 주세요.';return}
+    if(!next.name){status.textContent='제목을 입력해 주세요.';return}
+    if(type==='personal'){
+     if(file.files.length){
       delete next.slot
-      if(file.files.length)next.video=file.files[0].type==='video/mp4'
-     }else{
-      next.slot=+choice.value
-      delete next.video;delete next.cover
+      next.video=file.files[0].type==='video/mp4'
      }
+     if(share?.checked&&!share.disabled)next.shareDoodle=true
+     else delete next.shareDoodle
     }
     if(file?.files.length){
      const files=[...file.files]

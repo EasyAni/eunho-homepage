@@ -41,6 +41,11 @@ function show(n){
  for(const key of ['prev','next','auto'])$('#'+key).disabled=count<2
  if(count<2&&timer)auto(false)
 }
+function registerDoodle(row){
+ const slot=items.push([row.id,row.title,row.path])-1
+ $('#targetPhoto').add(new Option('두들 · '+row.title,'d'+slot),0)
+ auto(false);show(slot)
+}
 function step(by){
  const ids=drawings()
  show(ids[(ids.indexOf(idx)+by+ids.length)%ids.length])

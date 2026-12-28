@@ -48,9 +48,7 @@ function addDoodle(){
    if(!form.isConnected||!modal.open)return
    status.textContent='게시 중…'
    const row=await doodlePublish.add(title,blob)
-   const slot=items.push([row.id,row.title,row.path])-1
-   $('#targetPhoto').add(new Option('두들 · '+title,'d'+slot),0)
-   auto(false);show(slot)
+   registerDoodle(row)
    if(form.isConnected&&modal.open)modal.close()
    if(location.hash==='#doodles'&&!modal.open)route()
   }catch(err){
