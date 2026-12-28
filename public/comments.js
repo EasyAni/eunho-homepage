@@ -1,8 +1,12 @@
 // Only published threads are readable. Drafts keep their ID when comments are turned off.
 window.postComments=(()=>{
+ const pending=new WeakMap()
+ function published(){
+  for(const slot of document.querySelectorAll('.commentThread'))pending.get(slot)?.()
+ }
  function setting(row){
   const label=element('label',null,'shareDoodle'),box=element('input')
-  box.type='checkbox';box.name='comments_enabled';box.checked=row?.comments_enabled===true
+  box.type='checkbox';box.name='comments_enabled';box.checked=row==null||row.comments_enabled===true
   label.append(box,'댓글 허용')
   return label
  }
@@ -24,7 +28,11 @@ window.postComments=(()=>{
   actions.append(element('small','공개되는 글이에요. 개인정보와 링크는 적지 말아 주세요.'),chars,send)
   form.append(label,actions)
   panel.append(summary,form,status,retry,rows,more)
-  parent.append(panel)
+  // Keep the comic reader's last-page visibility on a stable wrapper.
+  const slot=element('div',null,'commentThread')
+  slot.append(panel);parent.append(slot)
+  const draft=editing&&(type!=='journal'||row.id==='intro')
+  if(draft)pending.set(slot,()=>load(false,true))
   let revision=0,before,loaded=false,busy=false
   function lock(value){
    busy=value;form.inert=rows.inert=more.disabled=retry.disabled=value
@@ -53,9 +61,12 @@ window.postComments=(()=>{
     const data=await rpc('read_comments',{p_before:append?before:null,p_count_only:onlyCount})
     if(request!==revision)return
     if(!data){
-     panel.replaceWith(element('small',editing?'게시 후 댓글을 사용할 수 있어요.':'댓글이 닫혔어요.'))
+     const message=draft?'하단 에딧 → 게시하기를 누르면 댓글이 열려요. 다른 초안도 함께 게시돼요.':'댓글이 닫혔어요.'
+     slot.replaceChildren(element('small',message))
      return
     }
+    if(panel.parentNode!==slot)slot.replaceChildren(panel)
+    pending.delete(slot)
     count.textContent=data.total
     if(onlyCount)return
     if(!append)rows.replaceChildren()
@@ -66,6 +77,7 @@ window.postComments=(()=>{
    }catch{
     if(request!==revision)return
     count.textContent='–'
+    if(panel.parentNode!==slot)slot.replaceChildren(panel)
     if(!onlyCount){status.textContent='댓글을 불러오지 못했어요.';retry.hidden=false}
    }finally{if(request===revision&&!onlyCount)lock(false)}
   }
@@ -89,7 +101,7 @@ window.postComments=(()=>{
   }
   panel.ontoggle=()=>{if(panel.open&&!loaded&&!busy&&form.parentNode)load()}
   load(false,true)
-  return panel
+  return slot
  }
- return {setting,mount}
+ return {setting,mount,published}
 })()

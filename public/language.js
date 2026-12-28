@@ -8,7 +8,7 @@ const lines=`Works|Works|作品|Travaux
 다시 시도|Retry|再試行|Réessayer
 댓글을 불러오지 못했어요.|Could not load comments.|コメントを読み込めませんでした。|Impossible de charger les commentaires.
 댓글이 닫혔어요.|Comments are closed.|コメントは締め切られました。|Les commentaires sont fermés.
-게시 후 댓글을 사용할 수 있어요.|Comments will open once published.|公開後にコメントできます。|Commentaires disponibles après publication.
+하단 에딧 → 게시하기를 누르면 댓글이 열려요. 다른 초안도 함께 게시돼요.|To open comments, choose 에딧 → 게시하기 at the bottom. This also publishes your other drafts.|下部の「에딧 → 게시하기」でコメントを有効にできます。他の下書きも一緒に公開されます。|Pour ouvrir les commentaires, choisissez « 에딧 → 게시하기 » en bas de page. Vos autres brouillons seront aussi publiés.
 삭제하지 못했어요.|Could not delete.|削除できませんでした。|Suppression impossible.
 링크 없이 1~300자로 작성해 주세요.|Write 1–300 characters without links.|リンクなしで1～300文字で書いてください。|Écrivez de 1 à 300 caractères sans lien.
 같은 댓글이 있거나 글이 너무 많아요. 잠시 후 다시 시도해 주세요.|Duplicate or too many comments. Try again shortly.|重複または投稿が多すぎます。しばらくしてからお試しください。|Doublon ou trop de commentaires. Réessayez plus tard.

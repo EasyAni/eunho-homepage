@@ -308,7 +308,7 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-const scriptVersions={atelier:'dots1',catalog:'home2',language:'home2'}
+const scriptVersions={atelier:'dots1',catalog:'home2',language:'commentDefault1',comments:'commentDefault1'}
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
  s.src=name+'.js?v='+(scriptVersions[name]||'comments1');s.onload=ok;s.onerror=no;document.body.append(s)
@@ -355,6 +355,7 @@ if(admin){
  run(send,'자동 번역 및 게시 중…',async()=>{
   if($('#newPhoto').disabled)throw Error('두들 압축이 끝난 뒤 게시해 주세요.')
   const missing=await publish()
+  postComments.published()
   return missing.length?'게시 완료. 일부 번역 누락 ('+missing.join(', ')+'). PC Chrome에서 다시 게시해 주세요.':'게시했습니다. 모든 방문자에게 보입니다.'
  })
  run(revert,'',async()=>{if(confirm('게시하지 않은 수정 내용을 모두 버릴까요?')){await loadPublished();location.reload()}})

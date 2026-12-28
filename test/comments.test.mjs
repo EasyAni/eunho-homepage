@@ -8,7 +8,7 @@ function node(tag,textContent,cls){
  return {tag,textContent,cls,children:[],append(...nodes){
   for(const n of nodes)if(typeof n==='object')n.parentNode=this
   this.children.push(...nodes)
- },replaceChildren(...nodes){this.children=[];this.append(...nodes)},setAttribute(){},
+ },replaceChildren(...nodes){for(const n of this.children)if(typeof n==='object')n.parentNode=null;this.children=[];this.append(...nodes)},setAttribute(){},
  get childElementCount(){return this.children.length}}
 }
 function create(editing=false){
@@ -20,16 +20,21 @@ function create(editing=false){
   ]}
  }}
  vm.runInNewContext(source,{window,backend,editing,element:node,
-  document:{documentElement:{lang:'ko'}},action:(text,onclick)=>({...node('button',text),onclick})})
- return {page,calls,...window.postComments}
+  document:{documentElement:{lang:'ko'},querySelectorAll:()=>page.children},action:(text,onclick)=>({...node('button',text),onclick})})
+ return {page,calls,backend,...window.postComments}
 }
-test('closed posts make no requests and opening a thread loads text only on demand',async()=>{
- const {page,calls,mount,setting}=create()
+test('new posts allow comments by default and edits preserve existing settings',()=>{
+ const {setting}=create(true)
+ assert.equal(setting().children[0].checked,true)
  assert.equal(setting({}).children[0].checked,false)
+ assert.equal(setting({comments_enabled:false}).children[0].checked,false)
  assert.equal(setting({comments_enabled:true}).children[0].checked,true)
+})
+test('closed posts make no requests and opening a thread loads text only on demand',async()=>{
+ const {page,calls,mount}=create()
  mount(page,'journal',{id:1})
  assert.equal(calls.length,0)
- const thread=mount(page,'journal',{id:2,comments_enabled:true})
+ const [thread]=mount(page,'journal',{id:2,comments_enabled:true}).children
  assert.equal(calls[0].body.p_thread,'journal:2')
  assert.equal(calls[0].body.p_count_only,true)
  thread.open=true;thread.ontoggle()
@@ -42,7 +47,7 @@ test('game and comic comments stay separate and submit no visitor data',async()=
  const {page,calls,mount}=create()
  const row={comments_enabled:true,comment_id:'stable'}
  mount(page,'comics',row)
- const thread=mount(page,'games',row)
+ const [thread]=mount(page,'games',row).children
  assert.equal(calls[0].body.p_thread,'comics:stable')
  assert.equal(calls[1].body.p_thread,'games:stable')
  const form=thread.children[1],input=form.children[0].children[0]
@@ -51,4 +56,19 @@ test('game and comic comments stay separate and submit no visitor data',async()=
  assert.equal(calls[2].path,'/rest/v1/rpc/add_comment')
  assert.deepEqual({...calls[2].body},{p_thread:'games:stable',p_text:'hello'})
  assert.equal(input.value,'')
+})
+test('draft notice becomes a live thread after publication without changing comic visibility',async()=>{
+ const {page,backend,mount,published}=create(true)
+ let live=false
+ backend.call=async()=>live?{total:0,items:[]}:null
+ const slot=mount(page,'comics',{comment_id:'comic',comments_enabled:true})
+ slot.hidden=true
+ await new Promise(ok=>setImmediate(ok))
+ assert.match(slot.children[0].textContent,/에딧 → 게시하기/)
+ live=true
+ published()
+ await new Promise(ok=>setImmediate(ok))
+ assert.equal(slot.children[0].tag,'details')
+ assert.equal(slot.hidden,true)
+ assert.equal(slot.children[0].children[0].children[1].textContent,0)
 })
