@@ -101,6 +101,7 @@ window.catalog=(()=>{
   const field=(label,input)=>{
    const wrap=element('label',label);wrap.append(input);form.append(wrap);return input
   }
+  if(type==='games')form.className='gameEditor'
   const fields={name:'제목',link:'링크',date:'날짜',title:'작품명',role:'담당',description:'설명'}
   const names={official:['name','title','date','role','description','link'],games:['name','link','description'],personal:['name'],comics:['name']}[type]
   let choice,file

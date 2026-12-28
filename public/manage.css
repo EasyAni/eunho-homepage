@@ -50,6 +50,9 @@ footer #editUI,.manage button:hover,.removeGuest:hover{color:var(--accent)}
 dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19px/1.4 Arial,sans-serif;margin:0 0 16px;letter-spacing:-.4px}
 #guestForm label,#guestForm button,#guestNew,#collection.page-guest>button{font:13px/1.4 Arial,sans-serif}
 #guestForm input,#guestForm textarea{font:16px/1.5 Arial,sans-serif}
+dialog:has(.gameEditor){width:min(95vw,780px);max-width:calc(100% - 12px);padding-inline:clamp(10px,3vw,18px)}
+#guestForm.gameEditor{grid-template-columns:minmax(0,1fr)}
+#guestForm.gameEditor textarea{width:100%;box-sizing:border-box;min-height:clamp(168px,29dvh,240px);max-height: max(48dvh,240px);resize:vertical;field-sizing:content;padding:12px;line-height:1.6}
 #guestForm small,#guestForm .toolbar button,article #guestNew+p,.page-guest .guestRow,#guestForm output{font:12px/1.6 Arial,sans-serif}
 #guestForm small,article #guestNew+p{color:#68645f;word-break:keep-all}
 #collection.page-guest .removeGuest{background:none;color:inherit;padding:5px}
