@@ -1,14 +1,18 @@
 ;(()=>{
 const body=document.body,archive=$('#archive')
 const useWorks=$('nav a[href="#works"]')?.textContent==='Works'||!!$('#logoPick')
-const title={works:useWorks?'Works':'Portfolio',note:'Journal',guest:'Guestbook',games:'Games',comic:'Comics',about:'About',tool:'EasyAni',doodles:'Doodle'}
+const title={works:useWorks?'Works':'Portfolio',note:'Journal',guest:'Guestbook',games:'Games',comic:'Comics',about:'About',doodles:'Doodle'}
 const jump=id=>{location.hash=id}
 $('.logo').href='#home'
 for(const [id,route] of Object.entries({more:'works',comicList:'comic',gamesList:'games',listGuest:'guest',list:'doodles'})){
  const button=$('#'+id)
  button.onclick=()=>jump(route)
 }
-document.querySelectorAll('#note [data-open=tool]').forEach(b=>b.onclick=()=>jump('tool'))
+function showTool(){
+ panel('<div class="page-tool"></div>')
+ releasePanel(modal.querySelector('.page-tool'))
+}
+document.querySelectorAll('#note [data-open=tool]').forEach(b=>b.onclick=showTool)
 if(new URLSearchParams(location.search).get('layout')==='guest'){
  const row=element('div',null,'worksGuest'),guest=$('#guest'),desktop=matchMedia('(min-width:801px)')
  $('#works').before(row)
@@ -19,6 +23,8 @@ if(new URLSearchParams(location.search).get('layout')==='guest'){
 const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.worksGuest,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
 function route(){
+ const tool=location.hash==='#tool'
+ if(tool)history.replaceState(null,'','#home')
  const id=/^#note[/?]/.test(location.hash)?'note':location.hash.startsWith('#games/')?'games':location.hash.slice(1),inside=Object.hasOwn(title,id)
  if(modal.open)modal.close()
  body.classList.toggle('inside',inside)
@@ -135,11 +141,12 @@ function route(){
  list.innerHTML=pages.about
  list.prepend($('.portrait').cloneNode())
  const p=document.createElement('p');p.dataset.bio="";p.textContent=cfg.bio;list.querySelector('p').replaceWith(p)
- }else releasePanel(list)
+ }
  if(window.profileText && (id==="works"||id==="about"))window.profileText(archive,id)
  }
  window.scrollTo(0,0)
  requestAnimationFrame(cuts)
+ if(tool)showTool()
 }
 modal.addEventListener('close',()=>{if(location.hash==='#guest')route()})
 modal.addEventListener('click',e=>{
