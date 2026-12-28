@@ -72,6 +72,7 @@ window.catalog=(()=>{
   else rows.unshift(next)
   draft.setItem(key,JSON.stringify({...data,[type]:rows}))
   data[type]=rows
+  if(type==='games'&&!next&&location.hash==='#games/'+gameId(old))history.replaceState(null,'','#games')
   if(!old){pagesByType[type]=0;filter='All';pair=book=0}
   if(modal.open)modal.close()
   refresh()
@@ -101,7 +102,7 @@ window.catalog=(()=>{
    const wrap=element('label',label);wrap.append(input);form.append(wrap);return input
   }
   const fields={name:'제목',link:'링크',date:'날짜',title:'작품명',role:'담당',description:'설명'}
-  const names={official:['name','title','date','role','description','link'],games:['name','link'],personal:['name'],comics:['name']}[type]
+  const names={official:['name','title','date','role','description','link'],games:['name','link','description'],personal:['name'],comics:['name']}[type]
   let choice,file
   if(type==='personal'){
    choice=field('두들에서 선택',element('select'))
@@ -123,9 +124,10 @@ window.catalog=(()=>{
    input.required=k==='link'||k==='name'&&type!=='personal'
    if(type==='personal')input.placeholder='두들 선택 시 제목 생략 가능'
   }
-  if(['comics','official'].includes(type)){
+  if(['comics','official','games'].includes(type)){
    file=field(type==='comics'?'만화 전 페이지 · 선택 순서대로 전체 교체':'대표 이미지',element('input'))
-   file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif';file.multiple=type==='comics';file.required=!row
+   file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif';file.multiple=type==='comics';file.required=!row&&type!=='games'
+   if(type==='games')file.accept='image/png,image/jpeg,image/webp'
   }
   const submit=element('button','저장'),status=element('output')
   form.append(element('small',draftNote),submit,action('취소',()=>modal.close()),status)
@@ -136,6 +138,7 @@ window.catalog=(()=>{
    submit.disabled=true
    try{
     const next={...row}
+    if(type==='games')next.id=row?gameId(row):crypto.randomUUID()
     for(const k of names)next[k]=form.elements.namedItem(k).value.trim()
     if(type!=='personal'&&!next.name){status.textContent='제목을 입력해 주세요.';return}
     if(choice){
@@ -150,8 +153,8 @@ window.catalog=(()=>{
     }
     if(file?.files.length){
      const files=[...file.files]
-     if(type==='personal'){
-      files[0]=await prepareMedia(files[0],text=>status.textContent=text)
+     if(type==='personal'||type==='games'){
+      files[0]=await prepareMedia(files[0],text=>status.textContent=text,type==='games'?800:undefined)
       if(!form.isConnected||!modal.open)return
      }
      const keys=await store(files,type==='personal')
@@ -186,10 +189,54 @@ window.catalog=(()=>{
   a.onclick=e=>{e.preventDefault();details(r)}
   return a
  }
+ const originals=new Map(Array.from(document.querySelectorAll('#games a'),(a,i)=>[a.href,['snow','bapjwo','water'][i]]))
+ const gameId=r=>r.id||originals.get(r.link)||encodeURIComponent(r.link)
  function game(r){
-  const a=external(r.link);a.className='play'
-  a.append(element('b','•'),r.name,element('small','PLAY ↗'))
+  const a=element('a',null,'play')
+  a.href='#games/'+gameId(r)
+  if(location.hash===a.hash)a.setAttribute('aria-current','page')
+  a.append(element('b','•'),r.name,element('small','→'))
   return a
+ }
+ function gamePage(list){
+  const r=data.games.find(row=>location.hash==='#games/'+gameId(row))
+  const back=$('#archive .back')
+  back.href=r?'#games':'#home';back.textContent=r?'← Games':'← eunho'
+  $('#archive h1').hidden=!!r
+  if(r){
+   pagesByType.games=Math.floor(data.games.indexOf(r)/8)
+   const page=element('section',null,'gameDetail'),stage=element('div',null,'gameStage')
+   const tools=element('div',null,'gameTools'),link=external(r.link)
+   link.textContent='새 탭에서 열기 ↗'
+   page.append(element('h1',r.name))
+   if(r.description)page.append(element('p',r.description,'gameDescription'))
+   page.append(stage,tools);manage(page,'games',r);list.append(page)
+   const builtin=originals.get(r.link)
+   function preview(){
+    const play=action('',start),src=(r.cover&&source(r.cover))||(builtin?'assets/game-'+builtin+'.jpg':'')
+    if(src){
+     const img=element('img');img.alt='';img.src=src
+     if(!r.cover&&builtin==='water')img.className='waterPreview'
+     play.append(img)
+    }
+    play.append(element('span','게임 시작'))
+    stage.replaceChildren(play);tools.replaceChildren(link)
+   }
+   function start(){
+    if(!link.href)return
+    const frame=element('iframe')
+    frame.title=r.name;frame.allowFullscreen=true
+    frame.sandbox='allow-scripts allow-pointer-lock'+(builtin?' allow-same-origin':'')
+    frame.src=link.href
+    stage.replaceChildren(frame)
+    const close=action('게임 닫기',()=>{preview();stage.firstChild.focus()})
+    tools.replaceChildren(close,link)
+    if(document.fullscreenEnabled)close.after(action('전체 화면',()=>frame.requestFullscreen().catch(console.warn)))
+    frame.focus()
+   }
+   preview()
+  }
+  section(list,'games',8,r?'목록':'')
  }
  function select(n){
   const books=data.comics
@@ -279,13 +326,13 @@ window.catalog=(()=>{
  }
  const api={
   works:list=>{section(list,'official',6,'Commissioned');section(list,'personal',12,'Personal')},
-  games:list=>section(list,'games',8),comics:list=>section(list,'comics',12),refresh
+  games:gamePage,comics:list=>section(list,'comics',12),refresh
  }
  function refresh(){
   turn();select(book)
   document.querySelectorAll('#games a').forEach(a=>a.remove())
   $('#games').append(...data.games.slice(0,3).map(game))
-  const id=location.hash.slice(1),list=$('#collection')
+  const id=location.hash.slice(1).split('/')[0],list=$('#collection')
   if(list&&['games','works','comic'].includes(id)){
    list.replaceChildren();api[id==='comic'?'comics':id](list)
   }

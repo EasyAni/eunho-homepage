@@ -11,7 +11,7 @@ window.prepareMedia=(()=>{
  function webp(c,quality){
   return new Promise((ok,no)=>c.toBlob(b=>b?.type==='image/webp'?ok(b):no(Error('WebP')),'image/webp',quality))
  }
- async function still(file){
+ async function still(file,max){
   // Preserve animated PNG and WebP, including on devices without ImageDecoder.
   if(file.type==='image/webp'){
    const head=new DataView(await file.slice(0,21).arrayBuffer())
@@ -26,9 +26,9 @@ window.prepareMedia=(()=>{
   }
   const img=await createImageBitmap(file)
   try{
-   const c=canvasFor(img.width,img.height,1920)
+   const c=canvasFor(img.width,img.height,max)
    c.getContext('2d').drawImage(img,0,0,c.width,c.height)
-   return await webp(c,.88)
+   return await webp(c,max===800?.8:.88)
   }finally{img.close()}
  }
  const le=(n,length)=>Uint8Array.from({length},(_,i)=>n>>>(8*i))
@@ -105,13 +105,13 @@ window.prepareMedia=(()=>{
    return new Blob([target.buffer],{type:'video/mp4'})
   }finally{input.dispose()}
  }
- return async(file,report=()=>{})=>{
+ return async(file,report=()=>{},max=1920)=>{
   if(!/^(image\/(png|jpeg|gif|webp)|video\/mp4)$/.test(file.type))throw Error('PNG, JPG, WebP, GIF, MP4 파일을 선택해 주세요.')
   let best=file
   const progress=f=>report('압축 중… '+Math.round(f*100)+'%')
   progress(0)
   try{
-   const result=await (file.type==='video/mp4'?movie(file,progress):file.type==='image/gif'?animation(file,progress):still(file))
+   const result=await (file.type==='video/mp4'?movie(file,progress):file.type==='image/gif'?animation(file,progress):still(file,max))
    if(result?.size&&result.size<file.size)best=result
   }catch(e){console.warn('원본 유지',e)}
   if(best.size>limit)throw Error('20MB 이하로 줄이지 못했어요. 더 작은 파일을 선택해 주세요.')

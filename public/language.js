@@ -106,6 +106,10 @@ const editorLabels=`제목|Title|タイトル|Titre
 소제목|Heading|見出し|Sous-titre
 인용|Quote|引用|Citation
 목록|List|リスト|Liste
+게임 시작|Play|プレイ|Jouer
+새 탭에서 열기 ↗|Open in new tab ↗|別タブで開く ↗|Nouvel onglet ↗
+게임 닫기|Close game|ゲームを閉じる|Fermer le jeu
+전체 화면|Fullscreen|全画面|Plein écran
 링크|Link|リンク|Lien
 사진|Photo|写真|Photo
 본문을 써 주세요.|Please enter the post text.|本文を入力してください。|Écrivez votre article.
@@ -167,7 +171,7 @@ function translate(){
  if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow strong,.guestRow p,[contenteditable],textarea,option,#bioPreview'))continue
  const last=original.get(n),src=last&&last.output===n.data?last.src:n.data
  if(last?.lang===lang&&last.output===n.data)continue
- const writing=n.parentElement.closest('.post,.longCopy p,#copy,.page-about p,.welcome,.archiveItem,.detail p,.detail .role')
+ const writing=n.parentElement.closest('.post,.longCopy p,#copy,.page-about p,.welcome,.archiveItem,.detail p,.detail .role,.gameDescription')
  let output=src
  if(col){
  const exact=rows.find(r=>r[0]===src.trim())||(!writing&&editorLabels.find(r=>r[0]===src.trim()))

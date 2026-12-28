@@ -142,9 +142,9 @@ async function detail(list,id){
   body.append(link)
  }
  if(editing)controls(post,page)
- const bottom=back.cloneNode(true)
- bottom.classList.add('journalReturn')
- list.append(bottom)
+ const bottom=element('section',null,'journalBelow'),heading=element('h2','목록'),rows=element('div')
+ heading.append(element('i'));bottom.append(heading,rows);list.append(bottom)
+ return loadPage(current,filter,true,rows,id)
 }
 function controls(post,parent){
  const tools=document.createElement('div')
@@ -336,8 +336,7 @@ async function finishTranslation(saved,original,marker,translation){
 function fetchRows(n,tag){
  return backend.call(API+'?select=*&order=id.desc&limit='+SIZE+'&offset='+n*SIZE+(tag?'&body=like.*:t'+hex(tag)+':*':''),{headers:{Prefer:'count=exact'}})
 }
-async function loadPage(n,tag,first=false){
- const list=$('.page-note')
+async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
  if(!list)return
  const ticket=++serial
  try{
@@ -347,8 +346,8 @@ async function loadPage(n,tag,first=false){
   const total=count+(extra?1:0)
   if(n&&n*SIZE>=total){
    const last=Math.max(0,Math.ceil(total/SIZE)-1)
-   history.replaceState(null,'',listHash(last,tag))
-   return loadPage(last,tag)
+   if(!active)history.replaceState(null,'',listHash(last,tag))
+   return loadPage(last,tag,first,list,active)
   }
   remember(rows)
   current=n;filter=tag
@@ -359,6 +358,7 @@ async function loadPage(n,tag,first=false){
   if(extra&&count>=n*SIZE&&count<(n+1)*SIZE)batch.push(intro)
   for(const post of batch){
    const card=element('div',null,'journalRow post'),content=element('div',null,'journalText')
+   if(String(post.id)===active)card.setAttribute('aria-current','page')
    authorText.bind(card,post)
    const img=clean(post.body).querySelectorAll('img')[meta(post).cover]
    if(img){

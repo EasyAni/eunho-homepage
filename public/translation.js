@@ -46,7 +46,8 @@ window.authorText=(()=>{
  }
  function prepareSite(settings){
   const theme=JSON.parse(settings['studio-theme2']||'{}')
-  const works=JSON.parse(settings['archive-v1']||'{}').official||[]
+  const archive=JSON.parse(settings['archive-v1']||'{}')
+  const works=[...(archive.official||[]),...(archive.games||[])]
   const texts=[theme.bio,settings['eunho-welcome'],...works.flatMap(r=>[r.description,r.role])]
   for(const key of ['about','works']){
    for(const chunk of (settings['eunho-text-'+key]||'').split(/\n\s*\n/)){

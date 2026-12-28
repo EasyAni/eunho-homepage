@@ -9,10 +9,17 @@ for(const [id,route] of Object.entries({more:'works',comicList:'comic',gamesList
  button.onclick=()=>jump(route)
 }
 document.querySelectorAll('#note [data-open=tool]').forEach(b=>b.onclick=()=>jump('tool'))
-const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.bottom,body>#addRight,body>.artLayer')]
+if(new URLSearchParams(location.search).get('layout')==='guest'){
+ const row=element('div',null,'worksGuest'),guest=$('#guest'),desktop=matchMedia('(min-width:801px)')
+ $('#works').before(row)
+ row.append($('#works'))
+ const place=()=>desktop.matches?row.append(guest):$('.rightSide').prepend(guest)
+ place();desktop.addEventListener('change',place)
+}
+const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.worksGuest,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
 function route(){
- const id=/^#note[/?]/.test(location.hash)?'note':location.hash.slice(1),inside=Object.hasOwn(title,id)
+ const id=/^#note[/?]/.test(location.hash)?'note':location.hash.startsWith('#games/')?'games':location.hash.slice(1),inside=Object.hasOwn(title,id)
  if(modal.open)modal.close()
  body.classList.toggle('inside',inside)
  homeNodes.forEach(n=>{if(n.id!=='addRight')n.hidden=inside})
