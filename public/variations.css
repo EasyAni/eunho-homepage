@@ -70,6 +70,9 @@ dialog .bookView img{height:calc(94dvh - 135px)}
 .free[data-look=paper] .logo{background:none;font-family:Arial;font-style:normal}
 [data-look=paper] .logo:before,[data-look=paper] .logo:after{display:none}
 @media(max-width:800px){
+html{background-position:0 -10px,0 0}
+body.free{margin-top:12px}
+.free[data-look=club] header{margin-top:calc(-1 * var(--edge))}
 .free main{display:grid;grid-template-columns:minmax(0,1fr) clamp(84px,27%,140px);gap:23px 14px;margin-bottom:24px}
 .free main>section{margin:0;min-width:0}
 .free main #doodle{grid-area:1/1/2/2;width:100%;align-self:start}
