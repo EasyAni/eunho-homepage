@@ -105,7 +105,9 @@ body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#ad
 .shelfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
 .personal .shelfGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:800px){
- .personal .shelfGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}
+ .personal .shelfGrid,.page-doodles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}
+ .drawing>button span,.doodleTitle{font-size:12px;overflow-wrap:anywhere}
+ .drawing>button :is(img,video){display:block;width:100%;height:auto}
  .personal .archiveItem span{font-size:12px}
 }
 .comics .shelfGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
