@@ -8,7 +8,7 @@ All|All|すべて|Tout
 Video|Video|映像|Vidéo
 Art|Art|イラスト|Art
 Portfolio|Portfolio|作品|Portfolio
-들러주셔서 고마워요. 공개된 공간이니 연락처 등 개인정보는 적지 말아 주세요.|Thanks for visiting! Please keep personal details out of this public guestbook.|ご訪問ありがとうございます。公開されるので、連絡先などの個人情報は書かないでください。|Merci de votre visite ! Ce livre est public. Évitez de laisser vos coordonnées ou d’autres informations personnelles.
+들러주셔서 감사합니다.|Thank you for visiting.|お立ち寄りいただきありがとうございます。|Merci de votre visite !
 로그인|Log in|ログイン|Connexion
 ▶ 자동|▶ Auto|▶ 自動|▶ Auto
 Ⅱ 멈춤|Ⅱ Pause|Ⅱ 停止|Ⅱ Pause

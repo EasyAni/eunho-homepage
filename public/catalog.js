@@ -198,6 +198,15 @@ window.catalog=(()=>{
   a.append(element('b','•'),r.name,element('small','→'))
   return a
  }
+ // Arrow keys in a cross-origin frame can scroll the parent without firing a key event here.
+ function syncGameFocus(){
+  const frame=$('.gameStage iframe')
+  if(frame)frame.classList.toggle('playing',document.activeElement===frame)
+ }
+ window.addEventListener('blur',()=>setTimeout(syncGameFocus,0))
+ window.addEventListener('focus',syncGameFocus)
+ document.addEventListener('focusin',syncGameFocus)
+ document.addEventListener('pointerdown',()=>$('.gameStage iframe')?.classList.remove('playing'),true)
  function gamePage(list){
   const r=data.games.find(row=>location.hash==='#games/'+gameId(row))
   const back=$('#archive .back')
@@ -209,8 +218,9 @@ window.catalog=(()=>{
    const tools=element('div',null,'gameTools'),link=external(r.link)
    link.textContent='새 탭에서 열기 ↗'
    page.append(element('h1',r.name))
+   page.append(stage,tools)
    if(r.description)page.append(element('p',r.description,'gameDescription'))
-   page.append(stage,tools);manage(page,'games',r);list.append(page)
+   manage(page,'games',r);list.append(page)
    const builtin=originals.get(r.link)
    function preview(){
     const play=action('',start),src=(r.cover&&source(r.cover))||(builtin?'assets/game-'+builtin+'.jpg':'')
@@ -232,7 +242,8 @@ window.catalog=(()=>{
     const close=action('게임 닫기',()=>{preview();stage.firstChild.focus()})
     tools.replaceChildren(close,link)
     if(document.fullscreenEnabled)close.after(action('전체 화면',()=>frame.requestFullscreen().catch(console.warn)))
-    frame.focus()
+    frame.focus({preventScroll:true})
+    stage.scrollIntoView({block:'center',behavior:'instant'})
    }
    preview()
   }

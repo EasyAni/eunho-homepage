@@ -244,7 +244,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=boards1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=gamekeys1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

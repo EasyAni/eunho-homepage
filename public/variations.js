@@ -128,7 +128,7 @@ function route(){
  }else if(id==='games'){
  catalog.games(list)
  }else if(id==='guest'){
- list.innerHTML='<p class="guestHint">들러주셔서 고마워요. 공개된 공간이니 연락처 등 개인정보는 적지 말아 주세요.</p>'
+ list.innerHTML='<p class="guestHint">들러주셔서 감사합니다.</p>'
  add('＋ 입력',()=>$('#writeGuest').click())
  fillGuestbook(list)
  }else if(id==='about'){
