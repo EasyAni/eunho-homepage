@@ -11,7 +11,7 @@ import {promisify} from 'node:util'
 test('백업은 삭제를 따라가고, 갑자기 비워진 DB 로는 덮어쓰지 않는다',async t=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'backup-')),out=path.join(tmp,'out')
  const photo=n=>({id:n,title:'t',body:`<img src="http://x/storage/v1/object/public/media/journal/${n}.webp">`})
- const db={site:[{id:1,version:2,data:{files:{'eunho-media/d0':'a.png'}}}],posts:[1,2,3,4].map(photo),guestbook:[{id:1,name:'광고',text:'x'}],visits:[{day:'2026-01-01',count:1}]}
+ const db={site:[{id:1,version:2,data:{files:{'eunho-media/d0':'a.png'},doodles:[{path:'doodle-test.mp4'}]}}],posts:[1,2,3,4].map(photo),guestbook:[{id:1,name:'광고',text:'x'}],visits:[{day:'2026-01-01',count:1}]}
  const server=http.createServer((q,s)=>{
   const u=new URL(q.url,'http://x'),name=u.pathname.split('/').pop()
   if(u.pathname.startsWith('/storage'))return s.end('file '+name)
@@ -26,7 +26,7 @@ test('백업은 삭제를 따라가고, 갑자기 비워진 DB 로는 덮어쓰�
 
  await run()
  assert.equal(read('posts').length,4)
- assert.deepEqual(fs.readdirSync(path.join(out,'media')).sort(),['a.png','journal'])
+ assert.deepEqual(fs.readdirSync(path.join(out,'media')).sort(),['a.png','doodle-test.mp4','journal'])
 
  db.guestbook=[];db.posts.pop()
  await run()

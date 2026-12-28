@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s),theme=document.body.className
 const items=[['849a0f90','논 위에 구름 한 점'],['3a9ab9b1','분홍색 선으로'],['dd226339','헤드폰과 기타'],['bc1032ec','파란 목도리'],['e46b87f5','커튼 틈'],['c804f733','HEAD LOCK'],['d85681e6','색연필 낙서'],['doodle','움직임 연습'],['81678005','Blue Bird'],['539215f7','달력'],['65e1cb58','파란 밤'],['6438882d','붉은 여우'],['dcb2e73e','산책'],['3833612f','Book']]
+const builtInCount=items.length
+for(const d of backend?.doodles||[])items.push([d.id,d.title,d.path])
 const doodleTitles=JSON.parse(draft.getItem('doodleTitles')||'{}')
 for(const item of items)if(doodleTitles[item[0]])item[1]=doodleTitles[item[0]]
 const attrTitle=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -11,11 +13,21 @@ const works=[
 [4,'2025.11','SOUSOU × 아윤채','홍보 영상','DReqK66km1k'],
 [5,'2026.02','소피의 마법일기','도플갱어 편','DVRMyJ_jyiK']].sort((a,b)=>b[1].localeCompare(a[1]))
 let idx={desk:0,garden:1,pop:2,line:0,free:2,round:1}[theme],timer
-function media(n,thumb=false){let [src,alt]=items[n];alt=attrTitle(alt);return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
+function media(n,thumb=false){let [src,alt,path]=items[n];alt=attrTitle(alt)
+ if(path){
+  const url=attrTitle(backend.fileUrl(path))
+  return path.endsWith('.mp4')?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="'+url+'" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="'+url+'">'
+ }
+ return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
 function tiles(arr){return arr.map(n=>'<button aria-label="'+attrTitle(items[n][1])+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
 // Keep original media slot numbers stable when a drawing is removed.
 const removedDrawings=new Set(JSON.parse(draft.getItem('removedDrawings')||'[]'))
-const drawings=()=>items.map((_,i)=>i).filter(i=>!removedDrawings.has(i))
+function drawings(includeTrash=false){
+ const order=[]
+ for(let i=items.length-1;i>=builtInCount;i--)order.push(i)
+ for(let i=0;i<builtInCount;i++)order.push(i)
+ return includeTrash?order:order.filter(i=>!removedDrawings.has(i))
+}
 function show(n){
  const ids=drawings(),count=ids.length
  idx=ids.includes(n)?n:ids[0]

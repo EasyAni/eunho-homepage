@@ -215,11 +215,11 @@ const published=site.data.settings||{}
 window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
-window.backend=url?{call,posts,fileUrl,translations:site.data.translations,boards:site.data.journalBoards}:null
+window.backend=url?{call,posts,fileUrl,translations:site.data.translations,boards:site.data.journalBoards,doodles:site.data.doodles||[]}:null
 if(admin){
  async function savePartial(data){
   const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data}})
-  if(!rows.length)throw Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
+  if(!rows.length)throw Object.assign(Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.'),{versionConflict:true})
   site=rows[0]
   localStorage.setItem(BASE,site.version)
  }
@@ -227,6 +227,21 @@ if(admin){
  const keys=['doodleTitles','removedDrawings']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
+  async add(title,blob){
+   const id=crypto.randomUUID(),path='doodle-'+id+'.'+blob.type.split('/')[1]
+   const row={id,title,path}
+   await call('/storage/v1/object/media/'+path,{method:'POST',body:blob})
+   const doodles=[...(site.data.doodles||[]),row]
+   try{
+    await savePartial({...site.data,doodles})
+   }catch(error){
+    // Only discard this upload if the server confirms the version conflict.
+    if(error.versionConflict)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:[path]}}).catch(console.warn)
+    throw error
+   }
+   backend.doodles=doodles
+   return row
+  },
   pending:()=>changes().length>0,
   async save(){
    const changed=changes()
@@ -244,7 +259,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text','journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=compact1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=upload1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

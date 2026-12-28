@@ -36,6 +36,7 @@ if(force!=='--force'&&(!data.site.length||data.site[0].version<oldVersion||oldPo
  throw new Error(`데이터가 갑자기 줄었습니다(글 ${oldPosts} -> ${data.posts.length}). 의도한 삭제라면 Actions 에서 force 를 켜고 실행하세요.`)
 
 const media=new Set(Object.values(data.site[0]?.data.files||{}))
+for(const d of data.site[0]?.data.doodles||[])media.add(d.path)
 for(const post of data.posts)for(const [,name] of post.body.matchAll(/\/media\/(journal\/[\w-]+\.\w+)/g))media.add(name)
 for(const name of media){
  if(!/^(journal\/)?[\w-]+\.\w+$/.test(name))throw new Error('잘못된 파일 이름: '+name)

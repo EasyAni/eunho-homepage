@@ -22,6 +22,36 @@ if(new URLSearchParams(location.search).get('layout')==='guest'){
 }
 const homeNodes=[...document.querySelectorAll('body>main,body>#works,body>.worksGuest,body>.bottom,body>#addRight,body>.artLayer')]
 const add=(html,method)=>{const b=document.createElement('button');b.innerHTML=html;b.onclick=method;$('#collection').append(b)}
+function addDoodle(){
+ panel(`<h3>두들 추가</h3><form id="guestForm" autocomplete="off">
+ <label>제목<input name="heading" required maxlength="100" autocomplete="off"></label>
+ <label>이미지 · GIF · MP4<input type="file" required accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"></label>
+ <small>자동 압축 후 20MB까지 올릴 수 있어요. 이 두들만 바로 공개됩니다.</small>
+ <button type="submit">게시</button><button type="button" data-cancel>취소</button><output role="status"></output></form>`)
+ const form=$('#guestForm'),status=form.querySelector('output'),input=form.elements.heading
+ form.querySelector('[data-cancel]').onclick=()=>modal.close()
+ input.focus()
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const title=input.value.trim(),file=form.querySelector('[type=file]').files[0]
+  if(!title){input.value='';input.reportValidity();return}
+  if(!file||form.inert)return
+  form.inert=true
+  try{
+   const blob=await prepareMedia(file,text=>status.textContent=text)
+   if(!form.isConnected||!modal.open)return
+   status.textContent='게시 중…'
+   const row=await doodlePublish.add(title,blob)
+   const slot=items.push([row.id,row.title,row.path])-1
+   $('#targetPhoto').add(new Option('두들 · '+title,'d'+slot),0)
+   auto(false);show(slot)
+   if(form.isConnected&&modal.open)modal.close()
+   if(location.hash==='#doodles'&&!modal.open)route()
+  }catch(err){
+   status.textContent=err.versionConflict||!err.status?err.message:'게시하지 못했어요. 로그인과 저장 공간을 확인해 주세요.'
+  }finally{form.inert=false}
+ }
+}
 function route(){
  const tool=location.hash==='#tool'
  if(tool)history.replaceState(null,'','#home')
@@ -45,6 +75,11 @@ function route(){
   const help=document.createElement('small')
   help.className='drawingHelp'
   help.textContent='그림 교체는 하단 에딧에서 게시해 주세요. 삭제한 그림은 휴지통에서 복원할 수 있어요.'
+  if(window.doodlePublish){
+   const bar=element('div',null,'drawingPublish')
+   bar.append(action('＋ 두들 추가',addDoodle))
+   help.prepend(bar)
+  }
   if(window.doodlePublish?.pending()){
    const status=element('output','아직 이 기기에만 저장된 변경이 있어요.')
    const send=action('제목·삭제 내역 게시',async()=>{
@@ -64,7 +99,7 @@ function route(){
   if(!removedDrawings.size)bin.append(element('small','휴지통이 비어 있어요.'))
   list.append(help)
  }
- for(const i of (editing?items.map((_,i)=>i):drawings())){
+ for(const i of drawings(editing)){
   const tile=document.createElement('div'),preview=document.createElement('button')
   tile.className='drawing'
   const deleted=removedDrawings.has(i)
@@ -81,7 +116,7 @@ function route(){
   if(!deleted){
    const row=element('div',null,'doodleTitle')
    const pen=action('',()=>{
-    panel('<form class="renameDoodle"><label>제목 수정<input required maxlength="100"></label><small></small><button>저장</button> <button type="button">취소</button></form>')
+    panel('<form class="renameDoodle"><label>제목 수정<input autocomplete="off" required maxlength="100"></label><small></small><button>저장</button> <button type="button">취소</button></form>')
     const form=$('.renameDoodle'),input=form.querySelector('input')
     form.querySelector('small').textContent=draftNote
     form.querySelector('[type=button]').onclick=()=>modal.close()

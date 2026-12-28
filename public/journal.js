@@ -262,7 +262,7 @@ window.addEventListener('beforeunload',e=>{if([...drafts.values()].some(dirty))e
 function editor(post){
  const form=document.createElement('form')
  form.id='guestForm'
- form.innerHTML=`<label>제목<input name="heading" required maxlength="100"></label>
+ form.innerHTML=`<label>제목<input name="heading" autocomplete="off" required maxlength="100"></label>
 <div class="tagInputs"><label>게시판<select name="board"></select></label><label>추가 태그<input list="tagChoices" maxlength="18"></label><datalist id="tagChoices"></datalist></div>
 <details class="boardOptions"><summary>게시판 관리</summary></details>
 <div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진·영상</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4" multiple hidden></div>

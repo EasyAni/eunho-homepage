@@ -119,4 +119,4 @@ $('#write').onclick=()=>{
   }catch(err){status.textContent=err.message;submit.disabled=false}
  }
 }
-items.unshift(...items.splice(7,1));render();show(0)
+items.unshift(...items.splice(7,1));render();show(drawings()[0])

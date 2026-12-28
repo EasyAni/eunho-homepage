@@ -119,6 +119,7 @@ window.catalog=(()=>{
   }
   for(const k of names){
    const input=field(type==='official'&&k==='name'?'아티스트 / 프로젝트':fields[k],element(k==='description'?'textarea':'input'))
+   if(k==='name'||k==='title')input.autocomplete='off'
    input.name=k;input.value=row?.[k]||'';input.maxLength=k==='description'||k==='link'?1200:100
    if(k==='link'){input.type='url';input.pattern='https?://.+'}
    input.required=k==='link'||k==='name'&&type!=='personal'
