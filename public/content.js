@@ -8,6 +8,16 @@ media=function(n,thumb=false){
  return srcType(n)?'<video muted playsinline loop '+(thumb?'preload="metadata"':'autoplay')+' src="'+src+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'src="'+src+'" alt="'+attrTitle(items[n][1])+'">'
 }
 function srcType(n){return overrides.get('d'+n)?.type.startsWith('video/')||url('d'+n)?.endsWith('.mp4')}
+const rawMedia=media
+window.doodleTones=JSON.parse(draft.getItem('doodleTones')||'{}')
+media=function(n,thumb=false){
+ const html=rawMedia(n,thumb)
+ const tone=doodleTones[items[n][0]]||items[n][3]
+ if(!tone||!html.startsWith('<img'))return html
+ const style=document.createElement('img')
+ setTone(style,tone)
+ return html.replace('<img ','<img style="filter:'+style.style.filter+'" ')
+}
 const portraits=$('.portrait').style
 function redraw(){
  show(idx)

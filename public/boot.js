@@ -249,12 +249,12 @@ if(admin){
   orders[type]=ids
  }
  backend.saveBoards=boards=>savePartial({...site.data,journalBoards:boards})
- const keys=['doodleTitles','removedDrawings']
+ const keys=['doodleTitles','removedDrawings','doodleTones']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
-  async add(title,blob){
+  async add(title,blob,tone){
    const id=crypto.randomUUID(),path='doodle-'+id+'.'+blob.type.split('/')[1]
-   const row={id,title,path}
+   const row={id,title,path,tone}
    await call('/storage/v1/object/media/'+path,{method:'POST',body:blob})
    const doodles=[...(site.data.doodles||[]),row]
    try{
@@ -284,7 +284,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=comicpage1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=journalpic1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

@@ -101,6 +101,7 @@ function boardManager(done){
    for(const draft of drafts.values())draft.updateBoards()
    done(added?.key)
    home()
+   if($('.page-writing'))$('.journalLayout .boardBar')?.replaceWith(sidebar())
    if($('.page-note')){
     if(filter&&boards.some(b=>b.key===filter&&b.hidden))history.replaceState(null,'',location.hash.split('?')[0])
     journal($('.page-note'))
@@ -124,6 +125,14 @@ function saveIntro(value){
  refreshRoute(!value)
 }
 const photos=new Map(),drafts=new Map()
+function clearDraft(id){
+ drafts.delete(id)
+ const used=new Set()
+ for(const form of drafts.values())for(const el of form.querySelectorAll('.body img,.body video'))used.add(el.src)
+ for(const url of photos.keys())if(!used.has(url)){
+  URL.revokeObjectURL(url);photos.delete(url)
+ }
+}
 // 허용한 태그와 주소만 새로 만들어 담는다. 붙여넣기, 저장, 표시가 모두 이 함수를 거친다
 function clean(html){
  const copy=(from,to)=>{
@@ -138,7 +147,11 @@ function clean(html){
     if(!src.startsWith(PHOTOS)&&!photos.has(src))continue
     el.src=src
     if(tag==='VIDEO'){el.controls=true;el.playsInline=true;el.preload='metadata'}
-    else el.alt='첨부 사진'
+    else{
+     el.alt='첨부 사진'
+     if(n.dataset.tone)setTone(el,n.dataset.tone)
+     if(/^(?:[5-9]|[1-9]\d|100)%$/.test(n.style.width))el.style.width=n.style.width
+    }
    }
    if(tag==='A'){
     const href=n.getAttribute('href')||''
@@ -218,6 +231,7 @@ async function detail(list,id){
  }
  if(!list.isConnected||ticket!==serial)return
  if(!post){list.textContent='글을 찾을 수 없어요.';return}
+ if(editing&&location.hash.split('?')[0].endsWith('/edit'))return showEditor(list,post)
  const page=element('section',null,'post journalDetail')
  const title=element('h1'),time=element('time'),body=element('div',null,'body')
  page.append(title,time,body)
@@ -245,20 +259,150 @@ function controls(post,parent){
  edit.onclick=()=>write(post)
  remove.onclick=async()=>{
   if(!confirmDelete(post.title))return
-  if(post===intro){drafts.delete(post.id);saveIntro(null);return}
-  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');drafts.delete(post.id);await reload(true);await sweep(post.body).catch(console.warn)}
+  if(post===intro){clearDraft(post.id);saveIntro(null);return}
+  try{const rows=await backend.call(API+'?id=eq.'+post.id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!rows?.length)throw Error('삭제 실패');clearDraft(post.id);await reload(true);await sweep(post.body).catch(console.warn)}
   catch(e){console.warn(e);tools.querySelector('output').textContent='삭제하지 못했습니다. 다시 시도해 주세요.'}
  }
 }
 function write(post){
+ location.hash='#note/'+(post?post.id+'/edit':'new')+listHash(current,filter).slice(5)
+}
+function showEditor(list,post){
+ list.className='page-writing'
+ $('#archive h1').hidden=false
+ $('#archive h1').textContent=post?'Journal · 수정':'Journal · 글쓰기'
+ const back=$('#archive .back')
+ back.href=post?'#note/'+post.id+listHash(current,filter).slice(5):listHash(current,filter)
+ back.textContent='← Journal'
  const id=post?.id
  if(!drafts.has(id))drafts.set(id,editor(post))
  else if(!post&&!dirty(drafts.get(id)))drafts.get(id).updateBoards(filter)
- panel('<h3>Journal</h3>')
- $('article').append(drafts.get(id))
+ list.replaceChildren(drafts.get(id))
 }
 const dirty=form=>form.dataset.dirty==='true'
 window.addEventListener('beforeunload',e=>{if([...drafts.values()].some(dirty))e.preventDefault()})
+function photoTools(area,form){
+ const toggle=action('◐',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',!panel.hidden)})
+ toggle.title='색조 보정';toggle.setAttribute('aria-label',toggle.title);toggle.disabled=true
+ form.querySelector('[data-photo]').after(toggle)
+ const {panel,loadTone,defaults}=tonePicker(value=>{
+  if(!pic)return
+  setTone(pic,value);form.dataset.dirty=true
+  const clone=form.querySelectorAll('.chooseCover img')[[...area.querySelectorAll('img')].indexOf(pic)]
+  if(clone)setTone(clone,value)
+ })
+ panel.hidden=true
+ area.before(panel)
+ const frame=element('div',null,'photoFrame'),mark=element('div',null,'photoMark')
+ const wrap=element('div',null,'photoWrap')
+ area.before(wrap);wrap.append(area,frame,mark)
+ frame.hidden=mark.hidden=true
+ let pic,drag,drop
+ for(const corner of ['nw','ne','sw','se']){
+  const handle=element('i',null,corner)
+  handle.dataset.corner=corner
+  frame.append(handle)
+ }
+ function place(){
+  if(!pic||!area.contains(pic)){frame.hidden=true;return}
+  const a=wrap.getBoundingClientRect(),b=pic.getBoundingClientRect()
+  frame.hidden=false
+  Object.assign(frame.style,{left:b.left-a.left+'px',top:b.top-a.top+'px',width:b.width+'px',height:b.height+'px'})
+ }
+ function select(img){
+  pic?.classList.remove('pickedPhoto')
+  observer.disconnect();pic=img
+  pic?.classList.add('pickedPhoto')
+  toggle.disabled=!pic
+  if(pic)loadTone(pic.dataset.tone||defaults)
+  else{panel.hidden=true;toggle.setAttribute('aria-expanded','false')}
+  if(pic){observer.observe(pic);observer.observe(area)}
+  place()
+ }
+ const observer=new ResizeObserver(place)
+ area.addEventListener('scroll',place)
+ area.ondragstart=e=>{if(e.target.tagName==='IMG')e.preventDefault()}
+ wrap.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  const corner=e.target.dataset.corner
+  if(!corner)select(e.target.tagName==='IMG'?e.target:null)
+  if(!pic)return
+  e.preventDefault()
+  drag={corner,x:e.clientX,y:e.clientY,w:pic.width,h:pic.height,id:e.pointerId}
+  wrap.setPointerCapture(e.pointerId)
+ }
+ function target(y){
+  const a=area.getBoundingClientRect()
+  if(y<a.top+28)area.scrollTop-=16
+  if(y>a.bottom-28)area.scrollTop+=16
+  const range=document.createRange()
+  let best=Infinity
+  drop=null
+  function consider(rect,after){
+   const edge=after?rect.bottom:rect.top
+   if(!rect.height||Math.abs(y-edge)>=best)return
+   best=Math.abs(y-edge)
+   drop=range.cloneRange();drop.collapse(!after)
+   mark.style.top=(edge-a.top)+'px'
+  }
+  const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT)
+  while(walker.nextNode()){
+   const n=walker.currentNode
+   if(n===pic)continue
+   if(n.nodeType===3){
+    range.selectNodeContents(n)
+    const lines=range.getClientRects()
+    if(!lines.length)continue
+    const link=n.parentElement.closest('a')
+    if(link)range.selectNode(link)
+    consider(lines[0],false);consider(lines[lines.length-1],true)
+    if(!link&&lines.length>1){
+     for(let j=1;j<lines.length;j++){
+      const edge=lines[j].top
+      if(Math.abs(y-edge)>=best||edge===lines[j-1].top)continue
+      let lo=0,hi=n.length
+      while(lo<hi){
+       const mid=(lo+hi)>>1
+       range.setStart(n,mid);range.setEnd(n,mid+1)
+       if(range.getBoundingClientRect().top<edge)lo=mid+1
+       else hi=mid
+      }
+      range.setStart(n,lo);range.collapse(true);consider(lines[j],false)
+     }
+    }
+   }else if(/^(IMG|BR|VIDEO)$/.test(n.tagName)){
+    range.selectNode(n)
+    const b=n.getBoundingClientRect()
+    consider(b,false);consider(b,true)
+   }
+  }
+  mark.hidden=!drop
+ }
+ wrap.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(drag.corner){
+   const parent=pic.parentElement,style=getComputedStyle(parent)
+   const width=parent.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+   const change=Math.abs(dx)>=Math.abs(dy)?dx*(drag.corner.endsWith('w')?-1:1):dy*drag.w/drag.h*(drag.corner.startsWith('n')?-1:1)
+   pic.style.width=Math.max(5,Math.min(100,Math.round((drag.w+change)/width*100)))+'%'
+   form.dataset.dirty=true;place()
+  }else if(Math.hypot(dx,dy)>5)target(e.clientY)
+ }
+ wrap.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(drop&&area.contains(drop.startContainer)){
+   const old=pic.parentElement
+   drop.insertNode(pic)
+   if(old!==area&&old!==pic.parentElement&&old.matches('p,div')&&!old.textContent.trim()&&!old.querySelector('img,video'))old.remove()
+   form.dataset.dirty=true
+  }
+  end()
+ }
+ function end(){drag=drop=null;mark.hidden=true;place()}
+ wrap.onlostpointercapture=end
+ area.addEventListener('input',()=>select(null))
+}
 function editor(post){
  const form=document.createElement('form')
  form.id='guestForm'
@@ -267,12 +411,13 @@ function editor(post){
 <details class="boardOptions"><summary>게시판 관리</summary></details>
 <div class="toolbar" role="toolbar" aria-label="글 서식"><button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="italic" aria-label="기울임"><em>I</em></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-block="h4">소제목</button><button type="button" data-block="blockquote">인용</button><button type="button" data-cmd="insertUnorderedList">목록</button><button type="button" data-link>링크</button><button type="button" data-photo>사진·영상</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4" multiple hidden></div>
 <div class="post body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
-<div class="chooseCover"></div><small>사진·GIF·MP4는 자동 압축됩니다. 첨부당 최대 20MB까지 저장할 수 있어요. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
+<div class="chooseCover"></div><small>사진을 끌어 이동하고 모서리로 크기를 조절하세요. 사진·GIF·MP4는 자동 압축됩니다. 첨부당 최대 20MB까지 저장할 수 있어요. 저장하면 바로 공개됩니다.</small><button>저장</button><button type="button" data-cancel>취소</button><output role="alert"></output>`
  const area=form.querySelector('.body'),file=form.querySelector('[type=file]'),status=form.querySelector('output'),save=form.querySelector('button:not([type])')
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
  form.querySelector('small').append(' 원문을 먼저 저장하고 이 탭에서 자동 번역을 이어갑니다.')
  form.heading.value=post?.title||''
  if(post)area.replaceChildren(...clean(post.body).childNodes)
+ photoTools(area,form)
  const initial=meta(post)
  const select=form.querySelector('[name=board]'),extra=form.querySelector('.tagInputs input')
  const inputs=[select,extra]
@@ -307,7 +452,7 @@ function editor(post){
   for(const pic of [...pics,null]){
    const b=action(pic?'':'표시 안 함',()=>{selected=pic;form.dataset.dirty=true;choose()})
    b.setAttribute('aria-pressed',pic===selected)
-   if(pic)b.append(pic.cloneNode(false))
+   if(pic){const clone=pic.cloneNode(false);clone.style.width='';b.append(clone)}
    covers.append(b)
   }
  }
@@ -331,7 +476,7 @@ function editor(post){
     try{
      let summary=''
      const blob=await prepareMedia(f,text=>{summary=status.textContent=text})
-     if(!form.isConnected||!modal.open)return
+     if(!form.isConnected)return
      const src=URL.createObjectURL(blob)
      photos.set(src,blob)
      const media=blob.type==='video/mp4'?'<video controls playsinline preload="metadata" src="'+src+'"></video>':'<img src="'+src+'" alt="첨부 사진">'
@@ -350,6 +495,7 @@ function editor(post){
   if(b.dataset.cmd)run(b.dataset.cmd)
   else if(b.dataset.block)run('formatBlock',document.queryCommandValue('formatBlock')===b.dataset.block?'p':b.dataset.block)
   else if('photo' in b.dataset)file.click()
+  else if(!('link' in b.dataset))return
   else{
    let href=prompt('링크 주소','https://')?.trim()
    if(!href||href==='https://')return
@@ -369,7 +515,7 @@ function editor(post){
  area.ondrop=e=>{const files=images(e.dataTransfer);if(files.length){e.preventDefault();add(files)}}
  form.querySelector('[data-cancel]').onclick=()=>{
   if(dirty(form)&&!confirm('작성 중인 내용을 버릴까요?'))return
-  drafts.delete(post?.id);modal.close()
+  clearDraft(post?.id);location.hash=$('#archive .back').hash
  }
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -404,6 +550,7 @@ function editor(post){
    const cached=authorText.pack(body,reusable)
    if(cached.length<=20000)body=cached
    if(post&&post===intro){
+    if(form.isConnected)history.replaceState(null,'',$('#archive .back').hash)
     saveIntro({...post,title,body})
     translation.then(result=>{
      if(!result||intro?.body!==body||intro.title!==title)return
@@ -413,13 +560,13 @@ function editor(post){
       intro.body=next
      }
     }).catch(console.warn)
-    drafts.delete(post.id);return
+    clearDraft(post.id);return
    }
    const [saved]=await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',headers:{Prefer:'return=representation'},body:{title,body}})
    if(!saved)throw Error('저장할 글을 찾지 못했습니다.')
    if(body.includes(marker))finishTranslation(saved,original,marker,translation).catch(console.warn)
-   drafts.delete(post?.id)
-   modal.close()
+   clearDraft(post?.id)
+   if(form.isConnected)history.replaceState(null,'','#note/'+saved.id+listHash(current,filter).slice(5))
    try{await reload()}catch{alert('저장은 완료됐지만 목록을 다시 불러오지 못했습니다. 새로고침해 주세요.')}
    if(post)await sweep(post.body).catch(console.warn)
   }catch(e){console.warn(e);status.textContent='저장하지 못했습니다. 다시 시도해 주세요.'}
@@ -501,7 +648,7 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
    authorText.bind(card,post)
    const img=clean(post.body).querySelectorAll('img')[meta(post).cover]
    if(img){
-    const thumb=action('',()=>open(post));thumb.className='journalThumb';img.loading='lazy';thumb.append(img);card.append(thumb)
+    const thumb=action('',()=>open(post));thumb.className='journalThumb';img.style.width='';img.loading='lazy';thumb.append(img);card.append(thumb)
    }
    const title=action(post.title,()=>open(post));title.className='postTitle'
    content.append(tagLine(post,true),title);card.append(content)
@@ -536,6 +683,7 @@ return async list=>{
   list.before(layout);layout.append(list)
  }else list.previousElementSibling?.remove()
  list.before(sidebar())
+ if(editing&&backend&&id==='new')return showEditor(list)
  return id?detail(list,id):loadPage(current,filter,true)
 }
 })()

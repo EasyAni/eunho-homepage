@@ -1,7 +1,49 @@
 const $=s=>document.querySelector(s),theme=document.body.className
 const items=[['849a0f90','논 위에 구름 한 점'],['3a9ab9b1','분홍색 선으로'],['dd226339','헤드폰과 기타'],['bc1032ec','파란 목도리'],['e46b87f5','커튼 틈'],['c804f733','HEAD LOCK'],['d85681e6','색연필 낙서'],['doodle','움직임 연습'],['81678005','Blue Bird'],['539215f7','달력'],['65e1cb58','파란 밤'],['6438882d','붉은 여우'],['dcb2e73e','산책'],['3833612f','Book']]
+function setTone(img,raw){
+ if(!/^-?\d{1,3},\d{1,3},\d{1,3},\d{1,3}$/.test(raw))return
+ const [h,s,b,c]=raw.split(',').map(Number)
+ if(Math.abs(h)>180||Math.max(s,b,c)>200)return
+ if(raw==='0,100,100,100'){delete img.dataset.tone;img.style.filter='';return}
+ img.dataset.tone=raw
+ img.style.filter='hue-rotate('+h+'deg) saturate('+s+'%) brightness('+b+'%) contrast('+c+'%)'
+}
+function tonePicker(onChange){
+ const panel=element('div',null,'toneControls')
+ const defaults='0,100,100,100'
+ function loadTone(value){
+  value.split(',').forEach((v,i)=>{sliders[i].value=v;sliders[i].nextSibling.textContent=v+(i?'%':'°')})
+ }
+ function adjust(){
+  const value=sliders.map(s=>s.value).join(',')
+  loadTone(value);onChange(value)
+ }
+ const sliders=['색조','채도','밝기','대비'].map((name,i)=>{
+  const row=element('label',name),input=element('input')
+  input.type='range';input.min=i?0:-180;input.max=i?200:180
+  input.oninput=adjust;row.append(input,element('span'));panel.append(row)
+  return input
+ })
+ panel.append(action('초기화',()=>{loadTone(defaults);adjust()}))
+ loadTone(defaults)
+ return {panel,loadTone,defaults}
+}
+function tonePreview(target,initial,anchor){
+ const {panel,loadTone,defaults}=tonePicker(change)
+ let value=initial||defaults
+ function change(v){
+  value=v;setTone(target,v)
+  if(!target.style.filter)target.style.filter='none'
+ }
+ const toggle=action('◐ 색조 보정',()=>panel.hidden=!panel.hidden)
+ toggle.className='toneButton'
+ panel.hidden=true
+ anchor.after(toggle,panel)
+ loadTone(value);change(value)
+ return ()=>value
+}
 const builtInCount=items.length
-for(const d of backend?.doodles||[])items.push([d.id,d.title,d.path])
+for(const d of backend?.doodles||[])items.push([d.id,d.title,d.path,d.tone])
 const doodleTitles=JSON.parse(draft.getItem('doodleTitles')||'{}')
 for(const item of items)if(doodleTitles[item[0]])item[1]=doodleTitles[item[0]]
 const attrTitle=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -43,7 +85,7 @@ function show(n){
  if(count<2&&timer)auto(false)
 }
 function registerDoodle(row){
- const slot=items.push([row.id,row.title,row.path])-1
+ const slot=items.push([row.id,row.title,row.path,row.tone])-1
  $('#targetPhoto').add(new Option('두들 · '+row.title,'d'+slot),0)
  auto(false);show(slot)
 }

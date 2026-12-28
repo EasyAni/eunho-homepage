@@ -377,3 +377,31 @@ dialog.sortDialog{width:min(94vw,760px);max-width:96vw;max-height:90dvh;padding:
 #guestForm .comicCrop input{padding:0;display:block;width:100%;accent-color:var(--accent)}
 #guestForm .comicCrop label{font-size:12px;display:block;margin:5px 0}
 #guestForm select{padding:6px;background:white;color:#222;max-width:100%}
+.page-writing{min-width:0}
+.page-writing #guestForm{grid-template-columns:minmax(0,1fr);padding-bottom:40px}
+#archive:has(.page-writing) h1{font-size:28px;letter-spacing:-1px}
+#collection.page-writing #guestForm>button{text-align:center}
+.photoWrap{position:relative;overflow:hidden}
+.photoWrap .post.body{min-height:320px;max-height:65dvh;padding:15px}
+#collection .photoWrap img{display:block;max-width:100%;height:auto;margin:14px 0;cursor:move;touch-action:pan-y;-webkit-user-drag:none}
+#collection .photoWrap img.pickedPhoto{touch-action:none}
+.photoFrame,.photoMark{position:absolute;pointer-events:none}
+.photoFrame{outline:2px solid var(--accent)}
+.photoMark{left:10px;right:10px;border-top:3px solid var(--accent)}
+.photoFrame i{position:absolute;width:28px;height:28px;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+.photoFrame i:after{content:"";position:absolute;inset:8px;background:white;border:2px solid var(--accent);border-radius:2px}
+.photoFrame :is(.nw,.sw){left:-14px}
+.photoFrame :is(.ne,.se){right:-14px}
+.photoFrame :is(.nw,.ne){top:-14px}
+.photoFrame :is(.sw,.se){bottom:-14px}
+.photoFrame :is(.ne,.sw){cursor:nesw-resize}
+.toneControls{border:1px solid #dfd9cf;border-radius:5px;padding:12px}
+#guestForm .toneControls label{grid-template-columns:40px 1fr 48px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
+#guestForm .toneControls input{accent-color:var(--accent);width:100%;padding:0}
+#guestForm .toneControls button{background:none;color:inherit;text-decoration:underline;padding:6px}
+#guestForm .toolbar button:disabled{opacity:.35}
+#guestForm .toolbar button[aria-expanded=true]{color:var(--accent);border-color:currentColor}
+.toneSample{display:block;width:100%;max-height:180px;object-fit:contain}
+#guestForm .toneButton,.renameDoodle .toneButton{padding:6px 9px;background:#eeeae4;color:#303030;justify-self:start;border-radius:4px;font-size:13px}
+.renameDoodle .toneControls label{display:grid;grid-template-columns:38px 1fr 45px;align-items:center;gap:6px;font-size:12px}
+.renameDoodle .toneControls input{margin:6px 0;padding:0;accent-color:var(--accent)}

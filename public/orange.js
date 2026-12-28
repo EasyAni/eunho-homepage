@@ -55,6 +55,9 @@ root.setProperty('--'+id+'Pattern',({dots:'radial-gradient(#5e47301f .8px,transp
 root.setProperty('--'+id+'Size',pattern==='dots'?'6px 6px':pattern==='grid'?'24px 24px':'auto')}
 for(const k of ['size','curve'])root.setProperty('--'+k,cfg[k]+'px')
 document.querySelectorAll('[data-key]').forEach(el=>{el.value=cfg[el.dataset.key];if(el.type==='range')el.nextElementSibling.textContent=el.value})
+const portrait=$('#bio .portrait')
+setTone(portrait,cfg.photoTone||'0,0,100,100')
+if(!portrait.style.filter)portrait.style.filter='none'
 $('#copy').textContent=cfg.bio
 save()}
 fields.oninput=e=>{let k=e.target.dataset.key;if(k){cfg[k]=e.target.value;render()}}
@@ -74,6 +77,7 @@ $('#write').onclick=()=>{
  const photo=$('#bio .portrait').cloneNode(false),file=form.querySelector('[type=file]'),status=form.querySelector('output')
  const submit=form.querySelector('[type=submit]'),choose=form.querySelector('[data-pick]')
  form.querySelector('.profilePhoto>div').replaceWith(photo)
+ const photoTone=tonePreview(photo,cfg.photoTone||'0,0,100,100',form.querySelector('.profilePhoto'))
  let pending,src,closed=false
  modal.addEventListener('close',()=>{closed=true;if(src)URL.revokeObjectURL(src)},{once:true})
  form.querySelector('[data-cancel]').onclick=()=>modal.close()
@@ -115,7 +119,7 @@ $('#write').onclick=()=>{
   try{
    if(pending)await savePortrait(pending)
    const {ko,...translations}=values
-   cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()
+   cfg.photoTone=photoTone();cfg.bio=ko;cfg.translatedBio=translations;render();modal.close()
   }catch(err){status.textContent=err.message;submit.disabled=false}
  }
 }

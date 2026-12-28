@@ -36,6 +36,17 @@ function addDoodle(){
  <button type="submit">게시</button><button type="button" data-cancel>취소</button><output role="status"></output></form>`)
  const form=$('#guestForm'),status=form.querySelector('output'),input=form.elements.heading
  form.querySelector('[data-cancel]').onclick=()=>modal.close()
+ const upload=form.querySelector('[type=file]'),preview=element('img',null,'toneSample')
+ const box=element('div');upload.parentElement.after(box);box.append(preview);box.hidden=true
+ const tone=tonePreview(preview,null,preview)
+ let url
+ upload.onchange=()=>{
+  if(url)URL.revokeObjectURL(url)
+  const f=upload.files[0]
+  box.hidden=!f?.type.startsWith('image/')
+  if(!box.hidden)preview.src=url=URL.createObjectURL(f)
+ }
+ modal.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url)},{once:true})
  input.focus()
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -47,7 +58,7 @@ function addDoodle(){
    const blob=await prepareMedia(file,text=>status.textContent=text)
    if(!form.isConnected||!modal.open)return
    status.textContent='게시 중…'
-   const row=await doodlePublish.add(title,blob)
+   const row=await doodlePublish.add(title,blob,box.hidden?undefined:tone())
    registerDoodle(row)
    if(form.isConnected&&modal.open)modal.close()
    if(location.hash==='#doodles'&&!modal.open)route()
@@ -91,7 +102,7 @@ function route(){
   }
   if(window.doodlePublish?.pending()){
    const status=element('output','아직 이 기기에만 저장된 변경이 있어요.')
-   const send=action('제목·삭제 내역 게시',async()=>{
+   const send=action('두들 변경 내역 게시',async()=>{
     send.disabled=true
     status.textContent='게시 중…'
     try{
@@ -129,12 +140,24 @@ function route(){
     const form=$('.renameDoodle'),input=form.querySelector('input')
     form.querySelector('small').textContent=draftNote
     form.querySelector('[type=button]').onclick=()=>modal.close()
+    const sample=preview.querySelector('img')?.cloneNode(false)
+    let tone
+    if(sample){
+     sample.className='toneSample';input.parentElement.after(sample)
+     tone=tonePreview(sample,doodleTones[items[i][0]]||items[i][3],sample)
+    }
     input.value=items[i][1];input.select()
     form.onsubmit=e=>{
      e.preventDefault()
      const value=input.value.trim(),key=items[i][0]
      if(!value){input.value='';input.reportValidity();return}
-     try{draft.setItem('doodleTitles',JSON.stringify({...doodleTitles,[key]:value}))}
+     try{
+      if(tone){
+       const next=tone()
+       draft.setItem('doodleTones',JSON.stringify({...doodleTones,[key]:next}))
+       doodleTones[key]=next
+      }
+      draft.setItem('doodleTitles',JSON.stringify({...doodleTitles,[key]:value}))}
      catch{return alert('저장 공간을 확인해 주세요.')}
      doodleTitles[key]=items[i][1]=value
      const option=$('#targetPhoto option[value="d'+i+'"]')
