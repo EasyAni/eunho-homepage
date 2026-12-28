@@ -169,7 +169,8 @@ const draftKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith(DRAFT))
 async function publish(){
  const snapshotSettings=()=>Object.fromEntries(draftKeys().map(k=>[k.slice(DRAFT.length),localStorage.getItem(k)]))
  const settings=snapshotSettings()
- const {data:translations,missing}=await authorText.prepareSite(settings)
+ const shared=(JSON.parse(settings['archive-v1']||'{}').personal||[]).filter(r=>r.shareDoodle).map(r=>r.name)
+ const [{data:translations,missing},titles]=await Promise.all([authorText.prepareSite(settings),authorText.prepareDoodles(settings,site.data.doodles||[],shared)])
  if(JSON.stringify(settings)!==JSON.stringify(snapshotSettings()))throw Error('번역 중 초안이 바뀌었습니다. 다시 게시해 주세요.')
  const files={},old=site.data.files||{}
  const catalog=draft.getItem('archive-v1')||''
@@ -189,16 +190,17 @@ async function publish(){
   const row={id:work.cover,title:work.name,path}
   doodles.push(row);additions.push(row)
  }
- const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings,files,translations,doodles}}})
+ const rows=await call(SITE+'&version=eq.'+site.version,{method:'PATCH',headers:{Prefer:'return=representation'},body:{version:site.version+1,data:{...site.data,settings,files,translations,doodles,doodleTranslations:titles.data}}})
  if(!rows.length)throw new Error('다른 곳에서 먼저 게시했습니다. 새로고침해 주세요.')
  site=rows[0];localStorage.setItem(BASE,site.version)
  authorText.update(translations)
+ authorText.updateDoodles(titles.data)
  backend.doodles=doodles
  for(const row of additions)registerDoodle(row)
  const retained=new Set([...Object.values(files),...doodles.map(d=>d.path)])
  const unused=Object.values(old).filter(p=>!retained.has(p))
  if(unused.length)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:unused}}).catch(console.warn)
- return missing
+ return [...new Set([...missing,...titles.missing])]
 }
 
 let admin=false,posts=[]
@@ -227,7 +229,7 @@ const published=site.data.settings||{}
 window.canEdit=url?admin:wantsEdit
 window.draft=!url?localStorage:admin?{getItem:k=>localStorage.getItem(DRAFT+k),setItem:(k,v)=>localStorage.setItem(DRAFT+k,v)}:{getItem:k=>published[k]??null,setItem(){}}
 window.draftNote=url?'초안으로 저장됩니다. 게시해야 방문자에게 보입니다.':'이 브라우저에만 저장됩니다.'
-window.backend=url?{call,posts,fileUrl,translations:site.data.translations,boards:site.data.journalBoards,doodles:site.data.doodles||[]}:null
+window.backend=url?{call,posts,fileUrl,translations:site.data.translations,doodleTranslations:site.data.doodleTranslations,boards:site.data.journalBoards,doodles:site.data.doodles||[]}:null
 const orders={...site.data.orders}
 window.ordered=(type,rows,key)=>{
  const ids=orders[type]
@@ -252,6 +254,7 @@ if(admin){
  const keys=['doodleTitles','removedDrawings','doodleTones']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
+  prepareTitle:title=>authorText.prepareDoodles(site.data.settings||{},site.data.doodles||[],[title]),
   async replaceVideo(id,previous,blob){
    const current=site.data.doodles?.find(d=>d.id===id)
    if(!current||current.path!==previous||!/^doodle-[\da-f-]+\.mp4$/i.test(previous))throw Error('현재 게시된 영상을 다시 확인해 주세요.')
@@ -271,13 +274,14 @@ if(admin){
    if(!JSON.stringify(site.data).includes(previous))await discard(previous).catch(console.warn)
    return path
   },
-  async add(title,blob,tone){
+  async add(title,blob,tone,titles){
    const id=crypto.randomUUID(),path='doodle-'+id+'.'+blob.type.split('/')[1]
    const row={id,title,path,tone}
    await call('/storage/v1/object/media/'+path,{method:'POST',body:blob})
    const doodles=[...(site.data.doodles||[]),row]
    try{
-    await savePartial({...site.data,doodles})
+    await savePartial({...site.data,doodles,doodleTranslations:titles.data})
+    authorText.updateDoodles(titles.data)
    }catch(error){
     // Only discard this upload if the server confirms the version conflict.
     if(error.versionConflict)await call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:[path]}}).catch(console.warn)
@@ -292,7 +296,10 @@ if(admin){
    if(!changed.length)return
    const settings={...site.data.settings}
    for(const key of changed)settings[key]=draft.getItem(key)
-   await savePartial({...site.data,settings})
+   const titles=await authorText.prepareDoodles(settings,site.data.doodles||[])
+   await savePartial({...site.data,settings,doodleTranslations:titles.data})
+   authorText.updateDoodles(titles.data)
+   return titles.missing
   }
  }
 }
@@ -301,9 +308,9 @@ if(url&&!admin){
  window.snapshot={images:pick('eunho-media'),stickers:pick('eunho-stickers')}
 }
 
-for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
+for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','comments','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=compact2';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=comments1';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

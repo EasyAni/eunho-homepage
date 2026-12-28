@@ -3,6 +3,17 @@ window.authorText=(()=>{
  const languages={en:'영어',ja:'일본어',fr:'프랑스어'}
  const scoped=new WeakMap()
  let site=window.backend?.translations||{}
+ let doodles=window.backend?.doodleTranslations||{}
+ const titles={
+  '바람':{en:'Wind',ja:'風',fr:'Le vent'},
+  '베이스':{en:'Bass',ja:'ベース',fr:'Basse'},
+  '교원리':{en:'Gyowon-ri',ja:'キョウォンリ',fr:'Gyowon-ri'},
+  '코트':{en:'Coat',ja:'コート',fr:'Manteau'},
+  '낙서':{en:'Doodle',ja:'落書き',fr:'Gribouillage'},
+  '커튼':{en:'Curtain',ja:'カーテン',fr:'Rideau'},
+  '집':{en:'Home',ja:'家',fr:'Maison'},
+  '크로키':{en:'Gesture drawing',ja:'クロッキー',fr:'Croquis'}
+ }
  const lookup=(dict,key,code)=>typeof dict?.[key]?.[code]==='string'?dict[key][code]:''
  function read(el,source,code){
   if(!code||code==='ko')return ''
@@ -58,6 +69,11 @@ window.authorText=(()=>{
   }
   return prepare(texts,site,{[theme.bio?.trim()]:theme.translatedBio})
  }
+ function prepareDoodles(settings,rows,shared=[]){
+  const names=JSON.parse(settings.doodleTitles||'{}')
+  return prepare([...Object.values(names),...rows.map(d=>names[d.id]||d.title),...shared],doodles,titles)
+ }
+ const doodle=(text,lang)=>lookup(titles,text,lang)||lookup(doodles,text,lang)
  // Journal translations travel with the post, including on update and delete.
  function unpack(body){
   const match=body?.match(/<!--translations:(.*?)-->$/)
@@ -68,5 +84,5 @@ window.authorText=(()=>{
   const json=JSON.stringify(data).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('-','\\u002d')
   return body+'<!--translations:'+json+'-->'
  }
- return {prepare,prepareSite,read,pack,unpack,update:data=>{site=data},bind:(el,post)=>scoped.set(el,unpack(post.body))}
+ return {prepare,prepareSite,prepareDoodles,doodle,read,pack,unpack,update:data=>{site=data},updateDoodles:data=>{doodles=data},bind:(el,post)=>scoped.set(el,unpack(post.body))}
 })()

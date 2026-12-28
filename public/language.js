@@ -1,5 +1,17 @@
 ;(()=>{
 const lines=`Works|Works|作品|Travaux
+댓글 허용|Allow comments|コメントを許可|Autoriser les commentaires
+댓글|Comments|コメント|Commentaires
+익명 댓글|Anonymous comment|匿名コメント|Commentaire anonyme
+공개되는 글이에요. 개인정보와 링크는 적지 말아 주세요.|Comments are public. Leave out personal details and links.|公開されます。個人情報やリンクは書かないでください。|Ce commentaire sera public. Évitez les données personnelles et les liens.
+댓글 더 보기|More comments|もっと見る|Plus de commentaires
+다시 시도|Retry|再試行|Réessayer
+댓글을 불러오지 못했어요.|Could not load comments.|コメントを読み込めませんでした。|Impossible de charger les commentaires.
+댓글이 닫혔어요.|Comments are closed.|コメントは締め切られました。|Les commentaires sont fermés.
+게시 후 댓글을 사용할 수 있어요.|Comments will open once published.|公開後にコメントできます。|Commentaires disponibles après publication.
+삭제하지 못했어요.|Could not delete.|削除できませんでした。|Suppression impossible.
+링크 없이 1~300자로 작성해 주세요.|Write 1–300 characters without links.|リンクなしで1～300文字で書いてください。|Écrivez de 1 à 300 caractères sans lien.
+같은 댓글이 있거나 글이 너무 많아요. 잠시 후 다시 시도해 주세요.|Duplicate or too many comments. Try again shortly.|重複または投稿が多すぎます。しばらくしてからお試しください。|Doublon ou trop de commentaires. Réessayez plus tard.
 전체 보기 ＋|View all ＋|すべて見る ＋|Tout voir ＋
 Commissioned|Commissioned|依頼作品|Commandes
 더 보기 ＋|Show more ＋|もっと見る ＋|Voir plus ＋
@@ -171,9 +183,9 @@ function translateWriting(node,record){
 function translate(){
  const col=Math.max(0,langs.indexOf(lang))
  document.documentElement.lang=langs[col]
- for(const el of document.querySelectorAll('.post time[datetime],.guestRow time[datetime]')){
+ for(const el of document.querySelectorAll('.post time[datetime],.guestRow time[datetime],.commentItem time[datetime]')){
   const date=new Date(el.dateTime)
-  const label=el.closest('.guestRow')?date.toLocaleString(lang):date.toLocaleDateString(lang)
+  const label=el.closest('.guestRow,.commentItem')?date.toLocaleString(lang):date.toLocaleDateString(lang)
   if(el.textContent!==label)el.textContent=label
  }
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
@@ -183,14 +195,16 @@ function translate(){
  const output=bioText(lang);if(output!==cfg.bio||lang==='ko'){if(n.data!==output)n.data=output;original.delete(n);continue}
  if(!original.has(n))n.data=cfg.bio
  }
- if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow strong,.guestRow p,[contenteditable],textarea,option,#bioPreview'))continue
+ if(!n.data.trim()||n.parentElement.closest('script,style,#palette,#langs,.guestRow strong,.guestRow p,.commentItem strong,.commentItem p,[contenteditable],textarea,option,#bioPreview'))continue
  const last=original.get(n),src=last&&last.output===n.data?last.src:n.data
  if(last?.lang===lang&&last.output===n.data)continue
- const writing=n.parentElement.closest('.post,.longCopy p,#copy,.page-about p,.welcome,.archiveItem,.detail p,.detail .role,.gameDescription')
+ const doodle=n.parentElement.matches('#caption,.drawing span,.personal .archiveItem span')
+ const writing=doodle||(!n.parentElement.closest('.comments')&&n.parentElement.closest('.post,.longCopy p,#copy,.page-about p,.welcome,.archiveItem,.detail p,.detail .role,.gameDescription'))
  let output=src
  if(col){
  const exact=rows.find(r=>r[0]===src.trim())||(!writing&&editorLabels.find(r=>r[0]===src.trim()))
- if(exact)output=src.replace(exact[0],exact[col])
+ if(doodle&&authorText.doodle(src,lang))output=authorText.doodle(src,lang)
+ else if(exact)output=src.replace(exact[0],()=>exact[col])
  else if(writing)output=authorText.read(n.parentElement,src,lang)||src
  else if(!writing&&/[가-힣]/.test(src)){
  for(const r of rows)if(/[가-힣]/.test(r[0]))output=output.replace(r[0],r[col])
@@ -199,6 +213,14 @@ function translate(){
  const record={src,output,lang}
  original.set(n,record);if(n.data!==output)n.data=output
  if(col&&writing&&src===output&&/[가-힣]/.test(src))translateWriting(n,record)
+ }
+ for(const button of document.querySelectorAll('#big,[data-n],.drawing button[data-slot]')){
+  const title=items[Number(button.dataset.n??button.dataset.slot??idx)]?.[1]
+  if(!title)continue
+  const label=authorText.doodle(title,lang)||rows.find(r=>r[0]===title)?.[col]||title
+  if(button.id!=='big')button.setAttribute('aria-label',label)
+  const media=button.querySelector('img,video')
+  if(media)media.setAttribute(media.tagName==='IMG'?'alt':'aria-label',label)
  }
  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('selected',b.lang===lang))
 }

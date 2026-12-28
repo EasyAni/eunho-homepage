@@ -55,13 +55,17 @@ function addDoodle(){
   if(!file||form.inert)return
   form.inert=true
   try{
+   const translation=doodlePublish.prepareTitle(title)
    const blob=await prepareMedia(file,text=>status.textContent=text)
+   status.textContent='제목 번역 중…'
+   const titles=await translation
    if(!form.isConnected||!modal.open)return
    status.textContent='게시 중…'
-   const row=await doodlePublish.add(title,blob,box.hidden?undefined:tone())
+   const row=await doodlePublish.add(title,blob,box.hidden?undefined:tone(),titles)
    registerDoodle(row)
    if(form.isConnected&&modal.open)modal.close()
    if(location.hash==='#doodles'&&!modal.open)route()
+   if(titles.missing.length)alert('게시 완료 · 제목 번역 누락 ('+titles.missing.join(', ')+'). PC Chrome에서 다시 게시해 주세요.')
   }catch(err){
    status.textContent=err.versionConflict||!err.status?err.message:'게시하지 못했어요. 로그인과 저장 공간을 확인해 주세요.'
   }finally{form.inert=false}
@@ -144,8 +148,13 @@ function route(){
     send.disabled=true
     status.textContent='게시 중…'
     try{
-     await doodlePublish.save()
-     status.textContent='게시 완료 · 다른 기기에서 새로고침하면 보입니다.'
+     const missing=await doodlePublish.save()
+     status.textContent=missing?.length?'게시 완료 · 제목 번역 누락 ('+missing.join(', ')+')':'게시 완료 · 다른 기기에서 새로고침하면 보입니다.'
+     show(idx)
+     for(const b of document.querySelectorAll('.drawing button[data-slot]')){
+      const caption=b.parentElement.querySelector('span')
+      if(caption)caption.textContent=items[+b.dataset.slot][1]
+     }
      send.hidden=true
     }catch(err){status.textContent=err.message;send.disabled=false}
    })

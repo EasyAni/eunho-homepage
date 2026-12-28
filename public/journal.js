@@ -246,6 +246,7 @@ async function detail(list,id){
   body.append(link)
  }
  if(editing)controls(post,page)
+ postComments.mount(page,'journal',post)
  const bottom=element('section',null,'journalBelow'),heading=element('h2','목록'),rows=element('div')
  heading.append(element('i'));bottom.append(heading,rows);list.append(bottom)
  return loadPage(current,filter,true,rows,id)
@@ -416,6 +417,7 @@ function editor(post){
  if(post&&post===intro)form.querySelector('small').textContent='예시 글은 하단 에딧에서 게시하면 반영됩니다.'
  form.querySelector('small').append(' 원문을 먼저 저장하고 이 탭에서 자동 번역을 이어갑니다.')
  form.heading.value=post?.title||''
+ form.querySelector('.chooseCover').after(postComments.setting(post))
  if(post)area.replaceChildren(...clean(post.body).childNodes)
  photoTools(area,form)
  const initial=meta(post)
@@ -526,6 +528,7 @@ function editor(post){
   form.inert=true
   try{
    const title=form.heading.value.trim()
+   const comments_enabled=form.elements.comments_enabled.checked
    const walker=document.createTreeWalker(clean(area.innerHTML),NodeFilter.SHOW_TEXT)
    const tags=[...new Set(inputs.map(el=>el.value.trim().replace(/^#+/,'').trim()).filter(Boolean))]
    const texts=[title,...tags.map(boardName)]
@@ -551,7 +554,7 @@ function editor(post){
    if(cached.length<=20000)body=cached
    if(post&&post===intro){
     if(form.isConnected)history.replaceState(null,'',$('#archive .back').hash)
-    saveIntro({...post,title,body})
+    saveIntro({...post,title,body,comments_enabled})
     translation.then(result=>{
      if(!result||intro?.body!==body||intro.title!==title)return
      const next=authorText.pack(original,result.data)
@@ -562,7 +565,7 @@ function editor(post){
     }).catch(console.warn)
     clearDraft(post.id);return
    }
-   const [saved]=await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',headers:{Prefer:'return=representation'},body:{title,body}})
+   const [saved]=await backend.call(API+(post?'?id=eq.'+post.id:''),{method:post?'PATCH':'POST',headers:{Prefer:'return=representation'},body:{title,body,comments_enabled}})
    if(!saved)throw Error('저장할 글을 찾지 못했습니다.')
    if(body.includes(marker))finishTranslation(saved,original,marker,translation).catch(console.warn)
    clearDraft(post?.id)

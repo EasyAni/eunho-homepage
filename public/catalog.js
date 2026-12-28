@@ -223,6 +223,7 @@ window.catalog=(()=>{
    if(type==='games')file.accept='image/png,image/jpeg,image/webp'
   }
   const makeCover=type==='comics'&&coverEditor(form,file,row)
+  if(type==='games'||type==='comics')form.append(postComments.setting(row))
   const submit=element('button','저장'),status=element('output')
   form.append(element('small',draftNote),submit,action('취소',()=>modal.close()),status)
   panel('<h3>'+labels[type]+(row?' 수정':' 추가')+'</h3>');$('article').append(form)
@@ -232,6 +233,10 @@ window.catalog=(()=>{
    submit.disabled=true
    try{
     const next={...row,orderId:row?orderKey(type,row):crypto.randomUUID()}
+    if(form.elements.comments_enabled){
+     next.comments_enabled=form.elements.comments_enabled.checked
+     if(next.comments_enabled)next.comment_id??=crypto.randomUUID()
+    }
     if(type==='comics')next.mode=form.elements.mode.value
     if(type==='games')next.id=row?gameId(row):crypto.randomUUID()
     for(const k of names)next[k]=form.elements.namedItem(k).value.trim()
@@ -339,6 +344,7 @@ window.catalog=(()=>{
    page.append(stage,tools)
    if(r.description)page.append(element('p',r.description,'gameDescription'))
    manage(page,'games',r);list.append(page)
+   postComments.mount(page,'games',r)
    const builtin=originals.get(r.link)
    function preview(){
     const play=action('',start),src=(r.cover&&source(r.cover))||(builtin?'assets/game-'+builtin+'.jpg':'')
@@ -389,6 +395,7 @@ window.catalog=(()=>{
    list.append(page)
    page.append(element('h1',r.name))
    const stage=element('div',null,'comicSheets')
+   let discussion
    page.append(stage)
    const pageImage=n=>{
     const img=image(r.pages[n])
@@ -420,6 +427,7 @@ window.catalog=(()=>{
     }
     function turnPage(n){
      pg=Math.min(count-1,Math.max(0,n))
+     if(discussion)discussion.hidden=pg!==count-1
      const img=pageImage(pg)
      img.loading='eager';stage.replaceChildren(img)
      prev.disabled=pg===0;next.disabled=pg===count-1
@@ -435,6 +443,8 @@ window.catalog=(()=>{
     turnPage((parseInt(new URLSearchParams(query).get('page'),10)||1)-1)
    }
    manage(page,'comics',r)
+   discussion=postComments.mount(page,'comics',r)
+   if(discussion)discussion.hidden=r.mode!=='scroll'&&pg!==r.pages.length-1
    const links=element('div',null,'comicNeighbors')
    for(const [index,label] of [[i-1,'← 이전 만화'],[i+1,'다음 만화 →']]){
     const other=data.comics[index]
