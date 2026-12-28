@@ -75,6 +75,8 @@ dialog article:has(#guestForm) h3,dialog article:has(#guestNew) h3{font:bold 19p
 
 #bio .today{display:flex;flex-wrap:wrap;gap:5px 14px;font-variant-numeric:tabular-nums}
 #bio .today span{white-space:nowrap}
+#bio .profileInstagram{display:grid;place-items:center;width:40px;height:40px;margin:1px 0 0 -11px;color:var(--ink,#222)}
+#bio .profileInstagram:is(:hover,:focus-visible){color:var(--accent)}
 
 /* Archive grids and compact list views */
 body.inside :is(#addRight,#addArt),body:not(:has(#palette:popover-open)) :is(#addRight,#addArt){display:none!important}
