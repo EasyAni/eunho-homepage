@@ -185,6 +185,7 @@ function entry(post){
  authorText.bind(b,post)
  b.innerHTML='<span></span><time></time>'
  b.firstChild.textContent=post.title
+ window.adminActivity?.bind(b.firstChild,'journal:'+post.id)
  if(post!==intro&&meta(post).tags.length)b.prepend(tagLine(post,false))
  dateLabel(b.lastChild,post)
  b.onclick=()=>open(post)
@@ -193,6 +194,15 @@ function entry(post){
 function home(){
  document.querySelectorAll('#note .post').forEach(el=>el.remove())
  $('#note .welcome').after(...visible().slice(0,4).map(entry))
+}
+window.refreshJournalHome=async()=>{
+ if(!backend)return
+ if(initialOrder)await initialOrder
+ const previous=posts,rows=await fetchRows(0,'')
+ if(posts!==previous)return
+ posts=rows
+ remember(rows)
+ home()
 }
 async function reload(deleted=false){
  posts=await fetchRows(0,'')
@@ -654,6 +664,7 @@ async function loadPage(n,tag,first=false,list=$('.page-note'),active=''){
     const thumb=action('',()=>open(post));thumb.className='journalThumb';img.style.width='';img.loading='lazy';thumb.append(img);card.append(thumb)
    }
    const title=action(post.title,()=>open(post));title.className='postTitle'
+   window.adminActivity?.bind(title,'journal:'+post.id)
    content.append(tagLine(post,true),title);card.append(content)
    if(post!==intro){const date=element('time');dateLabel(date,post);card.append(date)}
    list.append(card)

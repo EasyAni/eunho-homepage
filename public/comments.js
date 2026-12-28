@@ -93,7 +93,8 @@ window.postComments=(()=>{
    const request=++revision
    if(!onlyCount){lock(true);retry.hidden=true;status.textContent='…'}
    try{
-    const data=await rpc('read_comments',{p_before:append?before:null,p_count_only:onlyCount})
+    // Admins need the newest ID from the same snapshot as the count.
+    const data=await rpc('read_comments',{p_before:append?before:null,p_count_only:onlyCount&&!window.adminActivity})
     if(request!==revision)return
     if(!data){
      const message=draft?'하단 에딧 → 게시하기를 누르면 댓글이 열려요. 다른 초안도 함께 게시돼요.':'댓글이 닫혔어요.'
@@ -103,6 +104,7 @@ window.postComments=(()=>{
     if(panel.parentNode!==slot)slot.replaceChildren(panel)
     pending.delete(slot)
     count.textContent=data.total
+    if(!append&&slot.isConnected)window.adminActivity?.read(p_thread,data.items[0]?.id)
     if(onlyCount)return
     if(!append)rows.replaceChildren()
     rows.append(...data.items.map(item))
@@ -141,7 +143,7 @@ window.postComments=(()=>{
     status.textContent=err.status===429?'같은 댓글이 있거나 글이 너무 많아요. 잠시 후 다시 시도해 주세요.':'등록하지 못했어요. 잠시 후 다시 시도해 주세요.'
    }finally{lock(false)}
   }
-  panel.ontoggle=()=>{if(panel.open&&!loaded&&!busy&&form.parentNode)load()}
+  panel.ontoggle=()=>{if(panel.open&&(!loaded||window.adminActivity)&&!busy&&form.parentNode)load()}
   load(false,true)
   return slot
  }

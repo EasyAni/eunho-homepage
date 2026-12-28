@@ -67,7 +67,7 @@ function deletionHint(el){
 }
 function fill(list){
  deletionHint(list.querySelector('.guestHint,#guestNew+p'))
- if((backend&&entries.length<Math.min(total,PAGE))||(activeList!==list&&page)){activeList=list;go(0);return}
+ if((backend&&entries.length<Math.min(total,PAGE))||(activeList!==list&&(page||window.adminActivity))){activeList=list;go(0);return}
  activeList=list
  function paint(){
   list.querySelectorAll('.guestRow,.pagination,.emptyGuest').forEach(el=>el.remove())
@@ -75,6 +75,7 @@ function fill(list){
   if(!rows.length)list.append(element('p','첫 인사를 남겨주세요.','emptyGuest'))
   list.append(...rows.map(row))
   pager(list,total,PAGE,page,go)
+  if(!page&&list.isConnected)window.adminActivity?.read('guest',rows[0]?.id)
  }
  async function go(n){
   try{
@@ -85,7 +86,8 @@ function fill(list){
  paint()
 }
 window.fillGuestbook=fill
-if(backend)load(0,1).then(()=>{latest();if(location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
+window.refreshGuestHome=()=>backend&&load(0,1)
+if(backend)load(0,1).then(ok=>{if(ok&&location.hash==='#guest'&&!modal.open)window.dispatchEvent(new Event('hashchange'))}).catch(e=>{console.warn(e);$('#latest').textContent='방명록을 불러오지 못했어요.'})
 function list(){
  panel('<h3>Guestbook</h3><button id="guestNew">＋ 입력</button><p>'+(backend?'모든 방문자에게 공개된 방명록입니다.':'현재 브라우저에 저장된 방명록입니다.')+'</p>')
  fill($('article'));$('#guestNew').onclick=write;modal.scrollTop=0

@@ -4,6 +4,16 @@ const useWorks=$('nav a[href="#works"]')?.textContent==='Works'||!!$('#logoPick'
 const title={works:useWorks?'Works':'Portfolio',note:'Journal',guest:'Guestbook',games:'Games',comic:'Comics',about:'About',doodles:'Doodle'}
 const jump=id=>{location.hash=id}
 $('.logo').href='#home'
+let refreshingHome
+$('.logo').addEventListener('click',e=>{
+ if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return
+ if(location.hash==='#home')window.scrollTo(0,0)
+ if(!backend||refreshingHome)return
+ // Keep the current document, local drafts, Doodle position and visit count.
+ refreshingHome=Promise.allSettled([refreshJournalHome(),refreshGuestHome(),window.adminActivity?.refresh()])
+  .then(results=>{for(const r of results)if(r.status==='rejected')console.warn(r.reason)})
+  .finally(()=>{refreshingHome=null})
+})
 for(const [id,route] of Object.entries({more:'works',comicList:'comic',gamesList:'games',listGuest:'guest',list:'doodles'})){
  const button=$('#'+id)
  button.onclick=()=>jump(route)

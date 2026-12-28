@@ -9,7 +9,7 @@
 ## 1. Supabase 연결 (처음 한 번)
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다.
-2. SQL Editor에서 `supabase/schema.sql`, `supabase/comments.sql`, `supabase/guest-owners.sql` 순서로 실행합니다. 기존 사이트는 뒤의 두 파일만 실행합니다.
+2. SQL Editor에서 `supabase/schema.sql`, `supabase/comments.sql`, `supabase/guest-owners.sql`, `supabase/activity.sql` 순서로 실행합니다. 이미 방명록 본인 삭제를 쓰는 사이트는 마지막 파일만 실행합니다.
 3. Authentication > Users에서 관리자 계정을 이메일과 비밀번호로 추가합니다.
 4. SQL Editor에서 그 계정을 관리자로 등록합니다.
    ```sql
@@ -19,6 +19,8 @@
 6. 관리자 외의 가입을 막으려면 Authentication 설정에서 새 사용자 가입을 끕니다.
 
 `config.js`가 비어 있으면 방명록과 `?edit` 수정은 각자의 브라우저에만 남고, 방문자 수는 숨겨집니다.
+
+관리자에게는 새 댓글이 달린 글과 메뉴에 빨간 점이 표시됩니다. 해당 글을 열면 그 글만, 방명록 목록을 열면 최신 방명록 글까지 읽음 처리합니다. 읽음 상태는 관리자 계정별로 공유되며 화면을 다시 볼 때와 보이는 동안 1분 간격으로 확인합니다. 상단 로고를 누르면 메인으로 돌아가 최신 저널과 방명록을 불러오고 관리자 알림도 갱신합니다.
 
 ## 2. GitHub Pages 배포
 

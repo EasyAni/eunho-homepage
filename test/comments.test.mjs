@@ -25,8 +25,19 @@ function create(editing=false,storage=new Map()){
  const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
  vm.runInNewContext(source,{window,backend,editing,element:node,localStorage,crypto:webcrypto,confirmDelete:()=>true,
   document:{documentElement:{lang:'ko'},querySelectorAll:()=>page.children},action:(text,onclick)=>({...node('button',text),onclick})})
- return {page,calls,backend,storage,entryKeys:window.entryKeys,...window.postComments}
+ return {page,calls,backend,storage,window,entryKeys:window.entryKeys,...window.postComments}
 }
+test('admin acknowledges the newest ID only after the requested article is displayed',async()=>{
+ const {page,calls,mount,window}=create(true)
+ const seen=[]
+ window.adminActivity={read:(...args)=>seen.push(args)}
+ const open=mount(page,'journal',{id:5,comments_enabled:true})
+ open.isConnected=true
+ mount(page,'journal',{id:6,comments_enabled:true}).isConnected=false
+ await new Promise(ok=>setImmediate(ok))
+ assert.equal(calls[0].body.p_count_only,false)
+ assert.deepEqual(seen,[['journal:5',2]])
+})
 test('guestbook and comment ownership stay separate even for matching IDs',async()=>{
  const {entryKeys,storage}=create()
  const guest=entryKeys('guest'),comment=entryKeys('comment')

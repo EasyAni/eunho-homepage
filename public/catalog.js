@@ -326,7 +326,9 @@ window.catalog=(()=>{
   const a=element('a',null,'play')
   a.href='#games/'+gameId(r)
   if(location.hash===a.hash)a.setAttribute('aria-current','page')
-  a.append(element('b','•'),r.name,element('small','→'))
+  const title=element('span',r.name)
+  if(r.comment_id)window.adminActivity?.bind(title,'games:'+r.comment_id)
+  a.append(element('b','•'),title,element('small','→'))
   return a
  }
  // Arrow keys in a cross-origin frame can scroll the parent without firing a key event here.
@@ -388,6 +390,7 @@ window.catalog=(()=>{
   if(!r)return
   read.querySelector('img').replaceWith(image(r.cover||r.pages[0]))
   read.querySelector('strong').textContent=r.name
+  window.adminActivity?.bind(read,r.comment_id?'comics:'+r.comment_id:'')
  }
  const comicHash=r=>'#comic/'+encodeURIComponent(orderKey('comics',r))
  function comicPage(list){
@@ -492,6 +495,7 @@ window.catalog=(()=>{
    })
    if(location.hash.split('?')[0]===comicHash(r))a.setAttribute('aria-current','page')
    a.append(image(r.cover||r.pages[0]),element('span',r.name))
+   if(r.comment_id)window.adminActivity?.bind(wrap,'comics:'+r.comment_id)
   }
   wrap.append(a);manage(wrap,type,r)
   return wrap
