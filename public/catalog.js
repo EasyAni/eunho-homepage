@@ -247,8 +247,11 @@ window.catalog=(()=>{
     const cover=makeCover&&await makeCover()
     if(file?.files.length){
      const files=[...file.files]
-     if(type==='personal'||type==='games'){
-      files[0]=await prepareMedia(files[0],text=>status.textContent=text,type==='games'?800:undefined)
+     // Long strips and small lettering need their original pixel dimensions.
+     const max=type==='comics'?Infinity:type==='games'?800:undefined
+     for(let n=0;n<files.length;n++){
+      const prefix=files.length>1?(n+1)+' / '+files.length+' · ':''
+      files[n]=await prepareMedia(files[n],text=>status.textContent=prefix+text,max)
       if(!form.isConnected||!modal.open)return
      }
      if(cover)files.push(cover)

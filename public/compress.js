@@ -27,8 +27,11 @@ window.prepareMedia=(()=>{
   const img=await createImageBitmap(file)
   try{
    const c=canvasFor(img.width,img.height,max)
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height)
-   return await webp(c,max===800?.8:.88)
+   const ctx=c.getContext('2d')
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(img,0,0,c.width,c.height)
+   const quality=max===Infinity ? .90 : max===800 ? .80 : .83
+   return await webp(c,quality)
   }finally{img.close()}
  }
  const le=(n,length)=>Uint8Array.from({length},(_,i)=>n>>>(8*i))
@@ -55,7 +58,7 @@ window.prepareMedia=(()=>{
      ctx.clearRect(0,0,c.width,c.height)
      ctx.drawImage(image,0,0,c.width,c.height)
     }finally{image.close()}
-    const encoded=await webp(c,.86)
+    const encoded=await webp(c,.83)
     const bytes=new DataView(await encoded.arrayBuffer()),payload=[]
     for(let p=12;p+8<=bytes.byteLength;){
      const tag=bytes.getUint32(p),n=bytes.getUint32(p+4,true)
@@ -94,7 +97,9 @@ window.prepareMedia=(()=>{
    const width=even(w),height=even(h)
    const duration=await input.computeDuration()
    const budget=(limit*.94*8/duration)-192000
-   const bitrate=Math.round(Math.min(Math.max(550000,width*height*2.8),budget))
+   // Small drawings need less bandwidth. Keep the source frame rate and aspect ratio.
+   const rate=Math.max(width,height)<=720?1:1.55
+   const bitrate=Math.round(Math.min(Math.max(350000,width*height*rate),budget))
    if(bitrate<300000)return file
    const target=new BufferTarget()
    const output=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target})

@@ -74,8 +74,8 @@ dialog:has(.gameEditor){width:min(95vw,780px);max-width:calc(100% - 12px);paddin
 .film .playPause{background:transparent;display:grid;place-items:center;width:40px;height:40px}
 .playPause::before{content:"";width:12px;height:14px;background:linear-gradient(90deg,white 33%,transparent 33% 67%,white 67%)}
 .paused .playPause::before{background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
-.transport input{appearance:none;flex:1;min-width:0;height:36px;margin:0;cursor:pointer;touch-action:none;background:linear-gradient(to right,#fff var(--progress,0%),#ffffff65 var(--progress,0%)) center/100% 3px no-repeat}
-.transport input::-webkit-slider-thumb{appearance:none;background:white;width:10px;height:10px;border-radius:50%}
+.transport input[type=range]{appearance:none;box-shadow:none;border:0;flex:1;min-width:0;height:36px;margin:0;cursor:pointer;touch-action:none;background:linear-gradient(to right,#fff var(--progress,0%),#ffffff65 var(--progress,0%)) center/100% 3px no-repeat}
+.transport input::-webkit-slider-thumb{appearance:none;border:0;background:white;width:10px;height:10px;border-radius:50%}
 .transport input::-moz-range-thumb{background:white;width:10px;height:10px;border:0;border-radius:50%}
 @media(hover:none){.transport{opacity:1}}
 @media(prefers-reduced-motion:reduce){.transport{transition:none}}

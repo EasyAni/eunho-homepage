@@ -67,6 +67,44 @@ function addDoodle(){
   }finally{form.inert=false}
  }
 }
+function compactVideoEditor(form,i){
+ const [id,name,previous]=items[i]
+ if(!window.doodlePublish||!/^doodle-[\da-f-]+\.mp4$/i.test(previous)||slotUrl('d'+i))return
+ const box=element('details'),file=element('input'),info=element('small'),video=element('video')
+ file.type='file';file.accept='video/mp4';file.setAttribute('aria-label','압축한 MP4 선택')
+ video.controls=true;video.muted=true;video.playsInline=true;video.preload='metadata'
+ video.style.cssText='width:100%;max-height:25vh'
+ let src
+ const send=action('이 영상만 교체',async()=>{
+  const blob=file.files[0]
+  if(!blob||send.disabled||!confirm('「'+name+'」 영상을 선택한 압축본으로 바로 교체할까요? 기존 게시 파일은 삭제됩니다.'))return
+  form.inert=true;info.textContent='교체 중…'
+  try{
+   items[i][2]=await doodlePublish.replaceVideo(id,previous,blob)
+   show(idx)
+   if(form.isConnected){
+    const y=scrollY
+    route();window.scrollTo(0,y)
+   }
+  }catch(err){info.textContent='교체하지 못했어요. '+err.message}
+  finally{form.inert=false}
+ })
+ video.hidden=send.hidden=true
+ file.onchange=()=>{
+  if(src)URL.revokeObjectURL(src)
+  send.disabled=true
+  const blob=file.files[0]
+  video.hidden=send.hidden=!blob
+  if(!blob)return
+  info.textContent=blob.name+' · '+(blob.size/1048576).toFixed(2)+' MB'
+  video.onerror=()=>{info.textContent='재생할 수 없는 동영상입니다.';send.disabled=true}
+  video.onloadedmetadata=()=>{send.disabled=false}
+  video.src=src=URL.createObjectURL(blob)
+ }
+ modal.addEventListener('close',()=>{if(src)URL.revokeObjectURL(src)},{once:true})
+ box.append(element('summary','압축본으로 교체'),element('small','추가 압축 없이 이 MP4만 바로 게시합니다. 원본을 따로 보관해 주세요.'),file,video,info,send)
+ form.append(box)
+}
 function route(){
  const tool=location.hash==='#tool'
  if(tool)history.replaceState(null,'','#home')
@@ -146,6 +184,7 @@ function route(){
      sample.className='toneSample';input.parentElement.after(sample)
      tone=tonePreview(sample,doodleTones[items[i][0]]||items[i][3],sample)
     }
+    compactVideoEditor(form,i)
     input.value=items[i][1];input.select()
     form.onsubmit=e=>{
      e.preventDefault()

@@ -252,6 +252,25 @@ if(admin){
  const keys=['doodleTitles','removedDrawings','doodleTones']
  const changes=()=>keys.filter(k=>draft.getItem(k)!==null&&draft.getItem(k)!==site.data.settings?.[k])
  window.doodlePublish={
+  async replaceVideo(id,previous,blob){
+   const current=site.data.doodles?.find(d=>d.id===id)
+   if(!current||current.path!==previous||!/^doodle-[\da-f-]+\.mp4$/i.test(previous))throw Error('현재 게시된 영상을 다시 확인해 주세요.')
+   if(blob.type!=='video/mp4'||!blob.size||blob.size>20*1024*1024)throw Error('20MB 이하의 MP4를 선택해 주세요.')
+   const path='doodle-'+crypto.randomUUID()+'.mp4'
+   await call('/storage/v1/object/media/'+path,{method:'POST',body:blob})
+   const discard=name=>call('/storage/v1/object/media',{method:'DELETE',body:{prefixes:[name]}})
+   try{
+    if(!site.data.doodles.includes(current))throw Error('게시된 영상이 바뀌었습니다.')
+    const doodles=site.data.doodles.map(d=>d===current?{...d,path}:d)
+    await savePartial({...site.data,doodles})
+   }catch(error){
+    if(error.versionConflict)await discard(path).catch(console.warn)
+    throw error
+   }
+   backend.doodles=site.data.doodles
+   if(!JSON.stringify(site.data).includes(previous))await discard(previous).catch(console.warn)
+   return path
+  },
   async add(title,blob,tone){
    const id=crypto.randomUUID(),path='doodle-'+id+'.'+blob.type.split('/')[1]
    const row={id,title,path,tone}
@@ -284,7 +303,7 @@ if(url&&!admin){
 
 for(const name of ['studio','blog','orange','atelier',...(window.canEdit?['compress']:[]),'content','catalog','notes','translation','language','profile-text',...(admin?['order']:[]),'journal','variations','banner','logo-picker','capture-copy'])await new Promise((ok,no)=>{
  const s=document.createElement('script')
- s.src=name+'.js?v=journalpic1';s.onload=ok;s.onerror=no;document.body.append(s)
+ s.src=name+'.js?v=compact2';s.onload=ok;s.onerror=no;document.body.append(s)
 })
 if(editing){
  $('#editUI').hidden=false

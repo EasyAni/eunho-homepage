@@ -60,7 +60,7 @@ function media(n,thumb=false){let [src,alt,path]=items[n];alt=attrTitle(alt)
   const url=attrTitle(backend.fileUrl(path))
   return path.endsWith('.mp4')?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="'+url+'" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="'+url+'">'
  }
- return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.png">'}
+ return src==='doodle'?'<video muted loop playsinline '+(thumb?'preload="metadata"':'autoplay')+' src="assets/doodle.mp4?v=compact2" aria-label="'+alt+'"></video>':'<img '+(thumb?'loading="lazy" ':'')+'alt="'+alt+'" src="assets/'+src+'.webp">'}
 function tiles(arr){return arr.map(n=>'<button aria-label="'+attrTitle(items[n][1])+'" data-n="'+n+'" class="'+(n===idx?'active':'')+'">'+media(n,true)+'</button>').join('')}
 // Keep original media slot numbers stable when a drawing is removed.
 const removedDrawings=new Set(JSON.parse(draft.getItem('removedDrawings')||'[]'))
