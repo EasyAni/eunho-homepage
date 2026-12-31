@@ -1,0 +1,198 @@
+[
+ {
+  "id": 1,
+  "version": 11,
+  "data": {
+   "files": {
+    "eunho-stickers/png": "94a13bd7910e338d2bf66a814a230c48fae5f0158765e9a9a8379cfcb09ae00a.png"
+   },
+   "doodles": [
+    {
+     "id": "e2cd976e-1f53-4971-976a-d8690e93af1a",
+     "path": "doodle-e53d4a60-e6e1-4420-882d-042debda144c.mp4",
+     "title": "바람"
+    },
+    {
+     "id": "781e0c41-94d7-4206-a378-306b1ebda559",
+     "path": "doodle-781e0c41-94d7-4206-a378-306b1ebda559.webp",
+     "tone": "0,100,100,100",
+     "title": "1231.1"
+    },
+    {
+     "id": "4ef13d1d-e04b-4ebf-adc3-51858478ca64",
+     "path": "doodle-4ef13d1d-e04b-4ebf-adc3-51858478ca64.webp",
+     "tone": "0,100,100,100",
+     "title": "1231.2낙서"
+    }
+   ],
+   "settings": {
+    "dotAlpha": "100",
+    "dotScreen": "false",
+    "logo-gapP": "9",
+    "archive-v1": "{\"official\":[{\"name\":\"나연 (TWICE)\",\"title\":\"SHiVER\",\"date\":\"2026.11\",\"role\":\"감독 · 1인 제작\",\"description\":\"나연의 앨범 〈NA-sty〉 수록곡을 위한 애니메이션 트랙 비디오입니다.\",\"cover\":\"p0\",\"link\":\"https://www.youtube.com/watch?v=FoJ-CYXPuZ0\"},{\"name\":\"코르티스 (CORTIS)\",\"title\":\"1주년 기념 영상\",\"date\":\"2026.08\",\"role\":\"2D 애니메이션\",\"description\":\"아지카진 매직월드와 함께 만든 코르티스 1주년 기념 영상에서 2D 애니메이션을 담당했습니다.\",\"cover\":\"p3\",\"link\":\"https://www.instagram.com/reel/DcZpmBrhVLf/\"},{\"name\":\"아지카진 매직월드\",\"title\":\"Soyongdori\",\"date\":\"2026.04\",\"role\":\"감독 · 1인 제작\",\"description\":\"아지카진 매직월드의 〈Memory Overdrive〉 수록곡을 애니메이션 뮤직비디오로 만들었습니다.\",\"cover\":\"p1\",\"link\":\"https://www.youtube.com/watch?v=3XcLGvRGudg\"},{\"name\":\"소피의 마법일기\",\"title\":\"도플갱어 편\",\"date\":\"2026.02\",\"role\":\"장면 아트 · 애니메이팅\",\"description\":\"〈도플갱어〉 편에서 멀티버스 장면의 그림과 움직임을 맡았습니다.\",\"cover\":\"p5\",\"link\":\"https://www.instagram.com/reel/DVRMyJ_jyiK/\"},{\"name\":\"SOUSOU × 아윤채\",\"title\":\"홍보 영상\",\"date\":\"2025.11\",\"role\":\"캐릭터 디자인 · 2D 애니메이션\",\"description\":\"SOUSOU와 아윤채의 홍보 영상에 등장하는 캐릭터를 디자인하고 움직임을 그렸습니다.\",\"cover\":\"p4\",\"link\":\"https://www.instagram.com/reel/DReqK66km1k/\"},{\"name\":\"토도로키 하지메\",\"title\":\"CHACHAMONYA\",\"date\":\"2025.09\",\"role\":\"영상 1인 제작\",\"description\":\"홀로라이브 토도로키 하지메의 곡에 맞춰 만든 리릭 비디오입니다.\",\"cover\":\"p2\",\"link\":\"https://www.youtube.com/watch?v=erTbmrY9nUs\",\"orderId\":\"p2\"}],\"personal\":[{\"slot\":0,\"name\":\"낙서\"},{\"slot\":1,\"name\":\"교원리\"},{\"slot\":4},{\"slot\":5},{\"slot\":12}],\"games\":[{\"name\":\"눈 내리는 곳\",\"link\":\"https://eunho-snow-pixel-garden.firmlorikeet33.chatgpt.site/\",\"orderId\":\"snow\",\"comments_enabled\":true,\"comment_id\":\"a778ccc4-9734-44e3-a788-f579fd676386\",\"id\":\"snow\",\"description\":\"\"},{\"name\":\"밥 줘\",\"link\":\"https://bapjwo-four-friends.firmlorikeet33.chatgpt.site/\",\"orderId\":\"bapjwo\",\"comments_enabled\":true,\"comment_id\":\"65e3a0bf-d776-4bc6-927b-5bbf0ecbd53d\",\"id\":\"bapjwo\",\"description\":\"\"},{\"name\":\"물속1\",\"link\":\"https://editor.p5js.org/keh99428/full/o13p4M_eQ\",\"orderId\":\"water\",\"comments_enabled\":true,\"comment_id\":\"e202e36e-ffa5-413b-8c94-787e385b92b5\",\"id\":\"water\",\"description\":\"\"}],\"comics\":[{\"name\":\"버터, 플라이\",\"pages\":[\"read-03\",\"read-04\",\"read-05\",\"read-06\",\"read-07\",\"read-08\",\"read-09\"],\"orderId\":\"read-03\",\"comments_enabled\":true,\"comment_id\":\"0a56a427-5de1-44ab-85ec-8cef410e3a9f\",\"mode\":\"pages\"},{\"name\":\"타임 전자렌지\",\"pages\":[\"read-10\",\"read-11\",\"read-12\",\"read-13\"],\"orderId\":\"read-10\",\"comments_enabled\":true,\"comment_id\":\"fb561e51-5163-43c5-9451-3c1139e8c734\",\"mode\":\"pages\"}]}",
+    "logo-sizeP": "91",
+    "logo-countP": "6",
+    "logo-roundP": "45",
+    "petal-width": "90",
+    "doodleTitles": "{\"dd226339\":\"베이스\",\"849a0f90\":\"교원리\",\"bc1032ec\":\"코트\",\"doodle\":\"낙서\",\"e46b87f5\":\"커튼\",\"539215f7\":\"집\",\"dcb2e73e\":\"크로키\"}",
+    "orange-style": "flesh",
+    "art-positions": "[{\"opacity\":100,\"flip\":false,\"hue\":0,\"print\":false,\"tint\":true,\"ink\":\"#fea595\",\"step\":6,\"width\":40,\"x\":-1.520912547528517,\"y\":72.66576454668471},{\"opacity\":100,\"flip\":false,\"hue\":0,\"print\":true,\"tint\":true,\"ink\":\"#F75C40\",\"step\":18,\"width\":13,\"x\":77.47148288973384,\"y\":48.24086603518268}]",
+    "club-motifs-1": "[[2,132,100],[85.6,55,100],[96,77,100]]",
+    "eunho-atelier": "{\"density\":33,\"dots\":false,\"face\":\"Arial\",\"stroke\":0,\"symbol\":\"•\",\"width\":80,\"x\":10,\"y\":15,\"ink\":\"#F75C40\",\"tint\":false,\"print\":false,\"step\":6}",
+    "journal-intro": "null",
+    "studio-theme2": "{\"accent\":\"#F75C40\",\"size\":72,\"curve\":0,\"in\":\"#fffdf8\",\"out\":\"#e7eef3\",\"matte\":\"#909090\",\"inPattern\":\"none\",\"outPattern\":\"snow\",\"col\":false,\"bio\":\"김은호. \\n애니메이터..? \\n최근엔 제작툴도 만들었다.이제 그리기만 하면 돼..!\",\"translatedBio\":{},\"photoTone\":\"0,0,100,100\"}",
+    "eunho-face-f110": "17",
+    "removedDrawings": "[13,6,11,10,2,7]",
+    "eunho-scale-f110": "110",
+    "eunho-text-about": "애니메이션과 게임 회사에서 3D와 2D 애니메이션을 만들었습니다.\n얼마전엔 '은호호하하' 개그만화책도 냈고\n\n지금은 개인작업과 프리랜서  활동중입니다. ",
+    "eunho-text-works": "현재 | 프리랜서\n뮤직비디오 등 애니메이션 외주 작업\n\n2022–2026 | 오븐게임즈 · 인게임 2D 애니메이터\n〈쿠키런: 오븐브레이크〉\n\n2019–2022 | SAMG · 3D 애니메이터\n〈캐치! 티니핑〉 시즌 1·2, 〈미라큘러스: 레이디버그〉",
+    "footer-extra-pulp": "[true,\"94\",\"47\",\"67\",\"17\"]"
+   },
+   "translations": {
+    "2D 애니메이션": {
+     "en": "2D animation",
+     "fr": "Animation 2D",
+     "ja": "2D アニメーション"
+    },
+    "영상 1인 제작": {
+     "en": "One video production",
+     "fr": "Une production vidéo",
+     "ja": "1 つのビデオ制作"
+    },
+    "감독 · 1인 제작": {
+     "en": "Director, one-man production",
+     "fr": "Directeur, production individuelle",
+     "ja": "監督、ワンマンプロダクション"
+    },
+    "현재　프리랜서": {
+     "en": "Present 　 Freelancer",
+     "fr": "Présenter 　 Indépendant",
+     "ja": "現在、フリーランサー"
+    },
+    "장면 아트 · 애니메이팅": {
+     "en": "Scene art · Animating",
+     "fr": "Art de scène · Animation",
+     "ja": "シーンアート ・アニメーション"
+    },
+    "〈쿠키런: 오븐브레이크〉": {
+     "en": "<Cookie Run: Oven Break>",
+     "fr": "<Course de cookies : pause du four>",
+     "ja": "<Cookie Run: オーブン ブレーク>"
+    },
+    "2019–2022　SAMG · 3D 애니메이터": {
+     "en": "2019–2022 　 Samg · 3D Animator",
+     "fr": "2019-2022 　 SAMG · Animateur 3D",
+     "ja": "2019–2022 ~ Samg · 3D Animator"
+    },
+    "캐릭터 디자인 · 2D 애니메이션": {
+     "en": "Character Design 2D Animation",
+     "fr": "Conception de personnages Animation 2D",
+     "ja": "キャラクター デザイン 2D アニメーション"
+    },
+    "뮤직비디오 등 애니메이션 외주 작업": {
+     "en": "Outsourcing of animations such as music videos",
+     "fr": "Externalisation d'animations telles que des clips vidéo",
+     "ja": "ミュージック ビデオなどのアニメーションのアウトソーシング"
+    },
+    "지금은 개인작업과 프리랜서  활동중입니다.": {
+     "en": "I am currently working as a freelancer.",
+     "fr": "Je travaille actuellement en tant que pigiste.",
+     "ja": "現在フリーランスとして働いています。"
+    },
+    "2022–2026　오븐게임즈 · 인게임 2D 애니메이터": {
+     "en": "2022–2026 　 Oven Games · In-game 2D Animator",
+     "fr": "2022–2026 　 Jeux de four · Animateur 2D en jeu",
+     "ja": "2022–2026 　 オーブン ゲーム · ゲーム内 2D アニメーター"
+    },
+    "〈캐치! 티니핑〉 시즌 1·2, 〈미라큘러스: 레이디버그〉": {
+     "en": "\"Catch! Tiniping> Season 1 and 2, <Miraculus: Ladybug>",
+     "fr": "\"Catch! Tiniping> Saison 1 et 2, <Miraculus: Ladybug>",
+     "ja": "「キャッチ! ティニピング> シーズン 1 と 2、<ミラクルス: てんとう虫>"
+    },
+    "홀로라이브 토도로키 하지메의 곡에 맞춰 만든 리릭 비디오입니다.": {
+     "en": "This is a lyric video made for the song of Holo Live Todoroki Hajime.",
+     "fr": "Ceci est une vidéo lyrique réalisée pour la chanson de Holo Live Todoroki Hajime.",
+     "ja": "これは、ホロ ライブ トドロキ ハジメの歌の歌詞ビデオです。"
+    },
+    "〈도플갱어〉 편에서 멀티버스 장면의 그림과 움직임을 맡았습니다.": {
+     "en": "In the <Doppelganger>, he took on the picture and movement of the multiverse scene.",
+     "fr": "Dans le <Doppelganger>, il a pris la photo et le mouvement de la scène multivers.",
+     "ja": "<Doppelganger> では、彼はマルチバース シーンの写真と動きを引き受けました。"
+    },
+    "나연의 앨범 〈NA-sty〉 수록곡을 위한 애니메이션 트랙 비디오입니다.": {
+     "en": "This is an animation track video for songs from Nayeon's album <Na-Sty>.",
+     "fr": "Il s'agit d'une vidéo de piste d'animation pour les chansons de l'album <na-sty> de Nayeon.",
+     "ja": "これは、ナヨンのアルバム <Na-sty> からの曲のアニメーション トラック ビデオです。"
+    },
+    "김은호. \n애니메이터..? \n최근엔 제작툴도 만들었다.이제 그리기만 하면 돼..!": {
+     "en": "Kim Eun-ho.\nAnimator...?\nRecently, I also made a production tool. Now all you have to do is draw..!",
+     "fr": "Kim Eun-ho.\nAnimateur... ?\nRécemment, j'ai également créé un outil de production. Il ne vous reste plus qu'à dessiner..!",
+     "ja": "キム・ウンホ。\nアニメーター…？\n最近、制作ツールも作りました。 あとはドローするだけです..!"
+    },
+    "SOUSOU와 아윤채의 홍보 영상에 등장하는 캐릭터를 디자인하고 움직임을 그렸습니다.": {
+     "en": "I designed and drew the characters that appear in the promotional videos of Sousou and Ayunchae.",
+     "fr": "J'ai conçu et dessiné les personnages qui apparaissent dans les vidéos promotionnelles de Sousou et Ayunchae.",
+     "ja": "Sousou と Ayunchae のプロモーション ビデオに登場するキャラクターをデザインして描きました。"
+    },
+    "아지카진 매직월드의 〈Memory Overdrive〉 수록곡을 애니메이션 뮤직비디오로 만들었습니다.": {
+     "en": "Ajikajin Magic World's \"Memory Overdrive\" song was made into an animated music video.",
+     "fr": "La chanson \"Memory Overdrive\" d'Ajikajin Magic World a été transformée en un clip vidéo animé.",
+     "ja": "アジカジン マジック ワールドの「メモリー オーバードライブ」の曲は、アニメーション ミュージック ビデオになりました。"
+    },
+    "아지카진 매직월드와 함께 만든 코르티스 1주년 기념 영상에서 2D 애니메이션을 담당했습니다.": {
+     "en": "He was in charge of 2D animation in the 1st anniversary video of Cortis, created with Ajikajin Magic World.",
+     "fr": "Il était en charge de l'animation 2D dans la vidéo du 1er anniversaire de Cortis, créée avec Ajikajin Magic World.",
+     "ja": "彼は、Ajikajin Magic World で作成された Cortis の 1 周年記念ビデオで 2D アニメーションを担当しました。"
+    },
+    "애니메이션과 게임 회사에서 3D와 2D 애니메이션을 만들었습니다.\n얼마전엔 '은호호하하' 개그만화책도 냈고": {
+     "en": "Animation and game company created 3D and 2D animations.\nNot long ago, I also published a comic book for 'Eunhohohaha'.",
+     "fr": "La société d'animation et de jeux a créé des animations 3D et 2D.\nIl n'y a pas si longtemps, j'ai également publié une bande dessinée pour \"Eunhohohaha\".",
+     "ja": "アニメーションとゲーム会社は、3D および 2D アニメーションを作成しました。\n少し前に、私は「ウンホホハハ」の漫画本も出版しました。"
+    }
+   },
+   "doodleTranslations": {
+    "집": {
+     "en": "Home",
+     "fr": "Maison",
+     "ja": "家"
+    },
+    "낙서": {
+     "en": "Doodle",
+     "fr": "Gribouillage",
+     "ja": "落書き"
+    },
+    "바람": {
+     "en": "Wind",
+     "fr": "Le vent",
+     "ja": "風"
+    },
+    "커튼": {
+     "en": "Curtain",
+     "fr": "Rideau",
+     "ja": "カーテン"
+    },
+    "코트": {
+     "en": "Coat",
+     "fr": "Manteau",
+     "ja": "コート"
+    },
+    "교원리": {
+     "en": "Gyowon-ri",
+     "fr": "Gyowon-ri",
+     "ja": "キョウォンリ"
+    },
+    "베이스": {
+     "en": "Bass",
+     "fr": "Basse",
+     "ja": "ベース"
+    },
+    "크로키": {
+     "en": "Gesture drawing",
+     "fr": "Croquis",
+     "ja": "クロッキー"
+    },
+    "1231.2낙서": {}
+   }
+  }
+ }
+]
